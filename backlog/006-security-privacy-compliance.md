@@ -229,7 +229,10 @@ test budget.
 ## Stories — Phase 4: privacy & legal
 - [ ] `[blocker]` **Privacy Policy** page: what we collect (staff accounts, student names, emails, phone,
       date of birth, payments), why, subprocessors (Supabase, Google/Firebase, Stripe, Expo,
-      email provider), retention, rights requests, contact. Linked from footer, sign-up, login
+      email provider), retention, rights requests, contact. Linked from footer, sign-up, login.
+      Must also say that **every studio's schedule is public** in the aka Move mobile app
+      (studio name, locations and addresses, classes, times, levels, prices) and visible to
+      anyone, signed in or not (backlog 003, migration 024) — and the same in the Terms for studios
 - [ ] `[blocker]` **Terms of Service**: subscription + auto-renewal terms, trial terms, cancellation and
       refunds, acceptable use, studio is responsible for having consent for the student data
       it enters (incl. parental consent for minors), limitation of liability, governing law

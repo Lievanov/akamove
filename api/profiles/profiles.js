@@ -1,4 +1,5 @@
 import supabase from "@/lib/supabase/client";
+import { acceptPendingInvites } from "@/api/tenant/tenant";
 
 export const getProfileRole = async (userId) => {
   try {
@@ -13,6 +14,14 @@ export const getProfileRole = async (userId) => {
     console.error("Error retrieving profile role", error);
     return null;
   }
+};
+
+// Students use the mobile app only. One who has since been invited as
+// staff stops being a student once the invite is accepted (migration 023).
+export const isStudentOnly = async (userId) => {
+  if ((await getProfileRole(userId)) !== "student") return false;
+  const attached = await acceptPendingInvites();
+  return attached.length === 0;
 };
 
 // Ids of the dashboard page tours this user has finished or skipped

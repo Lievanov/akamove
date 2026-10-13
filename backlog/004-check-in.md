@@ -18,6 +18,7 @@ student has an active punch pass, each check-in also punches it (→ 001).
 - [ ] Check-in on a punch-pass student automatically records a punch (one transaction)
 
 ## Stories — in-app (after 003)
+- [ ] Punch pass QR check-in — the student shows a QR from their pass, staff scan it in the dashboard (planned in 003 v1; reuse its token + scanner for the flows below)
 - [ ] Student scans the studio QR in the app, or taps "Check in" for a class happening now
 - [ ] Show the remaining punch-pass balance after check-in
 - [ ] Optional: geofence / time-window check to prevent remote check-ins

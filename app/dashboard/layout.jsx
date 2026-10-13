@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import DashboardNavbar from "../components/DashboardNavbar";
 import Loading from "../components/Loading";
 import LoadingScreen from "../components/LoadingScreen";
-import { getProfileRole } from "@/api/profiles/profiles";
+import { isStudentOnly } from "@/api/profiles/profiles";
 import supabase, { getUser } from "@/lib/supabase/client";
 import { LocationProvider } from "../context/LocationContext";
 import { TenantProvider, useActiveTenant } from "../context/TenantContext";
@@ -30,8 +30,7 @@ function LayoutContent({ children }) {
         return;
       }
       // Students only use the mobile app; the dashboard doesn't exist for them.
-      const globalRole = await getProfileRole(user.id);
-      if (globalRole === "student") {
+      if (await isStudentOnly(user.id)) {
         router.replace("/");
         return;
       }

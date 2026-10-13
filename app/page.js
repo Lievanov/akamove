@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getUser } from "@/lib/supabase/client";
-import { getProfileRole } from "@/api/profiles/profiles";
+import { isStudentOnly } from "@/api/profiles/profiles";
 import NavBar from "./components/NavBar";
 import LoadingScreen from "./components/LoadingScreen";
 import { HeroLobe } from "./components/landing/HeroLobe";
@@ -60,9 +60,9 @@ function Home() {
       }
       // Students are mobile-app-only and dashboard/layout.jsx bounces
       // them straight back here — don't loop them back into it.
-      const role = await getProfileRole(user.id);
+      const studentOnly = await isStudentOnly(user.id);
       if (!isActive) return;
-      if (role !== "student") router.replace("/dashboard");
+      if (!studentOnly) router.replace("/dashboard");
       else setReturningFromOAuth(false);
     });
     return () => {

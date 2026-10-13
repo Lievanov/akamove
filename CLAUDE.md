@@ -12,13 +12,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run test:seed` - Reset the local DB and seed fake studios/users (`e2e/fixtures.mjs`, password `Test1234!`)
 - `npm run test:e2e` / `npm run test:e2e:ui` - Run Playwright only (headless / interactive)
 
+### Mobile app (`mobile/`)
+
+The student-only Expo app (backlog 003) — its own `package.json`, run everything from `mobile/`: `npx expo start`, `npx expo install <pkg>` (never plain `npm install` for native packages), `npx expo export` to check it bundles. Expo Router screens live in `mobile/src/app/`; read `mobile/AGENTS.md` before touching Expo APIs (SDK changes every release). Env in `mobile/.env.local` (see `.env.example`): same Supabase project as the web app.
+
+**Roles:** staff/admin = a `user_tenant` row (the only thing that grants studio access). A student = a `student` row whose `profile_id` (FK to `profiles`) is their profile — staff can be students too, set only by the `link_student_account()` RPC the app calls on every sign-in (confirmed-email match, one record per studio). `profiles.role = 'student'` just labels a mobile-only account so the dashboard sends it away; it grants nothing, and users can't change it (migration 023). Students read only their own `student` rows.
+
+**Public schedules:** every studio's schedule is public (product decision, no opt-in). The app reads it signed in or out through `public_studios(search)` and `public_studio_schedule(studio_id)` (migration 024) — SECURITY DEFINER functions that return only schedule fields. Never loosen table RLS for public data; add fields to those functions instead.
+
 ### Testing
 
 Tests never touch the cloud Supabase (the shared dev project): they run against a local Supabase (`supabase/`, schema dumped from the cloud project in `supabase/migrations/`) via `.env.test`, and Playwright starts its own dev server on port 3100 (build dir `.next-e2e`). Fake emails land in Mailpit at http://127.0.0.1:54324. Logins are saved per role in `e2e/auth.setup.mjs`; use `test.use({ storageState: authFile("proAdmin") })` in specs.
 
 ## Backlog
 
-Planned work lives in `backlog/` (one markdown file per epic, indexed in `backlog/README.md`). Check it before starting feature work, tick off stories as they're completed in the same change, and keep the README's status sections in sync.
+Planned work lives in `backlog/` (one markdown file per epic, indexed in `backlog/README.md`; finished epics move to `backlog/completed/`). Check it before starting feature work, tick off stories as they're completed in the same change, and keep the README's status sections in sync.
 
 ## Architecture Overview
 

@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 priority: high
 depends_on: []
 ---
@@ -25,9 +25,10 @@ This is an alternative to paying for a full period of classes.
 - [x] Include pass sales in reports (period report → revenue summary → Punch Passes)
 - [x] List pass sales under Payments → Punch passes (search by student or pass; status and entries used)
 
-Remaining before `done`: run migration 019 (`api/db/migrations/README.md`, Phase 12) and check
-the flow by hand: sell a pass, punch, correct and undo a punch, extend an expired pass, and see
-the sale under Periods → report → Punch Passes.
+Done 2026-10-13: migration 019 run in Supabase (`api/db/migrations/README.md`, Phase 12) and the
+flow checked by hand (sell a pass, punch, correct and undo a punch, extend an expired pass, see
+the sale under Periods → report → Punch Passes). Student-facing follow-ups (balance in the app,
+QR check-in) live in 003.
 
 ## Decisions (2026-10-12)
 - **Expiry:** optional. Each pass type can set a validity in days, which pre-fills the pass's
