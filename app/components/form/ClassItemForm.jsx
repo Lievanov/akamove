@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import TextInput from "@/app/components/ui/TextInput";
@@ -17,6 +18,8 @@ export const findDuplicateLevel = (classes = [], { name, level }, ignoreId) =>
   );
 
 const ClassItemForm = ({ onSubmit, classes }) => {
+  const t = useTranslations("classes.editor");
+  const tc = useTranslations("common");
   const [displayForm, setDisplayForm] = useState(false);
 
   const {
@@ -44,7 +47,7 @@ const ClassItemForm = ({ onSubmit, classes }) => {
     return (
       <div className="pt-4">
         <Button variant="outline" className="w-full" onClick={() => cleanForm(true)}>
-          Add a Level
+          {t("addLevel")}
         </Button>
       </div>
     );
@@ -52,46 +55,46 @@ const ClassItemForm = ({ onSubmit, classes }) => {
   return (
     <div className="my-2 rounded-lg border border-brand-dark/10 bg-white p-4">
       <h4 className="mb-3 text-center text-lg font-semibold text-brand-dark">
-        New Level
+        {t("newLevel")}
       </h4>
       <form onSubmit={handleSubmit(preSubmit)}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextInput
             property="name"
-            label="Class Name"
+            label={t("className")}
             errors={errors}
             control={control}
-            required="Class Name is required"
-            placeholder="Beginner, Intermediate, etc..."
+            required={t("classNameRequired")}
+            placeholder={t("classNamePlaceholder")}
           />
           <TextInput
             property="level"
-            label="Level"
+            label={t("level")}
             errors={errors}
             control={control}
-            required="Level is required"
+            required={t("levelRequired")}
             placeholder="1"
             rules={{
               pattern: {
                 value: /^[0-9]+$/,
-                message: "Level must be an integer",
+                message: t("levelInteger"),
               },
               validate: (level, values) =>
                 !findDuplicateLevel(classes, { name: values.name, level }) ||
-                `“${values.name.trim()} ${level.trim()}” already exists in this class type.`,
+                t("duplicateLevel", { name: values.name.trim(), level: level.trim() }),
             }}
           />
         </div>
         <div className="mt-4 flex gap-2">
           <Button type="submit" className="flex-1" disabled={isSubmitting}>
-            {isSubmitting ? "Adding…" : "Add Level"}
+            {isSubmitting ? t("adding") : t("addLevelSubmit")}
           </Button>
           <Button
             variant="outline"
             className="flex-1"
             onClick={() => cleanForm(false)}
           >
-            Cancel
+            {tc("cancel")}
           </Button>
         </div>
       </form>

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { getClassesByType, updateClassById } from "@/api/class/class";
 import { useEffect, useState } from "react";
 import { Pencil, Trash2, GripVertical } from "lucide-react";
@@ -30,6 +31,8 @@ import { Button } from "@/app/components/ui/Button";
 import { IconButton } from "@/app/components/ui/IconButton";
 
 function ClassByType({ classType, getClassListFromDnD }) {
+  const t = useTranslations("classes.editor");
+  const tc = useTranslations("common");
   const [classes, setClasses] = useState([]);
   // Ids that exist in the database. Removing one of these is only recorded
   // here and handed to the page, which deletes it on Save — nothing is
@@ -120,11 +123,11 @@ function ClassByType({ classType, getClassListFromDnD }) {
     if (editingClass) {
       const updateData = { name: editedName.trim(), level: String(editedLevel).trim() };
       if (!updateData.name || !updateData.level) {
-        setEditError("Class name and level are required.");
+        setEditError(t("nameLevelRequired"));
         return;
       }
       if (findDuplicateLevel(classes, updateData, editingClass.id)) {
-        setEditError(`“${updateData.name} ${updateData.level}” already exists in this class type.`);
+        setEditError(t("duplicateLevel", { name: updateData.name, level: updateData.level }));
         return;
       }
       const success = await updateClassById(editingClass.id, updateData);
@@ -159,7 +162,7 @@ function ClassByType({ classType, getClassListFromDnD }) {
       >
         {classes.length === 0 && (
           <p className="mt-4 rounded-lg border border-dashed border-brand-dark/20 py-6 text-center text-sm text-brand-dark/60">
-            No levels in this class type yet. Add the first one above.
+            {t("noLevels")}
           </p>
         )}
         <SortableContext items={classes} strategy={verticalListSortingStrategy}>
@@ -171,18 +174,18 @@ function ClassByType({ classType, getClassListFromDnD }) {
                     {c.name} {c.level}
                   </p>
                   <div className="flex items-center">
-                    <IconButton aria-label="Update class" onClick={() => openEditModal(c)}>
+                    <IconButton aria-label={t("updateClass")} onClick={() => openEditModal(c)}>
                       <Pencil className="h-4 w-4" />
                     </IconButton>
                     <IconButton
-                      aria-label={`Remove ${c.name} ${c.level}`}
+                      aria-label={t("removeLevel", { name: c.name, level: c.level })}
                       onClick={() => removeClass(c.id)}
                       className="text-danger hover:bg-danger-soft"
                     >
                       <Trash2 className="h-4 w-4" />
                     </IconButton>
                     <IconButton
-                      aria-label="Reorder class"
+                      aria-label={t("reorder")}
                       {...dragHandleProps}
                       className="cursor-move"
                     >
@@ -198,14 +201,14 @@ function ClassByType({ classType, getClassListFromDnD }) {
 
       <Dialog open={editModalOpen} onOpenChange={(isOpen) => !isOpen && closeEditModal()}>
         <DialogContent>
-          <DialogTitle>Update class</DialogTitle>
+          <DialogTitle>{t("updateClass")}</DialogTitle>
           <div className="space-y-4">
             <div>
               <label
                 htmlFor="update-class-name"
                 className="mb-1 block text-sm font-medium text-brand-dark"
               >
-                Class name
+                {t("className")}
               </label>
               <Input
                 id="update-class-name"
@@ -219,7 +222,7 @@ function ClassByType({ classType, getClassListFromDnD }) {
                 htmlFor="update-class-level"
                 className="mb-1 block text-sm font-medium text-brand-dark"
               >
-                Level
+                {t("level")}
               </label>
               <Input
                 id="update-class-level"
@@ -231,9 +234,9 @@ function ClassByType({ classType, getClassListFromDnD }) {
           {editError && <p className="mt-3 text-sm text-danger">{editError}</p>}
           <DialogActions>
             <Button variant="ghost" onClick={closeEditModal}>
-              Cancel
+              {tc("cancel")}
             </Button>
-            <Button onClick={saveEdit}>Save</Button>
+            <Button onClick={saveEdit}>{tc("save")}</Button>
           </DialogActions>
         </DialogContent>
       </Dialog>

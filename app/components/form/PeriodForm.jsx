@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import Link from "next/link";
@@ -27,8 +28,8 @@ import {
   PERIOD_CLASSES_OPTIONS,
 } from "@/api/settings/settings";
 
+// Stored in English (day_of_week); only the labels are translated.
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-const DAY_OPTIONS = DAYS.map((d) => ({ value: d, label: d }));
 const emptySlot = () => ({ day_of_week: "Monday", class_time: "18:00", class_id: "" });
 
 const SectionHeader = ({ children }) => (
@@ -62,6 +63,11 @@ const PeriodForm = ({
   nextClassMap = {},
   defaultClassesMode = DEFAULT_PERIOD_CLASSES,
 }) => {
+  const t = useTranslations("periods.form");
+  const tc = useTranslations("common");
+  const tModes = useTranslations("periodClassesModes");
+  const tDays = useTranslations("weekdays");
+  const dayOptions = DAYS.map((d) => ({ value: d, label: tDays(`one.${d}`) }));
   const [loading, setLoading] = useState(true);
   const [start_date, setStartDate] = useState(null);
   const [end_date, setEndDate] = useState(null);
@@ -167,9 +173,7 @@ const PeriodForm = ({
       <div className="my-6 overflow-hidden rounded-lg border border-brand-dark/10 bg-white md:my-10">
         <div className="border-b border-brand-dark/10 bg-white px-6 py-4">
           <p className="text-sm text-brand-dark/70">
-            {period
-              ? "Update the period details and class schedule below."
-              : "Fill in the period details and set up the class schedule per location."}
+            {period ? t("introEdit") : t("introNew")}
           </p>
         </div>
 
@@ -179,7 +183,7 @@ const PeriodForm = ({
               <div className="mb-6">
                 <fieldset className="mb-3">
                   <legend className="mb-2 text-sm font-medium text-brand-dark">
-                    Classes from {copiedFrom}
+                    {t("classesFrom", { name: copiedFrom })}
                   </legend>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {PERIOD_CLASSES_OPTIONS.map((option) => (
@@ -195,48 +199,39 @@ const PeriodForm = ({
                           onChange={() => changeClassesMode(option.value)}
                           className="accent-brand-pink focus:outline-none"
                         />
-                        {option.label}
+                        {tModes(option.value)}
                       </label>
                     ))}
                   </div>
                 </fieldset>
                 <Alert severity="info">
-                  {classesMode === "advance" ? (
-                    <>
-                      We copied the schedule from <strong>{copiedFrom}</strong> and moved
-                      each class up to its next level, so students continue where they
-                      left off.
-                    </>
-                  ) : (
-                    <>
-                      We copied the schedule from <strong>{copiedFrom}</strong> with the
-                      same classes, days, and times.
-                    </>
-                  )}{" "}
-                  Check each location&apos;s tab before creating the period. You can
-                  change which option is selected by default in Settings.
+                  {t.rich(classesMode === "advance" ? "copiedAdvance" : "copiedSame", {
+                    name: copiedFrom,
+                    strong: (chunks) => <strong>{chunks}</strong>,
+                  })}{" "}
+                  {t("copiedCheck")}
                 </Alert>
               </div>
             )}
 
             <div className="mb-8" data-tour="period-details">
-              <SectionHeader>Period Details</SectionHeader>
+              <SectionHeader>{t("details")}</SectionHeader>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <TextInput
                   property="name"
-                  label="Period Name"
+                  label={t("name")}
                   errors={errors}
                   control={control}
-                  required="Name is required"
-                  placeholder="May 2025"
+                  required={t("nameRequired")}
+                  placeholder={t("namePlaceholder")}
                 />
                 <DatePicker
-                  label="Start Date"
+                  label={t("startDate")}
                   value={start_date}
                   onChange={setStartDate}
                 />
                 <DatePicker
-                  label="End Date"
+                  label={t("endDate")}
                   value={end_date}
                   onChange={setEndDate}
                 />
@@ -244,42 +239,42 @@ const PeriodForm = ({
             </div>
 
             <div className="mb-8" data-tour="period-pricing">
-              <SectionHeader>Pricing</SectionHeader>
+              <SectionHeader>{t("pricing")}</SectionHeader>
               <p className="mb-3 text-sm text-brand-dark/60">
-                The price options students can pay for this period.
-                {!period && " Pre-filled from the default prices in Settings."}
+                {t("pricingHint")}
+                {!period && ` ${t("pricingPrefilled")}`}
               </p>
               <PriceListEditor
                 prices={prices}
                 onChange={setPrices}
-                emptyText="No prices yet. Add them here, or set default prices in Settings so every new period starts with them."
+                emptyText={t("noPrices")}
               />
             </div>
 
             {locations.length === 0 ? (
               <div>
-                <SectionHeader>Class Schedule</SectionHeader>
+                <SectionHeader>{t("schedule")}</SectionHeader>
                 <Alert severity="warning">
-                  The schedule is built per location, and you don&apos;t have any
-                  active locations yet.{" "}
-                  <InlineLink href="/dashboard/locations/new">Add a location</InlineLink>{" "}
-                  first — you can create this period now and add its schedule later.
+                  {t.rich("noLocations", {
+                    link: (chunks) => (
+                      <InlineLink href="/dashboard/locations/new">{chunks}</InlineLink>
+                    ),
+                  })}
                 </Alert>
               </div>
             ) : (
               <div data-tour="period-schedule">
-                <SectionHeader>Class Schedule</SectionHeader>
+                <SectionHeader>{t("schedule")}</SectionHeader>
                 <p className="mb-3 text-sm text-brand-dark/60">
-                  One tab per active location. Add each class on the day and
-                  time it runs there.
+                  {t("scheduleHint")}
                 </p>
                 {classes.length === 0 && (
                   <Alert severity="warning" className="mb-3">
-                    You don&apos;t have any classes to schedule yet.{" "}
-                    <InlineLink href="/dashboard/classes/update">
-                      Create class types and levels
-                    </InlineLink>{" "}
-                    first.
+                    {t.rich("noClasses", {
+                      link: (chunks) => (
+                        <InlineLink href="/dashboard/classes/update">{chunks}</InlineLink>
+                      ),
+                    })}
                   </Alert>
                 )}
                 <div className="rounded-lg border border-brand-dark/10 bg-white">
@@ -306,10 +301,13 @@ const PeriodForm = ({
                         {(schedule[loc.id] ?? []).length === 0 ? (
                           <div className="mb-2 rounded-lg border border-dashed border-brand-dark/20 py-8 text-center">
                             <p className="text-sm text-brand-dark/60">
-                              No classes scheduled for <strong>{loc.name}</strong> yet.
+                              {t.rich("emptyLocation", {
+                                name: loc.name,
+                                strong: (chunks) => <strong>{chunks}</strong>,
+                              })}
                             </p>
                             <p className="text-xs text-brand-dark/40">
-                              Click &ldquo;Add Class&rdquo; to add the first one.
+                              {t("emptyLocationHint")}
                             </p>
                           </div>
                         ) : (
@@ -318,9 +316,9 @@ const PeriodForm = ({
                               className="hidden items-center gap-2 px-3 text-xs font-semibold text-brand-dark/50 sm:flex"
                               aria-hidden="true"
                             >
-                              <span className="w-36 shrink-0">Day</span>
-                              <span className="w-28 shrink-0">Time</span>
-                              <span className="flex-1">Class</span>
+                              <span className="w-36 shrink-0">{t("day")}</span>
+                              <span className="w-28 shrink-0">{t("time")}</span>
+                              <span className="flex-1">{t("class")}</span>
                               <span className="w-[6.75rem] shrink-0" />
                             </div>
 
@@ -331,15 +329,15 @@ const PeriodForm = ({
                               >
                                 <div className="sm:w-36 sm:shrink-0">
                                   <Select
-                                    aria-label="Day"
+                                    aria-label={t("day")}
                                     value={slot.day_of_week}
                                     onChange={(v) => updateSlot(loc.id, idx, "day_of_week", v)}
-                                    options={DAY_OPTIONS}
+                                    options={dayOptions}
                                   />
                                 </div>
                                 <div className="sm:w-28 sm:shrink-0">
                                   <Input
-                                    aria-label="Time"
+                                    aria-label={t("time")}
                                     type="time"
                                     value={slot.class_time}
                                     onChange={(e) => updateSlot(loc.id, idx, "class_time", e.target.value)}
@@ -347,33 +345,33 @@ const PeriodForm = ({
                                 </div>
                                 <div className="col-span-2 min-w-0 sm:flex-1">
                                   <Combobox
-                                    aria-label="Class"
+                                    aria-label={t("class")}
                                     value={classes.find((c) => c.id === slot.class_id) ?? null}
                                     onChange={(option) =>
                                       updateSlot(loc.id, idx, "class_id", option?.id ?? "")
                                     }
                                     options={classes}
                                     getOptionLabel={(o) => o?.label ?? ""}
-                                    placeholder="Search class…"
+                                    placeholder={t("searchClass")}
                                   />
                                 </div>
                                 <div className="col-span-2 flex justify-end sm:shrink-0">
                                   <IconButton
-                                    aria-label="Move up"
+                                    aria-label={t("moveUp")}
                                     onClick={() => moveSlot(loc.id, idx, -1)}
                                     disabled={idx === 0}
                                   >
                                     <ArrowUp className="h-4 w-4" />
                                   </IconButton>
                                   <IconButton
-                                    aria-label="Move down"
+                                    aria-label={t("moveDown")}
                                     onClick={() => moveSlot(loc.id, idx, 1)}
                                     disabled={idx === (schedule[loc.id] ?? []).length - 1}
                                   >
                                     <ArrowDown className="h-4 w-4" />
                                   </IconButton>
                                   <IconButton
-                                    aria-label="Remove class from schedule"
+                                    aria-label={t("removeSlot")}
                                     onClick={() => removeSlot(loc.id, idx)}
                                     className="text-danger hover:bg-danger-soft"
                                   >
@@ -387,7 +385,7 @@ const PeriodForm = ({
 
                         <Button variant="outline" size="sm" onClick={() => addSlot(loc.id)}>
                           <Plus className="h-4 w-4" />
-                          Add Class
+                          {t("addClass")}
                         </Button>
                       </TabsContent>
                     ))}
@@ -400,7 +398,7 @@ const PeriodForm = ({
           <div className="flex justify-end gap-2 border-t border-brand-dark/10 bg-brand-dark/5 px-6 py-4">
             <BackButton routeTo="/dashboard/periods" />
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Saving…" : period ? "Update Period" : "Create Period"}
+              {isSubmitting ? tc("saving") : period ? t("update") : t("create")}
             </Button>
           </div>
         </form>

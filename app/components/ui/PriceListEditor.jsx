@@ -42,7 +42,7 @@ const PriceListEditor = ({ prices, onChange, emptyText }) => {
       </div>
       <Button variant="outline" size="sm" onClick={addPrice}>
         <Plus className="h-4 w-4" />
-        Add Price
+        {t("add")}
       </Button>
     </div>
   );

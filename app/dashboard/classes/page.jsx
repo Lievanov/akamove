@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { Layers } from "lucide-react";
@@ -25,15 +26,21 @@ import { getClassCatalog } from "@/api/class/class_schedule";
 import { usePageTour } from "@/app/context/OnboardingContext";
 import { TOURS } from "@/app/components/onboarding/tours";
 import { useFlashAlert } from "@/app/components/utils/useFlashAlert";
-import { formatTime } from "@/app/components/utils/utils";
+import { useFormat } from "@/app/components/utils/useFormat";
 
-// "Mon 6:00 PM · Downtown"
-const slotLabel = (slot) =>
-  `${slot.day_of_week.slice(0, 3)} ${formatTime(slot.class_time)} · ${slot.location_name}`;
+// "Mon 6:00 PM · Downtown" ("lun 6:00 p. m. · Centro").
+function useSlotLabel() {
+  const tDays = useTranslations("weekdays");
+  const { formatTime } = useFormat();
+  return (slot) =>
+    `${tDays(`short.${slot.day_of_week}`)} ${formatTime(slot.class_time)} · ${slot.location_name}`;
+}
 
 // The studio's classes by type, each with its weekly schedule and how many
 // students paid for it in the selected period. A class opens its roster.
 function Classes() {
+  const t = useTranslations("classes");
+  const slotLabel = useSlotLabel();
   const [alert, setAlert] = useFlashAlert();
   const { periods, period } = useSelectedPeriod();
   const [catalog, setCatalog] = useState(null);
@@ -57,18 +64,18 @@ function Classes() {
   } else if (loadError) {
     body = (
       <Alert severity="error">
-        Couldn&apos;t load classes. Check your connection and refresh.
+        {t("loadError")}
       </Alert>
     );
   } else if (catalog.length === 0) {
     body = (
       <EmptyState
         icon={Layers}
-        title="No classes yet"
-        description="Create a class type (a track like Salsa) and its levels in order — Salsa 1, Salsa 2, and so on. Then schedule them in a period."
+        title={t("empty.title")}
+        description={t("empty.description")}
         action={
           <Link href="/dashboard/classes/update" className={buttonVariants()}>
-            Create your first class
+            {t("empty.action")}
           </Link>
         }
       />
@@ -78,7 +85,7 @@ function Classes() {
       <div className="space-y-4" data-tour="classes-table">
         {!period && (
           <Alert severity="info">
-            No periods yet. Schedules and enrollments show up once a period schedules these classes.
+            {t("noPeriods")}
           </Alert>
         )}
         {catalog.map((type) => (
@@ -101,9 +108,9 @@ function Classes() {
               <TableHeader>
                 <TableRow>
                   {/* Fixed widths keep columns aligned across the type cards. */}
-                  <TableHead className="w-2/5">Class</TableHead>
-                  <TableHead>Schedule</TableHead>
-                  <TableHead className="w-24 text-right">Enrolled</TableHead>
+                  <TableHead className="w-2/5">{t("columns.class")}</TableHead>
+                  <TableHead>{t("columns.schedule")}</TableHead>
+                  <TableHead className="w-24 text-right">{t("columns.enrolled")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -117,7 +124,7 @@ function Classes() {
                     <TableCell>
                       {cls.slots.length === 0 ? (
                         <span className="text-sm text-brand-dark/60">
-                          {period ? "Not scheduled this period" : "—"}
+                          {period ? t("notScheduled") : "—"}
                         </span>
                       ) : (
                         <ul className="space-y-0.5 text-sm">
@@ -141,14 +148,14 @@ function Classes() {
   return (
     <>
       <PageHeader
-        title="Classes"
+        title={t("title")}
         actions={
           <Link
             href="/dashboard/classes/update"
             data-tour="classes-update"
             className={buttonVariants()}
           >
-            Update classes
+            {t("update")}
           </Link>
         }
       />
@@ -163,7 +170,7 @@ function Classes() {
         )}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-brand-dark/70">
-            {period ? `Schedule and enrollments for ${period.name}.` : " "}
+            {period ? t("forPeriod", { period: period.name }) : " "}
           </p>
           <PeriodPicker periods={periods} period={period} />
         </div>

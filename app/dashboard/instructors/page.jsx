@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import Link from "next/link";
 import { Pencil, UserRound } from "lucide-react";
@@ -33,18 +34,19 @@ const fetchInstructors = async ({ from, to }) => {
 };
 
 function Instructors() {
+  const t = useTranslations("instructors");
   const [alert, setAlert] = useFlashAlert();
   const table = useServerTable({ fetchPage: fetchInstructors });
 
   const addInstructorButton = (
     <Link href="/dashboard/instructors/new" className={buttonVariants()}>
-      Add instructor
+      {t("add")}
     </Link>
   );
 
   return (
     <>
-      <PageHeader title="Instructors" actions={addInstructorButton} />
+      <PageHeader title={t("title")} actions={addInstructorButton} />
       <div className="mx-auto mb-8 max-w-5xl px-4 pt-6">
         {alert.text && (
           <Toast
@@ -58,18 +60,18 @@ function Instructors() {
         ) : table.isEmpty ? (
           <EmptyState
             icon={UserRound}
-            title="No instructors yet"
-            description="Add the people who teach your classes and private lessons, so you can assign them and see what they've taught."
+            title={t("empty.title")}
+            description={t("empty.description")}
             action={addInstructorButton}
           />
         ) : (
-          <ServerTableCard table={table} noun={["instructor", "instructors"]}>
+          <ServerTableCard table={table} noun={[t("noun.one"), t("noun.many")]}>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
+                  <TableHead>{t("name")}</TableHead>
                   <TableHead>
-                    <span className="sr-only">Actions</span>
+                    <span className="sr-only">{t("actions")}</span>
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -87,7 +89,7 @@ function Instructors() {
                     <TableCell className="text-right">
                       <Link
                         href={`/dashboard/instructors/${row.id}`}
-                        aria-label={`Update ${row.name}`}
+                        aria-label={t("updateNamed", { name: row.name })}
                         className={iconButtonClass}
                       >
                         <Pencil className="h-4 w-4" />

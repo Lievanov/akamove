@@ -30,10 +30,8 @@ export const createClassType = async ({ name }) => {
     console.error("Error creating class type", error);
     return {
       ok: false,
-      error:
-        error?.code === "23505"
-          ? `A class type named “${name.trim()}” already exists.`
-          : "Error saving class type",
+      // Codes; ClassTypeForm shows them via classes.editor.errors.
+      error: error?.code === "23505" ? "duplicate" : "create_failed",
     };
   }
 };

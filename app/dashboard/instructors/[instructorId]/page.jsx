@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useRouter, useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getInstructorById, updateInstructor } from "@/api/instructor/instructor";
@@ -9,6 +10,7 @@ import Loading from "@/app/components/Loading";
 
 function UpdateInstructor() {
   const router = useRouter();
+  const t = useTranslations("instructors");
   const { instructorId } = useParams();
   const [alert, setAlert] = useState({ text: "", severity: "" });
   const [instructor, setInstructor] = useState(null);
@@ -26,11 +28,11 @@ function UpdateInstructor() {
     const success = await updateInstructor({ id: instructorId, ...data });
     if (success) {
       router.push(
-        `/dashboard/instructors?text=Instructor+updated.&severity=success`
+        `/dashboard/instructors?text=${encodeURIComponent(t("flash.updated"))}&severity=success`
       );
     } else {
       setAlert({
-        text: "Couldn't update the instructor. Check your connection and try again.",
+        text: t("flash.updateFailed"),
         severity: "error",
       });
     }
@@ -48,7 +50,10 @@ function UpdateInstructor() {
           onExited={() => setAlert({ text: "", severity: "" })}
         />
       )}
-      <PageHeader title="Update instructor" breadcrumbs={[{ label: "Instructors", href: "/dashboard/instructors" }]} />
+      <PageHeader
+        title={t("edit")}
+        breadcrumbs={[{ label: t("title"), href: "/dashboard/instructors" }]}
+      />
       <InstructorForm onSubmit={onSubmit} instructor={instructor} />
     </>
   );

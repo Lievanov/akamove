@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPeriod, getLatestPeriod } from "@/api/period/period";
@@ -12,6 +13,7 @@ import Loading from "@/app/components/Loading";
 
 function NewPeriod() {
   const router = useRouter();
+  const t = useTranslations("periods");
   const [alert, setAlert] = useState({ text: "", severity: "" });
   const [previousSchedule, setPreviousSchedule] = useState([]);
   const [previousPeriodName, setPreviousPeriodName] = useState(null);
@@ -44,14 +46,14 @@ function NewPeriod() {
     const periodId = await createPeriod(periodData);
     if (!periodId) {
       setAlert({
-        text: "Couldn't create the period. Check your connection and try again.",
+        text: t("flash.createFailed"),
         severity: "error",
       });
       return;
     }
     await upsertScheduleForPeriod(periodId, schedule);
     router.push(
-      `/dashboard/periods?text=Period+created.&severity=success`
+      `/dashboard/periods?text=${encodeURIComponent(t("flash.created"))}&severity=success`
     );
   };
 
@@ -67,7 +69,10 @@ function NewPeriod() {
           onExited={() => setAlert({ text: "", severity: "" })}
         />
       )}
-      <PageHeader title="New period" breadcrumbs={[{ label: "Periods", href: "/dashboard/periods" }]} />
+      <PageHeader
+        title={t("new")}
+        breadcrumbs={[{ label: t("title"), href: "/dashboard/periods" }]}
+      />
       <PeriodForm
         onSubmit={onSubmit}
         existingSchedule={previousSchedule}

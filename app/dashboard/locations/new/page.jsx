@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createLocation } from "@/api/location/location";
@@ -8,17 +9,18 @@ import { PageHeader } from "@/app/components/ui/PageHeader";
 
 function NewLocation() {
   const router = useRouter();
+  const t = useTranslations("locations");
   const [alert, setAlert] = useState({ text: "", severity: "" });
 
   const onSubmit = async (data) => {
     const success = await createLocation(data);
     if (success) {
       router.push(
-        `/dashboard/locations?text=Location+created.&severity=success`
+        `/dashboard/locations?text=${encodeURIComponent(t("flash.created"))}&severity=success`
       );
     } else {
       setAlert({
-        text: "Couldn't create the location. Check your connection and try again.",
+        text: t("flash.createFailed"),
         severity: "error",
       });
     }
@@ -34,7 +36,10 @@ function NewLocation() {
           onExited={() => setAlert({ text: "", severity: "" })}
         />
       )}
-      <PageHeader title="New location" breadcrumbs={[{ label: "Locations", href: "/dashboard/locations" }]} />
+      <PageHeader
+        title={t("new")}
+        breadcrumbs={[{ label: t("title"), href: "/dashboard/locations" }]}
+      />
       <LocationForm onSubmit={onSubmit} />
     </>
   );

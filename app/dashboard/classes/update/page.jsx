@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useState, useEffect } from "react";
 import { Toast } from "@/app/components/ui/Toast";
 import Loading from "@/app/components/Loading";
@@ -14,6 +15,9 @@ import { useOnboarding, usePageTour } from "@/app/context/OnboardingContext";
 import { TOURS } from "@/app/components/onboarding/tours";
 
 function UpdateClass() {
+  const t = useTranslations("classes.editor");
+  const tClasses = useTranslations("classes");
+  const tc = useTranslations("common");
   const [loading, setLoading] = useState(true);
   // null until the levels list is changed — nothing to save before then.
   const [classList, setClassList] = useState(null);
@@ -66,7 +70,7 @@ function UpdateClass() {
       newClassList.length === 0 || (await updateAllClassesByClassType(newClassList));
     setSaving(false);
     if (res && failedDeletes.length === 0) {
-      setAlert({ text: "Classes saved.", severity: "success" });
+      setAlert({ text: t("saved"), severity: "success" });
       setClassList(null);
       setRemovedIds([]);
       setLevelsVersion((v) => v + 1);
@@ -78,11 +82,11 @@ function UpdateClass() {
       setClassList(null);
       setLevelsVersion((v) => v + 1);
       setAlert({
-        text: `Saved, but ${failedDeletes.length} level${failedDeletes.length === 1 ? "" : "s"} couldn't be deleted. It may still be scheduled in a period.`,
+        text: t("savedDeleteFailed", { count: failedDeletes.length }),
         severity: "error",
       });
     } else {
-      setAlert({ text: "Error saving classes", severity: "error" });
+      setAlert({ text: t("saveFailed"), severity: "error" });
     }
   };
 
@@ -95,9 +99,9 @@ function UpdateClass() {
   const saveNewClass = async (res) => {
     await fetchClassTypeList();
     if (res) {
-      setAlert({ text: "Class type saved.", severity: "success" });
+      setAlert({ text: t("typeSaved"), severity: "success" });
     } else {
-      setAlert({ text: "Error saving class type", severity: "error" });
+      setAlert({ text: t("typeSaveFailed"), severity: "error" });
     }
   };
 
@@ -105,7 +109,10 @@ function UpdateClass() {
 
   return (
     <>
-      <PageHeader title="Update classes" breadcrumbs={[{ label: "Classes", href: "/dashboard/classes" }]} />
+      <PageHeader
+        title={t("title")}
+        breadcrumbs={[{ label: tClasses("title"), href: "/dashboard/classes" }]}
+      />
       <div className="mx-auto max-w-2xl px-4 pb-8">
         {alert.text && (
           <Toast
@@ -117,31 +124,27 @@ function UpdateClass() {
         )}
         <div className="my-6 rounded-lg border border-brand-dark/10 bg-white p-6 md:my-10 md:p-8">
           <p className="text-sm text-brand-dark/70">
-            Classes are grouped by <strong>class type</strong> (a track like
-            Salsa), and each type has <strong>levels</strong> in order. The order
-            matters: when you create a new period, each scheduled class moves up
-            to the next level.
+            {t.rich("intro", { strong: (chunks) => <strong>{chunks}</strong> })}
           </p>
           {classType && (
             <div className="mt-4 flex justify-end">
               <Button onClick={() => onSubmit()} disabled={!classList || saving}>
-                {saving ? "Saving…" : "Update classes"}
+                {saving ? tc("saving") : t("title")}
               </Button>
             </div>
           )}
           {classList && (
             <Alert severity="warning" className="mt-4">
-              You have unsaved changes to this class type&apos;s levels.
-              {removedIds.length > 0 &&
-                ` ${removedIds.length} level${removedIds.length === 1 ? "" : "s"} will be deleted.`}{" "}
-              Click Save to keep them.
+              {t("unsaved")}
+              {removedIds.length > 0 && ` ${t("willDelete", { count: removedIds.length })}`}{" "}
+              {t("clickSave")}
               <Button
                 variant="ghost"
                 size="sm"
                 className="ml-2"
                 onClick={discardChanges}
               >
-                Discard changes
+                {t("discard")}
               </Button>
             </Alert>
           )}
@@ -153,13 +156,13 @@ function UpdateClass() {
           </div>
           <div className="mt-6" data-tour="class-type-select">
             <Select
-              label="Class type"
+              label={t("classType")}
               value={classType}
               onChange={handleClassTypeChange}
               placeholder={
                 classTypeList.length
-                  ? "Choose a class type to see its levels…"
-                  : "Create a class type first"
+                  ? t("chooseType")
+                  : t("createTypeFirst")
               }
               options={classTypeList.map((item) => ({
                 value: item.id,
@@ -171,7 +174,7 @@ function UpdateClass() {
           {classType && (
             <div className="mt-6" data-tour="class-levels">
               <p className="mb-2 text-sm text-brand-dark/60">
-                Drag levels by their handle to put them in order, first to last.
+                {t("dragHint")}
               </p>
               <ClassByType
                 key={`${classType}-${levelsVersion}`}

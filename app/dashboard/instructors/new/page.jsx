@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createInstructor } from "@/api/instructor/instructor";
@@ -8,17 +9,18 @@ import { PageHeader } from "@/app/components/ui/PageHeader";
 
 function NewInstructor() {
   const router = useRouter();
+  const t = useTranslations("instructors");
   const [alert, setAlert] = useState({ text: "", severity: "" });
 
   const onSubmit = async (data) => {
     const success = await createInstructor(data);
     if (success) {
       router.push(
-        `/dashboard/instructors?text=Instructor+created.&severity=success`
+        `/dashboard/instructors?text=${encodeURIComponent(t("flash.created"))}&severity=success`
       );
     } else {
       setAlert({
-        text: "Couldn't create the instructor. Check your connection and try again.",
+        text: t("flash.createFailed"),
         severity: "error",
       });
     }
@@ -34,7 +36,10 @@ function NewInstructor() {
           onExited={() => setAlert({ text: "", severity: "" })}
         />
       )}
-      <PageHeader title="New instructor" breadcrumbs={[{ label: "Instructors", href: "/dashboard/instructors" }]} />
+      <PageHeader
+        title={t("new")}
+        breadcrumbs={[{ label: t("title"), href: "/dashboard/instructors" }]}
+      />
       <InstructorForm onSubmit={onSubmit} />
     </>
   );

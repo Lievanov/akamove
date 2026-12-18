@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import Link from "next/link";
 import { MapPin, Pencil } from "lucide-react";
@@ -24,7 +25,7 @@ import {
   TableHead,
   TableCell,
 } from "@/app/components/ui/Table";
-import { formatPhoneNumber } from "@/app/components/utils/utils";
+import { useFormat } from "@/app/components/utils/useFormat";
 import { useServerTable } from "@/app/components/utils/useServerTable";
 import { useFlashAlert } from "@/app/components/utils/useFlashAlert";
 
@@ -37,6 +38,8 @@ const fetchLocations = async ({ from, to }) => {
 };
 
 function Locations() {
+  const t = useTranslations("locations");
+  const { formatPhone } = useFormat();
   const [alert, setAlert] = useFlashAlert();
   const table = useServerTable({ fetchPage: fetchLocations });
   usePageTour(TOURS.locations, { ready: !table.isLoading });
@@ -47,13 +50,13 @@ function Locations() {
       data-tour="locations-add"
       className={buttonVariants()}
     >
-      Add location
+      {t("add")}
     </Link>
   );
 
   return (
     <>
-      <PageHeader title="Locations" actions={addLocationButton} />
+      <PageHeader title={t("title")} actions={addLocationButton} />
       <div className="mx-auto mb-8 max-w-5xl px-4 pt-6">
         {alert.text && (
           <Toast
@@ -67,23 +70,23 @@ function Locations() {
         ) : table.isEmpty ? (
           <EmptyState
             icon={MapPin}
-            title="No locations yet"
-            description="Add the studio space(s) where you teach. You need at least one location before you can build a period's class schedule."
+            title={t("empty.title")}
+            description={t("empty.description")}
             action={addLocationButton}
           />
         ) : (
           <div data-tour="locations-table">
-            <ServerTableCard table={table} noun={["location", "locations"]}>
+            <ServerTableCard table={table} noun={[t("noun.one"), t("noun.many")]}>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead className="hidden md:table-cell">Address</TableHead>
-                    <TableHead className="hidden sm:table-cell">Phone</TableHead>
-                    <TableHead className="hidden text-right lg:table-cell">Capacity</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead>{t("columns.name")}</TableHead>
+                    <TableHead className="hidden md:table-cell">{t("columns.address")}</TableHead>
+                    <TableHead className="hidden sm:table-cell">{t("columns.phone")}</TableHead>
+                    <TableHead className="hidden text-right lg:table-cell">{t("columns.capacity")}</TableHead>
+                    <TableHead>{t("columns.status")}</TableHead>
                     <TableHead>
-                      <span className="sr-only">Actions</span>
+                      <span className="sr-only">{t("columns.actions")}</span>
                     </TableHead>
                   </TableRow>
                 </TableHeader>
@@ -100,21 +103,21 @@ function Locations() {
                       </TableCell>
                       <TableCell className="hidden md:table-cell">{row.address || "—"}</TableCell>
                       <TableCell className="hidden whitespace-nowrap sm:table-cell">
-                        {formatPhoneNumber(row.phone) || "—"}
+                        {formatPhone(row.phone) || "—"}
                       </TableCell>
                       <TableCell className="hidden text-right lg:table-cell">
                         {row.capacity ?? "—"}
                       </TableCell>
                       <TableCell>
                         <Chip
-                          label={row.is_active ? "Active" : "Inactive"}
+                          label={row.is_active ? t("active") : t("inactive")}
                           tone={row.is_active ? "success" : "neutral"}
                         />
                       </TableCell>
                       <TableCell className="text-right">
                         <Link
                           href={`/dashboard/locations/${row.id}`}
-                          aria-label={`Update ${row.name}`}
+                          aria-label={t("updateNamed", { name: row.name })}
                           className={iconButtonClass}
                         >
                           <Pencil className="h-4 w-4" />

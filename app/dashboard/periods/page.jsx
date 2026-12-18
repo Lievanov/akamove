@@ -1,8 +1,9 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { CalendarRange, Pencil } from "lucide-react";
-import { formatDate } from "@/app/components/utils/utils";
+import { useFormat } from "@/app/components/utils/useFormat";
 import {
   getPeriodCount,
   getPeriods,
@@ -49,12 +50,14 @@ const dateOnly = (value) => (value ? String(value).split("T")[0] : "");
 const periodStatus = (row, today) => {
   const start = dateOnly(row.start_date);
   const end = dateOnly(row.end_date);
-  if (start && today < start) return { label: "Upcoming", tone: "warning" };
-  if (end && today > end) return { label: "Ended", tone: "neutral" };
-  return { label: "Current", tone: "success" };
+  if (start && today < start) return { key: "upcoming", tone: "warning" };
+  if (end && today > end) return { key: "ended", tone: "neutral" };
+  return { key: "current", tone: "success" };
 };
 
 function Periods() {
+  const t = useTranslations("periods");
+  const { formatDate } = useFormat();
   const [alert, setAlert] = useFlashAlert();
   const table = useServerTable({ fetchPage: fetchPeriods });
   const [autoPeriods, setAutoPeriods] = useState([]);
@@ -77,13 +80,13 @@ function Periods() {
       data-tour="periods-add"
       className={buttonVariants()}
     >
-      Add period
+      {t("add")}
     </Link>
   );
 
   return (
     <>
-      <PageHeader title="Periods" actions={addPeriodButton} />
+      <PageHeader title={t("title")} actions={addPeriodButton} />
       <div className="mx-auto mb-8 max-w-5xl px-4 pt-6">
         {alert.text && (
           <Toast
@@ -99,15 +102,17 @@ function Periods() {
             className="mb-4"
             onClose={() => dismissAutoPeriod(row.month)}
           >
-            <strong>{row.period.name}</strong> was created automatically on{" "}
-            {formatDate(row.created_at)}, copied from the previous period. Check
-            its schedule and prices.{" "}
+            {t.rich("autoCreated", {
+              name: row.period.name,
+              date: formatDate(row.created_at),
+              strong: (chunks) => <strong>{chunks}</strong>,
+            })}{" "}
             <Link
               href={`/dashboard/periods/${row.period.id}`}
               onClick={() => dismissAutoPeriod(row.month)}
               className="font-semibold underline"
             >
-              Review it
+              {t("reviewIt")}
             </Link>
           </Alert>
         ))}
@@ -116,20 +121,20 @@ function Periods() {
         ) : table.isEmpty ? (
           <EmptyState
             icon={CalendarRange}
-            title="No periods yet"
-            description="A period is one session of classes, like “May 2026”, with its own dates, prices and weekly schedule. Set up your locations and classes first, then create your first period."
+            title={t("empty.title")}
+            description={t("empty.description")}
             action={addPeriodButton}
           />
         ) : (
-          <ServerTableCard table={table} noun={["period", "periods"]}>
+          <ServerTableCard table={table} noun={[t("noun.one"), t("noun.many")]}>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Dates</TableHead>
-                  <TableHead className="hidden sm:table-cell">Status</TableHead>
+                  <TableHead>{t("columns.name")}</TableHead>
+                  <TableHead>{t("columns.dates")}</TableHead>
+                  <TableHead className="hidden sm:table-cell">{t("columns.status")}</TableHead>
                   <TableHead>
-                    <span className="sr-only">Actions</span>
+                    <span className="sr-only">{t("columns.actions")}</span>
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -150,7 +155,7 @@ function Periods() {
                         {formatDate(row.start_date)} – {formatDate(row.end_date)}
                       </TableCell>
                       <TableCell className="hidden sm:table-cell">
-                        <Chip label={status.label} tone={status.tone} />
+                        <Chip label={t(`status.${status.key}`)} tone={status.tone} />
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center justify-end gap-1">
@@ -162,11 +167,11 @@ function Periods() {
                               size: "sm",
                             })}
                           >
-                            Report
+                            {t("report")}
                           </Link>
                           <Link
                             href={`/dashboard/periods/${row.id}`}
-                            aria-label={`Update ${row.name}`}
+                            aria-label={t("updateNamed", { name: row.name })}
                             className={iconButtonClass}
                           >
                             <Pencil className="h-4 w-4" />

@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { getLastestThreePeriods, getPeriodById } from "@/api/period/period";
@@ -32,13 +33,14 @@ export function useSelectedPeriod() {
 
 // Period dropdown that keeps the choice in the URL (?periodId=…).
 export function PeriodPicker({ periods, period }) {
+  const t = useTranslations("periods.picker");
   const router = useRouter();
   const pathname = usePathname();
   if (!periods?.length) return null;
   return (
     <div className="w-full sm:w-56">
       <Select
-        aria-label="Period"
+        aria-label={t("label")}
         value={period?.id}
         onChange={(id) => router.replace(`${pathname}?periodId=${id}`, { scroll: false })}
         options={periods.map((p) => ({ value: p.id, label: p.name }))}

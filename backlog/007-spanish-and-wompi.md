@@ -68,7 +68,11 @@ store a paid-through date, remind them before it ends, and each payment moves it
         add-note dialog. Also: phone numbers in SV format (7123-4567, +503) via
         `useFormat().formatPhone`, payment method labels via `usePaymentMethods()`
         (values stay English in the DB), punch pass RPC errors as codes (`punchErrors.*`)
-  - [ ] Classes, periods, locations, instructors
+  - [x] Classes, periods, locations, instructors: catalog + roster, class type/level
+        editor, period list/new/edit/report header, period form (schedule, copy modes),
+        locations, instructors. Weekdays shown from the English `day_of_week` via
+        `weekdays.one/short`; class type create errors as codes. The period report's
+        charts are left for the Charts story
   - [ ] Payments (tabs, PaymentForm, enrollments, punch pass sales), private lessons + reports, events
   - [ ] Check-in
   - [ ] Settings + Membership (plan names, cancel dialog, cancellation-survey reasons)

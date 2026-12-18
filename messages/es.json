@@ -35,7 +35,8 @@
     "priceList": {
       "empty": "Aún no hay precios.",
       "option": "Opción de precio {number}",
-      "remove": "Quitar opción de precio {number}"
+      "remove": "Quitar opción de precio {number}",
+      "add": "Agregar precio"
     },
     "rowMenu": {
       "label": "Más acciones"
@@ -317,6 +318,15 @@
       "Friday": "viernes",
       "Saturday": "sábados",
       "Sunday": "domingos"
+    },
+    "short": {
+      "Monday": "lun",
+      "Tuesday": "mar",
+      "Wednesday": "mié",
+      "Thursday": "jue",
+      "Friday": "vie",
+      "Saturday": "sáb",
+      "Sunday": "dom"
     }
   },
   "home": {
@@ -873,6 +883,248 @@
       "characters": "{count}/{max} caracteres",
       "saveFailed": "No se pudo guardar la nota. Revisa tu conexión e inténtalo de nuevo.",
       "added": "Nota agregada."
+    }
+  },
+  "periodClassesModes": {
+    "advance": "Subir cada clase a su siguiente nivel",
+    "same": "Mantener las mismas clases"
+  },
+  "locations": {
+    "title": "Sedes",
+    "add": "Agregar sede",
+    "new": "Nueva sede",
+    "edit": "Editar sede",
+    "empty": {
+      "title": "Aún no hay sedes",
+      "description": "Agrega los espacios donde das clases. Necesitas al menos una sede para armar el horario de clases de un período."
+    },
+    "noun": {
+      "one": "sede",
+      "many": "sedes"
+    },
+    "columns": {
+      "name": "Nombre",
+      "address": "Dirección",
+      "phone": "Teléfono",
+      "capacity": "Capacidad",
+      "status": "Estado",
+      "actions": "Acciones"
+    },
+    "active": "Activa",
+    "inactive": "Inactiva",
+    "updateNamed": "Editar {name}",
+    "flash": {
+      "created": "Sede creada.",
+      "updated": "Sede actualizada.",
+      "createFailed": "No se pudo crear la sede. Revisa tu conexión e inténtalo de nuevo.",
+      "updateFailed": "No se pudo actualizar la sede. Revisa tu conexión e inténtalo de nuevo."
+    },
+    "form": {
+      "name": "Nombre de la sede",
+      "nameRequired": "El nombre es obligatorio",
+      "namePlaceholder": "Estudio Centro",
+      "address": "Dirección",
+      "addressRequired": "La dirección es obligatoria",
+      "addressPlaceholder": "Calle La Mascota 123, San Salvador",
+      "phone": "Teléfono",
+      "phonePlaceholder": "2222-0100",
+      "capacity": "Capacidad",
+      "notes": "Notas",
+      "notesPlaceholder": "Hay parqueo en la calle. Entrar por la puerta lateral.",
+      "active": "Activa",
+      "activeHint": "Solo las sedes activas tienen una pestaña de horario en los períodos nuevos. Desactivar una sede conserva sus horarios e historial.",
+      "create": "Crear sede",
+      "update": "Guardar sede"
+    }
+  },
+  "instructors": {
+    "title": "Instructores",
+    "add": "Agregar instructor",
+    "new": "Nuevo instructor",
+    "edit": "Editar instructor",
+    "empty": {
+      "title": "Aún no hay instructores",
+      "description": "Agrega a las personas que dan tus clases y clases privadas, para asignarlas y ver lo que han enseñado."
+    },
+    "noun": {
+      "one": "instructor",
+      "many": "instructores"
+    },
+    "name": "Nombre",
+    "actions": "Acciones",
+    "updateNamed": "Editar {name}",
+    "flash": {
+      "created": "Instructor creado.",
+      "updated": "Instructor actualizado.",
+      "createFailed": "No se pudo crear el instructor. Revisa tu conexión e inténtalo de nuevo.",
+      "updateFailed": "No se pudo actualizar el instructor. Revisa tu conexión e inténtalo de nuevo."
+    },
+    "form": {
+      "name": "Nombre del instructor",
+      "nameRequired": "El nombre es obligatorio",
+      "namePlaceholder": "María Pérez",
+      "create": "Crear instructor",
+      "update": "Guardar instructor"
+    }
+  },
+  "classes": {
+    "title": "Clases",
+    "update": "Editar clases",
+    "loadError": "No se pudieron cargar las clases. Revisa tu conexión y recarga la página.",
+    "empty": {
+      "title": "Aún no hay clases",
+      "description": "Crea un tipo de clase (una línea como Salsa) y sus niveles en orden: Salsa 1, Salsa 2, etc. Luego prográmalos en un período.",
+      "action": "Crea tu primera clase"
+    },
+    "noPeriods": "Aún no hay períodos. Los horarios e inscripciones aparecen cuando un período programa estas clases.",
+    "columns": {
+      "class": "Clase",
+      "schedule": "Horario",
+      "enrolled": "Inscritos"
+    },
+    "notScheduled": "No programada este período",
+    "forPeriod": "Horario e inscripciones de {period}.",
+    "classFallback": "Clase",
+    "roster": {
+      "gone": "Esta clase ya no existe.",
+      "loadError": "No se pudo cargar esta clase. Revisa tu conexión y recarga la página.",
+      "schedule": "Horario",
+      "notScheduledTitle": "Sin programar",
+      "notScheduled": "{class} no está en el horario de {period}. Los administradores la agregan en Períodos.",
+      "noPeriod": "Las clases tienen horario cuando se crea un período.",
+      "students": "Estudiantes",
+      "studentsCount": "Estudiantes ({count})",
+      "noStudentsTitle": "Aún no hay estudiantes",
+      "noStudents": "Los estudiantes aparecen aquí cuando pagan {class} en {period}.",
+      "noStudentsNoPeriod": "Los estudiantes aparecen aquí cuando pagan esta clase en un período.",
+      "columns": {
+        "student": "Estudiante",
+        "phone": "Teléfono",
+        "paid": "Monto pagado",
+        "actions": "Acciones"
+      },
+      "unnamed": "Estudiante sin nombre",
+      "student": "estudiante",
+      "moreActions": "Más acciones para {name}",
+      "viewStudent": "Ver estudiante",
+      "recordPayment": "Registrar pago"
+    },
+    "editor": {
+      "title": "Editar clases",
+      "saved": "Clases guardadas.",
+      "savedDeleteFailed": "Se guardó, pero no se {count, plural, one {pudo eliminar # nivel} other {pudieron eliminar # niveles}}. Puede que aún esté programado en un período.",
+      "saveFailed": "Error al guardar las clases",
+      "typeSaved": "Tipo de clase guardado.",
+      "typeSaveFailed": "Error al guardar el tipo de clase",
+      "intro": "Las clases se agrupan por <strong>tipo de clase</strong> (una línea como Salsa), y cada tipo tiene <strong>niveles</strong> en orden. El orden importa: al crear un período nuevo, cada clase programada sube al siguiente nivel.",
+      "unsaved": "Tienes cambios sin guardar en los niveles de este tipo de clase.",
+      "willDelete": "Se {count, plural, one {eliminará # nivel} other {eliminarán # niveles}}.",
+      "clickSave": "Haz clic en Guardar para conservarlos.",
+      "discard": "Descartar cambios",
+      "classType": "Tipo de clase",
+      "chooseType": "Elige un tipo de clase para ver sus niveles…",
+      "createTypeFirst": "Primero crea un tipo de clase",
+      "dragHint": "Arrastra los niveles por su agarradera para ordenarlos, del primero al último.",
+      "nameLevelRequired": "El nombre de la clase y el nivel son obligatorios.",
+      "duplicateLevel": "“{name} {level}” ya existe en este tipo de clase.",
+      "noLevels": "Este tipo de clase aún no tiene niveles. Agrega el primero arriba.",
+      "updateClass": "Editar clase",
+      "removeLevel": "Quitar {name} {level}",
+      "reorder": "Reordenar clase",
+      "className": "Nombre de la clase",
+      "level": "Nivel",
+      "newType": "Crear tipo de clase",
+      "newTypeTitle": "Nuevo tipo de clase",
+      "typeName": "Nombre del tipo de clase",
+      "typeNameRequired": "El nombre del tipo de clase es obligatorio",
+      "typeNamePlaceholder": "Salsa",
+      "typeExists": "Ya existe un tipo de clase llamado “{name}”.",
+      "create": "Crear",
+      "errors": {
+        "duplicate": "Ya existe un tipo de clase llamado “{name}”.",
+        "create_failed": "Error al guardar el tipo de clase"
+      },
+      "addLevel": "Agregar un nivel",
+      "newLevel": "Nuevo nivel",
+      "classNameRequired": "El nombre de la clase es obligatorio",
+      "classNamePlaceholder": "Principiante, Intermedio, etc.",
+      "levelRequired": "El nivel es obligatorio",
+      "levelInteger": "El nivel debe ser un número entero",
+      "adding": "Agregando…",
+      "addLevelSubmit": "Agregar nivel"
+    }
+  },
+  "periods": {
+    "title": "Períodos",
+    "add": "Agregar período",
+    "new": "Nuevo período",
+    "edit": "Editar período",
+    "reportTitle": "Reporte de {name}",
+    "autoCreated": "<strong>{name}</strong> se creó automáticamente el {date}, copiado del período anterior. Revisa su horario y precios.",
+    "reviewIt": "Revisar",
+    "empty": {
+      "title": "Aún no hay períodos",
+      "description": "Un período es una temporada de clases, como “Mayo 2026”, con sus propias fechas, precios y horario semanal. Primero configura tus sedes y clases, luego crea tu primer período."
+    },
+    "noun": {
+      "one": "período",
+      "many": "períodos"
+    },
+    "columns": {
+      "name": "Nombre",
+      "dates": "Fechas",
+      "status": "Estado",
+      "actions": "Acciones"
+    },
+    "status": {
+      "upcoming": "Próximo",
+      "ended": "Terminado",
+      "current": "Actual"
+    },
+    "report": "Reporte",
+    "updateNamed": "Editar {name}",
+    "picker": {
+      "label": "Período"
+    },
+    "flash": {
+      "created": "Período creado.",
+      "updated": "Período actualizado.",
+      "createFailed": "No se pudo crear el período. Revisa tu conexión e inténtalo de nuevo.",
+      "updateFailed": "No se pudo actualizar el período. Revisa tu conexión e inténtalo de nuevo."
+    },
+    "form": {
+      "introEdit": "Edita los detalles del período y el horario de clases.",
+      "introNew": "Completa los detalles del período y arma el horario de clases de cada sede.",
+      "classesFrom": "Clases de {name}",
+      "copiedAdvance": "Copiamos el horario de <strong>{name}</strong> y subimos cada clase a su siguiente nivel, para que los estudiantes sigan donde se quedaron.",
+      "copiedSame": "Copiamos el horario de <strong>{name}</strong> con las mismas clases, días y horas.",
+      "copiedCheck": "Revisa la pestaña de cada sede antes de crear el período. Puedes cambiar la opción predeterminada en Configuración.",
+      "details": "Detalles del período",
+      "name": "Nombre del período",
+      "nameRequired": "El nombre es obligatorio",
+      "namePlaceholder": "Mayo 2025",
+      "startDate": "Fecha de inicio",
+      "endDate": "Fecha de fin",
+      "pricing": "Precios",
+      "pricingHint": "Las opciones de precio que los estudiantes pueden pagar en este período.",
+      "pricingPrefilled": "Precargadas con los precios predeterminados de Configuración.",
+      "noPrices": "Aún no hay precios. Agrégalos aquí, o define precios predeterminados en Configuración para que cada período nuevo empiece con ellos.",
+      "schedule": "Horario de clases",
+      "noLocations": "El horario se arma por sede y aún no tienes sedes activas. Primero <link>agrega una sede</link>; puedes crear este período ahora y agregar su horario después.",
+      "scheduleHint": "Una pestaña por sede activa. Agrega cada clase en el día y la hora en que se da ahí.",
+      "noClasses": "Aún no tienes clases para programar. Primero <link>crea tipos de clase y niveles</link>.",
+      "emptyLocation": "Aún no hay clases programadas en <strong>{name}</strong>.",
+      "emptyLocationHint": "Haz clic en “Agregar clase” para agregar la primera.",
+      "day": "Día",
+      "time": "Hora",
+      "class": "Clase",
+      "searchClass": "Buscar clase…",
+      "moveUp": "Subir",
+      "moveDown": "Bajar",
+      "removeSlot": "Quitar clase del horario",
+      "addClass": "Agregar clase",
+      "create": "Crear período",
+      "update": "Guardar período"
     }
   }
 }

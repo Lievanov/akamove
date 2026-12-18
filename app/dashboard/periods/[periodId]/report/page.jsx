@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import StudentCountByPeriod from "@/app/components/charts/StudentCountByPeriod";
@@ -12,6 +13,7 @@ import EventsByPeriod from "@/app/components/charts/EventsByPeriod";
 import PunchPassesByPeriod from "@/app/components/charts/PunchPassesByPeriod";
 
 function PeriodReport() {
+  const t = useTranslations("periods");
   const { periodId } = useParams();
 
   const [period, setPeriod] = useState({});
@@ -30,7 +32,10 @@ function PeriodReport() {
   if (loading) return <Loading />;
   return (
     <>
-      <PageHeader title={`${period.name} report`} breadcrumbs={[{ label: "Periods", href: "/dashboard/periods" }]} />
+      <PageHeader
+        title={t("reportTitle", { name: period.name })}
+        breadcrumbs={[{ label: t("title"), href: "/dashboard/periods" }]}
+      />
       <div className="mx-auto max-w-6xl px-4 py-4 pb-8">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-4">

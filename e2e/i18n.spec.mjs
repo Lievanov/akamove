@@ -64,3 +64,36 @@ test("students, a student's page and notes are in Spanish", async ({ page }) => 
   await page.goto(`${SV}/dashboard/notes`);
   await expect(page.getByRole("tab", { name: /Pendientes/ })).toBeVisible();
 });
+
+test("classes, periods, locations and instructors are in Spanish", async ({ page }) => {
+  await loginInSpanish(page, USERS.proAdmin.email);
+  await expect(page).toHaveURL(/\/dashboard/);
+
+  await page.goto(`${SV}/dashboard/classes`);
+  await expect(page.getByRole("heading", { name: "Clases", exact: true })).toBeVisible();
+  const salsa = page.getByRole("region", { name: "Salsa" });
+  await expect(salsa.getByRole("columnheader", { name: "Inscritos" })).toBeVisible();
+  // Weekdays come from the English day_of_week value, shown in Spanish.
+  await expect(salsa.getByRole("row", { name: /lun 6:00 p\. m\. · Downtown/ })).toBeVisible();
+
+  await salsa.getByRole("row", { name: /lun 6:00/ }).getByRole("link").click();
+  await expect(page.getByRole("region", { name: "Horario" })).toContainText("lunes");
+  await expect(page.getByRole("region", { name: /Estudiantes/ })).toBeVisible();
+
+  await page.goto(`${SV}/dashboard/classes/update`);
+  await expect(page.getByRole("button", { name: "Crear tipo de clase" })).toBeVisible();
+
+  await page.goto(`${SV}/dashboard/periods`);
+  await expect(page.getByRole("heading", { name: "Períodos" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Reporte" }).first()).toBeVisible();
+  await page.goto(`${SV}/dashboard/periods/new`);
+  await expect(page.getByText("Detalles del período", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Crear período" })).toBeVisible();
+
+  await page.goto(`${SV}/dashboard/locations`);
+  await expect(page.getByRole("heading", { name: "Sedes" })).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "Dirección" })).toBeVisible();
+
+  await page.goto(`${SV}/dashboard/instructors/new`);
+  await expect(page.getByLabel("Nombre del instructor")).toBeVisible();
+});

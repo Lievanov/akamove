@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { BackButton } from "@/app/components/ui/BackButton";
@@ -7,6 +8,8 @@ import { Switch } from "@/app/components/ui/Switch";
 import TextInput from "@/app/components/ui/TextInput";
 
 const LocationForm = ({ onSubmit, location }) => {
+  const t = useTranslations("locations.form");
+  const tc = useTranslations("common");
   const {
     control,
     setValue,
@@ -32,31 +35,31 @@ const LocationForm = ({ onSubmit, location }) => {
           <div className="space-y-4 border-t border-brand-dark/10 pt-6">
             <TextInput
               property="name"
-              label="Location Name"
+              label={t("name")}
               errors={errors}
               control={control}
-              required="Name is required"
-              placeholder="Downtown Studio"
+              required={t("nameRequired")}
+              placeholder={t("namePlaceholder")}
             />
             <TextInput
               property="address"
-              label="Address"
+              label={t("address")}
               errors={errors}
               control={control}
-              required="Address is required"
-              placeholder="123 Main St, Indianapolis, IN 46201"
+              required={t("addressRequired")}
+              placeholder={t("addressPlaceholder")}
             />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <TextInput
                 property="phone"
-                label="Phone"
+                label={t("phone")}
                 errors={errors}
                 control={control}
-                placeholder="(317) 555-0100"
+                placeholder={t("phonePlaceholder")}
               />
               <TextInput
                 property="capacity"
-                label="Capacity"
+                label={t("capacity")}
                 errors={errors}
                 control={control}
                 placeholder="30"
@@ -65,24 +68,23 @@ const LocationForm = ({ onSubmit, location }) => {
             </div>
             <TextInput
               property="notes"
-              label="Notes"
+              label={t("notes")}
               errors={errors}
               control={control}
-              placeholder="Parking available on the street. Enter through the side door."
+              placeholder={t("notesPlaceholder")}
               rows={3}
             />
             <div>
-              <Switch property="is_active" label="Active" control={control} />
+              <Switch property="is_active" label={t("active")} control={control} />
               <p className="mt-1 text-xs text-brand-dark/50">
-                Only active locations get a schedule tab in new periods.
-                Turning a location off keeps its past schedules and history.
+                {t("activeHint")}
               </p>
             </div>
           </div>
           <div className="mt-6 flex justify-end gap-2">
             <BackButton routeTo="/dashboard/locations" />
             <Button type="submit" autoFocus disabled={isSubmitting}>
-              {isSubmitting ? "Saving…" : `${location ? "Update" : "Create"} Location`}
+              {isSubmitting ? tc("saving") : location ? t("update") : t("create")}
             </Button>
           </div>
         </form>

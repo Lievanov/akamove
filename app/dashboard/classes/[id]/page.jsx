@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -22,10 +23,13 @@ import {
   TableHead,
   TableCell,
 } from "@/app/components/ui/Table";
-import { formatMoney, formatPhoneNumber, formatTime } from "@/app/components/utils/utils";
+import { useFormat } from "@/app/components/utils/useFormat";
 
 // One class in one period: when and where it meets, and who paid for it.
 function ClassRoster() {
+  const t = useTranslations("classes");
+  const tDays = useTranslations("weekdays");
+  const { formatMoney, formatPhone, formatTime } = useFormat();
   const { id } = useParams();
   const { periods, period } = useSelectedPeriod();
   const [cls, setCls] = useState(undefined);
@@ -55,17 +59,17 @@ function ClassRoster() {
 
   if (cls === undefined || roster === null) return <Loading />;
 
-  const title = cls?.label ?? "Class";
+  const title = cls?.label ?? t("classFallback");
   const slots = cls?.slots ?? [];
 
   return (
     <>
-      <PageHeader title={title} breadcrumbs={[{ label: "Classes", href: "/dashboard/classes" }]} />
+      <PageHeader title={title} breadcrumbs={[{ label: t("title"), href: "/dashboard/classes" }]} />
       <div className="mx-auto mb-8 max-w-5xl space-y-4 px-4 pt-6">
-        {!cls && <Alert severity="error">This class doesn&apos;t exist anymore.</Alert>}
+        {!cls && <Alert severity="error">{t("roster.gone")}</Alert>}
         {loadError && (
           <Alert severity="error">
-            Couldn&apos;t load this class. Check your connection and refresh.
+            {t("roster.loadError")}
           </Alert>
         )}
         <div className="flex justify-end">
@@ -77,24 +81,26 @@ function ClassRoster() {
           className="rounded-lg border border-brand-dark/10 bg-white p-6"
         >
           <h2 id="schedule-heading" className="text-xl font-semibold text-brand-dark">
-            Schedule
+            {t("roster.schedule")}
           </h2>
           {slots.length === 0 ? (
             <EmptyState
               className="mt-4"
               icon={CalendarClock}
-              title="Not scheduled"
+              title={t("roster.notScheduledTitle")}
               description={
                 period
-                  ? `${title} isn't on ${period.name}'s schedule. Admins add it under Periods.`
-                  : "Classes get a schedule once a period is created."
+                  ? t("roster.notScheduled", { class: title, period: period.name })
+                  : t("roster.noPeriod")
               }
             />
           ) : (
             <ul className="mt-3 divide-y divide-brand-dark/5">
               {slots.map((slot) => (
                 <li key={slot.id} className="flex flex-wrap items-baseline gap-x-4 py-2 text-sm">
-                  <span className="w-28 font-medium text-brand-dark">{slot.day_of_week}</span>
+                  <span className="w-28 font-medium text-brand-dark">
+                    {tDays(`one.${slot.day_of_week}`)}
+                  </span>
                   <span className="w-20 tabular-nums">{formatTime(slot.class_time)}</span>
                   <span className="text-brand-dark/70">{slot.location_name}</span>
                 </li>
@@ -108,17 +114,19 @@ function ClassRoster() {
           className="rounded-lg border border-brand-dark/10 bg-white p-6"
         >
           <h2 id="students-heading" className="text-xl font-semibold text-brand-dark">
-            Students{roster.length > 0 && ` (${roster.length})`}
+            {roster.length > 0
+              ? t("roster.studentsCount", { count: roster.length })
+              : t("roster.students")}
           </h2>
           {roster.length === 0 ? (
             <EmptyState
               className="mt-4"
               icon={Users}
-              title="No students yet"
+              title={t("roster.noStudentsTitle")}
               description={
                 period
-                  ? `Students show up here once they pay for ${title} in ${period.name}.`
-                  : "Students show up here once they pay for this class in a period."
+                  ? t("roster.noStudents", { class: title, period: period.name })
+                  : t("roster.noStudentsNoPeriod")
               }
             />
           ) : (
@@ -126,11 +134,11 @@ function ClassRoster() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Student</TableHead>
-                    <TableHead className="hidden sm:table-cell">Phone</TableHead>
-                    <TableHead className="text-right">Amount paid</TableHead>
+                    <TableHead>{t("roster.columns.student")}</TableHead>
+                    <TableHead className="hidden sm:table-cell">{t("roster.columns.phone")}</TableHead>
+                    <TableHead className="text-right">{t("roster.columns.paid")}</TableHead>
                     <TableHead>
-                      <span className="sr-only">Actions</span>
+                      <span className="sr-only">{t("roster.columns.actions")}</span>
                     </TableHead>
                   </TableRow>
                 </TableHeader>
@@ -143,11 +151,11 @@ function ClassRoster() {
                       <TableRow key={student.id}>
                         <TableCell>
                           <Link href={`/dashboard/students/${student.id}`} className={rowLinkClass}>
-                            {fullName || "Unnamed student"}
+                            {fullName || t("roster.unnamed")}
                           </Link>
                         </TableCell>
                         <TableCell className="hidden whitespace-nowrap sm:table-cell">
-                          {student.phone ? formatPhoneNumber(student.phone) : "—"}
+                          {student.phone ? formatPhone(student.phone) : "—"}
                         </TableCell>
                         <TableCell className="whitespace-nowrap text-right tabular-nums">
                           {formatMoney(amounts[`${student.id}_${id}`])}
@@ -155,10 +163,10 @@ function ClassRoster() {
                         <TableCell>
                           <div className="flex justify-end">
                             <RowMenu
-                              label={`More actions for ${fullName || "student"}`}
+                              label={t("roster.moreActions", { name: fullName || t("roster.student") })}
                               items={[
-                                { label: "View student", href: `/dashboard/students/${student.id}` },
-                                { label: "Record payment", href: `/dashboard/payments/${student.id}` },
+                                { label: t("roster.viewStudent"), href: `/dashboard/students/${student.id}` },
+                                { label: t("roster.recordPayment"), href: `/dashboard/payments/${student.id}` },
                               ]}
                             />
                           </div>

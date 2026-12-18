@@ -35,7 +35,8 @@
     "priceList": {
       "empty": "No prices added yet.",
       "option": "Price option {number}",
-      "remove": "Remove price option {number}"
+      "remove": "Remove price option {number}",
+      "add": "Add Price"
     },
     "rowMenu": {
       "label": "More actions"
@@ -317,6 +318,15 @@
       "Friday": "Fridays",
       "Saturday": "Saturdays",
       "Sunday": "Sundays"
+    },
+    "short": {
+      "Monday": "Mon",
+      "Tuesday": "Tue",
+      "Wednesday": "Wed",
+      "Thursday": "Thu",
+      "Friday": "Fri",
+      "Saturday": "Sat",
+      "Sunday": "Sun"
     }
   },
   "home": {
@@ -873,6 +883,248 @@
       "characters": "{count}/{max} characters",
       "saveFailed": "Couldn't save the note. Check your connection and try again.",
       "added": "Note added."
+    }
+  },
+  "periodClassesModes": {
+    "advance": "Advance each class to its next level",
+    "same": "Keep the same classes"
+  },
+  "locations": {
+    "title": "Locations",
+    "add": "Add location",
+    "new": "New location",
+    "edit": "Update location",
+    "empty": {
+      "title": "No locations yet",
+      "description": "Add the studio space(s) where you teach. You need at least one location before you can build a period's class schedule."
+    },
+    "noun": {
+      "one": "location",
+      "many": "locations"
+    },
+    "columns": {
+      "name": "Name",
+      "address": "Address",
+      "phone": "Phone",
+      "capacity": "Capacity",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "active": "Active",
+    "inactive": "Inactive",
+    "updateNamed": "Update {name}",
+    "flash": {
+      "created": "Location created.",
+      "updated": "Location updated.",
+      "createFailed": "Couldn't create the location. Check your connection and try again.",
+      "updateFailed": "Couldn't update the location. Check your connection and try again."
+    },
+    "form": {
+      "name": "Location Name",
+      "nameRequired": "Name is required",
+      "namePlaceholder": "Downtown Studio",
+      "address": "Address",
+      "addressRequired": "Address is required",
+      "addressPlaceholder": "123 Main St, Indianapolis, IN 46201",
+      "phone": "Phone",
+      "phonePlaceholder": "(317) 555-0100",
+      "capacity": "Capacity",
+      "notes": "Notes",
+      "notesPlaceholder": "Parking available on the street. Enter through the side door.",
+      "active": "Active",
+      "activeHint": "Only active locations get a schedule tab in new periods. Turning a location off keeps its past schedules and history.",
+      "create": "Create Location",
+      "update": "Update Location"
+    }
+  },
+  "instructors": {
+    "title": "Instructors",
+    "add": "Add instructor",
+    "new": "New instructor",
+    "edit": "Update instructor",
+    "empty": {
+      "title": "No instructors yet",
+      "description": "Add the people who teach your classes and private lessons, so you can assign them and see what they've taught."
+    },
+    "noun": {
+      "one": "instructor",
+      "many": "instructors"
+    },
+    "name": "Name",
+    "actions": "Actions",
+    "updateNamed": "Update {name}",
+    "flash": {
+      "created": "Instructor created.",
+      "updated": "Instructor updated.",
+      "createFailed": "Couldn't create the instructor. Check your connection and try again.",
+      "updateFailed": "Couldn't update the instructor. Check your connection and try again."
+    },
+    "form": {
+      "name": "Instructor Name",
+      "nameRequired": "Name is required",
+      "namePlaceholder": "Jane Doe",
+      "create": "Create Instructor",
+      "update": "Update Instructor"
+    }
+  },
+  "classes": {
+    "title": "Classes",
+    "update": "Update classes",
+    "loadError": "Couldn't load classes. Check your connection and refresh.",
+    "empty": {
+      "title": "No classes yet",
+      "description": "Create a class type (a track like Salsa) and its levels in order — Salsa 1, Salsa 2, and so on. Then schedule them in a period.",
+      "action": "Create your first class"
+    },
+    "noPeriods": "No periods yet. Schedules and enrollments show up once a period schedules these classes.",
+    "columns": {
+      "class": "Class",
+      "schedule": "Schedule",
+      "enrolled": "Enrolled"
+    },
+    "notScheduled": "Not scheduled this period",
+    "forPeriod": "Schedule and enrollments for {period}.",
+    "classFallback": "Class",
+    "roster": {
+      "gone": "This class doesn't exist anymore.",
+      "loadError": "Couldn't load this class. Check your connection and refresh.",
+      "schedule": "Schedule",
+      "notScheduledTitle": "Not scheduled",
+      "notScheduled": "{class} isn't on {period}'s schedule. Admins add it under Periods.",
+      "noPeriod": "Classes get a schedule once a period is created.",
+      "students": "Students",
+      "studentsCount": "Students ({count})",
+      "noStudentsTitle": "No students yet",
+      "noStudents": "Students show up here once they pay for {class} in {period}.",
+      "noStudentsNoPeriod": "Students show up here once they pay for this class in a period.",
+      "columns": {
+        "student": "Student",
+        "phone": "Phone",
+        "paid": "Amount paid",
+        "actions": "Actions"
+      },
+      "unnamed": "Unnamed student",
+      "student": "student",
+      "moreActions": "More actions for {name}",
+      "viewStudent": "View student",
+      "recordPayment": "Record payment"
+    },
+    "editor": {
+      "title": "Update classes",
+      "saved": "Classes saved.",
+      "savedDeleteFailed": "Saved, but {count, plural, one {# level} other {# levels}} couldn't be deleted. It may still be scheduled in a period.",
+      "saveFailed": "Error saving classes",
+      "typeSaved": "Class type saved.",
+      "typeSaveFailed": "Error saving class type",
+      "intro": "Classes are grouped by <strong>class type</strong> (a track like Salsa), and each type has <strong>levels</strong> in order. The order matters: when you create a new period, each scheduled class moves up to the next level.",
+      "unsaved": "You have unsaved changes to this class type's levels.",
+      "willDelete": "{count, plural, one {# level} other {# levels}} will be deleted.",
+      "clickSave": "Click Save to keep them.",
+      "discard": "Discard changes",
+      "classType": "Class type",
+      "chooseType": "Choose a class type to see its levels…",
+      "createTypeFirst": "Create a class type first",
+      "dragHint": "Drag levels by their handle to put them in order, first to last.",
+      "nameLevelRequired": "Class name and level are required.",
+      "duplicateLevel": "“{name} {level}” already exists in this class type.",
+      "noLevels": "No levels in this class type yet. Add the first one above.",
+      "updateClass": "Update class",
+      "removeLevel": "Remove {name} {level}",
+      "reorder": "Reorder class",
+      "className": "Class name",
+      "level": "Level",
+      "newType": "Create New Class Type",
+      "newTypeTitle": "New Class Type",
+      "typeName": "Class Type Name",
+      "typeNameRequired": "Class type name is required",
+      "typeNamePlaceholder": "Salsa",
+      "typeExists": "A class type named “{name}” already exists.",
+      "create": "Create",
+      "errors": {
+        "duplicate": "A class type named “{name}” already exists.",
+        "create_failed": "Error saving class type"
+      },
+      "addLevel": "Add a Level",
+      "newLevel": "New Level",
+      "classNameRequired": "Class Name is required",
+      "classNamePlaceholder": "Beginner, Intermediate, etc...",
+      "levelRequired": "Level is required",
+      "levelInteger": "Level must be an integer",
+      "adding": "Adding…",
+      "addLevelSubmit": "Add Level"
+    }
+  },
+  "periods": {
+    "title": "Periods",
+    "add": "Add period",
+    "new": "New period",
+    "edit": "Update period",
+    "reportTitle": "{name} report",
+    "autoCreated": "<strong>{name}</strong> was created automatically on {date}, copied from the previous period. Check its schedule and prices.",
+    "reviewIt": "Review it",
+    "empty": {
+      "title": "No periods yet",
+      "description": "A period is one session of classes, like “May 2026”, with its own dates, prices and weekly schedule. Set up your locations and classes first, then create your first period."
+    },
+    "noun": {
+      "one": "period",
+      "many": "periods"
+    },
+    "columns": {
+      "name": "Name",
+      "dates": "Dates",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "upcoming": "Upcoming",
+      "ended": "Ended",
+      "current": "Current"
+    },
+    "report": "Report",
+    "updateNamed": "Update {name}",
+    "picker": {
+      "label": "Period"
+    },
+    "flash": {
+      "created": "Period created.",
+      "updated": "Period updated.",
+      "createFailed": "Couldn't create the period. Check your connection and try again.",
+      "updateFailed": "Couldn't update the period. Check your connection and try again."
+    },
+    "form": {
+      "introEdit": "Update the period details and class schedule below.",
+      "introNew": "Fill in the period details and set up the class schedule per location.",
+      "classesFrom": "Classes from {name}",
+      "copiedAdvance": "We copied the schedule from <strong>{name}</strong> and moved each class up to its next level, so students continue where they left off.",
+      "copiedSame": "We copied the schedule from <strong>{name}</strong> with the same classes, days, and times.",
+      "copiedCheck": "Check each location's tab before creating the period. You can change which option is selected by default in Settings.",
+      "details": "Period Details",
+      "name": "Period Name",
+      "nameRequired": "Name is required",
+      "namePlaceholder": "May 2025",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "pricing": "Pricing",
+      "pricingHint": "The price options students can pay for this period.",
+      "pricingPrefilled": "Pre-filled from the default prices in Settings.",
+      "noPrices": "No prices yet. Add them here, or set default prices in Settings so every new period starts with them.",
+      "schedule": "Class Schedule",
+      "noLocations": "The schedule is built per location, and you don't have any active locations yet. <link>Add a location</link> first — you can create this period now and add its schedule later.",
+      "scheduleHint": "One tab per active location. Add each class on the day and time it runs there.",
+      "noClasses": "You don't have any classes to schedule yet. <link>Create class types and levels</link> first.",
+      "emptyLocation": "No classes scheduled for <strong>{name}</strong> yet.",
+      "emptyLocationHint": "Click “Add Class” to add the first one.",
+      "day": "Day",
+      "time": "Time",
+      "class": "Class",
+      "searchClass": "Search class…",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "removeSlot": "Remove class from schedule",
+      "addClass": "Add Class",
+      "create": "Create Period",
+      "update": "Update Period"
     }
   }
 }

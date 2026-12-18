@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useRouter, useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getPeriodById, updatePeriod } from "@/api/period/period";
@@ -12,6 +13,7 @@ import ClassByPeriodPerStudentCount from "@/app/components/charts/ClassByPeriodP
 
 function UpdatePeriod() {
   const router = useRouter();
+  const t = useTranslations("periods");
   const { periodId } = useParams();
 
   const [alert, setAlert] = useState({ text: "", severity: "" });
@@ -41,11 +43,11 @@ function UpdatePeriod() {
 
     if (updated && scheduleUpdated) {
       router.push(
-        `/dashboard/periods?text=Period+updated.&severity=success`
+        `/dashboard/periods?text=${encodeURIComponent(t("flash.updated"))}&severity=success`
       );
     } else {
       setAlert({
-        text: "Couldn't update the period. Check your connection and try again.",
+        text: t("flash.updateFailed"),
         severity: "error",
       });
     }
@@ -63,7 +65,10 @@ function UpdatePeriod() {
           onExited={() => setAlert({ text: "", severity: "" })}
         />
       )}
-      <PageHeader title="Update period" breadcrumbs={[{ label: "Periods", href: "/dashboard/periods" }]} />
+      <PageHeader
+        title={t("edit")}
+        breadcrumbs={[{ label: t("title"), href: "/dashboard/periods" }]}
+      />
 
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 px-4 pb-8 lg:grid-cols-12">
         <div className="lg:col-span-7">
