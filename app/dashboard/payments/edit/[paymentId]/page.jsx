@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 
@@ -12,6 +13,7 @@ import { getStudentById } from "@/api/student/students";
 import ClassesByPayment from "@/app/components/lists/ClassesByPayment";
 
 function EditPayment() {
+  const t = useTranslations("payments");
   const router = useRouter();
   const { paymentId } = useParams();
 
@@ -43,11 +45,11 @@ function EditPayment() {
       data.id = paymentId;
       if (await editPayment(data)) {
         router.push(
-          `/dashboard/payments?text=Payment+updated.&severity=success`
+          `/dashboard/payments?text=${encodeURIComponent(t("flash.updated"))}&severity=success`
         );
       } else {
         setAlert({
-          text: "Couldn't update the payment. Check your connection and try again.",
+          text: t("flash.updateFailed"),
           severity: "error",
         });
       }
@@ -69,8 +71,10 @@ function EditPayment() {
         />
       )}
       <PageHeader
-        title={`Update payment: ${payment.student.first_name} ${payment.student.last_name}`}
-        breadcrumbs={[{ label: "Payments", href: "/dashboard/payments" }]}
+        title={t("editTitle", {
+          name: [payment.student.first_name, payment.student.last_name].filter(Boolean).join(" "),
+        })}
+        breadcrumbs={[{ label: t("title"), href: "/dashboard/payments" }]}
       />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="lg:col-span-7">

@@ -1128,5 +1128,310 @@
       "create": "Create Period",
       "update": "Update Period"
     }
+  },
+  "payments": {
+    "title": "Payments",
+    "empty": {
+      "title": "No payments recorded yet",
+      "description": "To record a payment, open Students and choose “Record payment” next to the student."
+    },
+    "goToStudents": "Go to Students",
+    "noun": {
+      "one": "payment",
+      "many": "payments"
+    },
+    "search": "Search by name, phone number or payment method",
+    "noMatchesHint": "Try a student's name, phone number, or a method like “cash”.",
+    "columns": {
+      "student": "Student",
+      "date": "Date",
+      "method": "Method",
+      "period": "Period",
+      "amount": "Amount",
+      "actions": "Actions"
+    },
+    "unnamed": "Unnamed student",
+    "student": "student",
+    "updateFrom": "Update payment from {name}",
+    "moreActions": "More actions for {name}",
+    "recordNew": "Record new payment",
+    "sellPass": "Sell punch pass",
+    "viewStudent": "View student",
+    "noStudents": {
+      "title": "No students yet",
+      "description": "Payments are recorded against students. Add your first student, then you can record their payments here.",
+      "action": "Add your first student"
+    },
+    "tabs": {
+      "payments": "Payments",
+      "enrollments": "Enrollments",
+      "punchPasses": "Punch passes"
+    },
+    "enrollmentsHint": "Who paid for which class, by period.",
+    "recordTitle": "Record payment: {name}",
+    "editTitle": "Update payment: {name}",
+    "flash": {
+      "recorded": "Payment recorded for {name}.",
+      "passSold": "Punch pass sold to {name}.",
+      "updated": "Payment updated.",
+      "createFailed": "Couldn't create the payment. Check your connection and try again.",
+      "recordFailed": "Couldn't record the payment. Check your connection and try again.",
+      "updateFailed": "Couldn't update the payment. Check your connection and try again."
+    },
+    "enrollments": {
+      "searchLabel": "Search classes and students",
+      "search": "Search by class, student last name or phone number",
+      "period": "Period",
+      "columns": {
+        "class": "Class",
+        "student": "Student",
+        "paid": "Amount paid"
+      },
+      "noMatches": "No students match your search.",
+      "empty": "No students are enrolled in classes for this period yet. They show up here once they pay for classes."
+    },
+    "passSales": {
+      "empty": {
+        "title": "No punch passes sold yet",
+        "description": "Sell a pass from a student's page, or from Record payment → Punch pass."
+      },
+      "noun": {
+        "one": "pass",
+        "many": "passes"
+      },
+      "search": "Search by student name, phone number or pass",
+      "noMatchesHint": "Try a student's name or a pass like “10-class”.",
+      "columns": {
+        "student": "Student",
+        "pass": "Pass",
+        "bought": "Bought",
+        "used": "Used",
+        "method": "Method",
+        "price": "Price",
+        "actions": "Actions"
+      },
+      "expires": "Expires {date}",
+      "sellAnother": "Sell another pass"
+    },
+    "history": {
+      "title": "Payment History",
+      "classes": "Classes",
+      "period": "Period",
+      "amount": "Amount",
+      "actions": "Actions",
+      "update": "Update payment"
+    }
+  },
+  "paymentForm": {
+    "amount": "Payment Amount",
+    "amountRequired": "Payment Amount is required",
+    "amountInvalid": "Invalid amount format",
+    "credit": "Credit",
+    "creditInvalid": "Invalid credit format",
+    "creditApplied": "Credit applied",
+    "currentPeriod": "Current Period: {name}",
+    "period": "Select Period",
+    "periodRequired": "Period is required",
+    "classes": "Select Classes",
+    "classesPlaceholder": "Select a Class",
+    "method": "Payment Method",
+    "methodRequired": "Payment Method is required",
+    "dropIn": "Is Drop-In Student",
+    "notes": "Notes",
+    "notesPlaceholder": "Payment notes...",
+    "processing": "Processing...",
+    "submit": "Submit Payment",
+    "update": "Update Payment",
+    "creditDialog": {
+      "title": "Use existing credit?",
+      "body": "This student has ${amount} in credit. Apply it to this payment?",
+      "no": "No",
+      "yes": "Yes"
+    },
+    "tabs": {
+      "classes": "Classes",
+      "event": "Event",
+      "punchPass": "Punch pass"
+    },
+    "event": "Event",
+    "eventRequired": "Event is required",
+    "eventPlaceholder": "Select Event",
+    "noEvents": "No active events",
+    "clientName": "Client's Name",
+    "clientNameRequired": "Client name is required",
+    "clientNamePlaceholder": "Client full name"
+  },
+  "events": {
+    "title": "Events",
+    "add": "Add event",
+    "new": "New event",
+    "edit": "Update event",
+    "empty": {
+      "title": "No events yet",
+      "admin": "Add a workshop, social or showcase with an advance price and a day-of price, then record payments as people sign up.",
+      "staff": "Once an admin adds an event, you can record payments for it here."
+    },
+    "noun": {
+      "one": "event",
+      "many": "events"
+    },
+    "search": "Search by event name",
+    "columns": {
+      "event": "Event",
+      "date": "Date",
+      "advance": "Advance price",
+      "dayOf": "Day-of price",
+      "actions": "Actions"
+    },
+    "recordPayment": "Record payment",
+    "ended": "Ended",
+    "updateNamed": "Update {name}",
+    "paymentTitle": "Record payment: {name}",
+    "paymentTitleFallback": "Record event payment",
+    "flash": {
+      "created": "Event created.",
+      "updated": "Event updated.",
+      "createFailed": "Couldn't create the event. Check your connection and try again.",
+      "updateFailed": "Couldn't update the event. Check your connection and try again.",
+      "paymentFailed": "Couldn't add the payment. Check your connection and try again."
+    },
+    "form": {
+      "name": "Event Name",
+      "nameRequired": "Event name is required",
+      "price": "Event Price",
+      "priceRequired": "Event price is required",
+      "dayOfPrice": "Date of Event Price",
+      "dayOfPriceRequired": "Date of event price is required",
+      "date": "Event Date",
+      "dateRequired": "Event date is required",
+      "create": "Create Event",
+      "update": "Update Event"
+    },
+    "payments": {
+      "title": "Event Payments",
+      "record": "Record payment",
+      "export": "Export CSV",
+      "empty": "No payments found for this event.",
+      "client": "Client",
+      "date": "Payment Date",
+      "amount": "Amount",
+      "total": "Total:",
+      "csv": {
+        "lastName": "Last Name",
+        "firstName": "First Name",
+        "eventName": "Event Name",
+        "event": "Event",
+        "fileSuffix": "payments"
+      }
+    }
+  },
+  "privateLessons": {
+    "title": "Private Lessons",
+    "add": "Add private lesson",
+    "new": "New private lesson",
+    "edit": "Update private lesson",
+    "reports": {
+      "title": "Private lesson reports",
+      "unknownInstructor": "Unknown",
+      "month": "Month",
+      "year": "Year",
+      "instructor": "Instructor",
+      "allInstructors": "All Instructors",
+      "summary": "Summary — {month} {year}",
+      "noSummary": "No classes recorded for this period.",
+      "columns": {
+        "classesDone": "Classes Done",
+        "gross": "Gross Pay",
+        "fees": "Studio Fees",
+        "toPay": "Amount to Pay",
+        "student": "Student",
+        "date": "Date",
+        "time": "Time",
+        "paid": "Paid",
+        "costPerClass": "Cost per Class",
+        "fee": "Studio Fee",
+        "net": "Net Pay"
+      },
+      "total": "Total",
+      "log": "Class Log",
+      "noLogs": "No logs found for this period."
+    },
+    "student": "Student",
+    "loadingHistory": "Loading history",
+    "detail": {
+      "student": "Student:",
+      "instructor": "Instructor:",
+      "lessons": "Lessons:",
+      "amount": "Amount:",
+      "perLesson": "Per Lesson:"
+    },
+    "history": "Class History",
+    "noHistory": "No classes used yet.",
+    "columns": {
+      "date": "Date",
+      "time": "Time",
+      "instructor": "Instructor",
+      "student": "Student",
+      "left": "Lessons left",
+      "purchased": "Purchased",
+      "amount": "Amount",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "empty": {
+      "title": "No private lessons yet",
+      "description": "Add a block of private lessons a student has bought. Each time they take one, record it here and the balance updates."
+    },
+    "noun": {
+      "one": "private lesson",
+      "many": "private lessons"
+    },
+    "search": "Search by student or instructor",
+    "noMatchesHint": "Try the student's first or last name, or the instructor's name.",
+    "ofTotal": "of {total}",
+    "lastOne": "Last one",
+    "perLesson": "{amount} / lesson",
+    "active": "Active",
+    "inactive": "Inactive",
+    "recordLesson": "Record lesson",
+    "update": "Update private lesson",
+    "updateFor": "Update private lesson for {name}",
+    "hideHistory": "Hide history",
+    "showHistory": "Show history",
+    "deactivate": "Deactivate",
+    "activate": "Activate",
+    "flash": {
+      "recorded": "Lesson recorded.",
+      "markedActive": "Private lesson marked active.",
+      "markedInactive": "Private lesson marked inactive.",
+      "statusFailed": "Couldn't update the private lesson's status. Check your connection and try again.",
+      "created": "Private lesson created.",
+      "updated": "Private lesson updated.",
+      "createFailed": "Couldn't create the private lesson. Check your connection and try again.",
+      "updateFailed": "Couldn't update the private lesson. Check your connection and try again."
+    },
+    "form": {
+      "student": "Student",
+      "searchByName": "Search by name",
+      "instructor": "Instructor",
+      "lessonsPurchased": "Lessons Purchased",
+      "lessonsPurchasedRequired": "Lessons purchased is required",
+      "datePurchased": "Date Purchased",
+      "amount": "Amount",
+      "amountRequired": "Amount is required",
+      "perLesson": "Per Lesson: <strong>{amount}</strong>",
+      "create": "Create Private Lesson",
+      "update": "Update Private Lesson"
+    },
+    "recordDialog": {
+      "title": "Record a lesson",
+      "description": "This will record one lesson used.",
+      "willRemain": "{count, plural, one {# lesson} other {# lessons}} will remain.",
+      "noneLeft": "No lessons remaining.",
+      "instructor": "Instructor",
+      "date": "Lesson date",
+      "submit": "Record lesson"
+    },
+    "reportsLink": "Reports"
   }
 }

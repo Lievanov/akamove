@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getEventById } from "@/api/events/events";
@@ -12,6 +13,7 @@ import { getLatestPeriod } from "@/api/period/period";
 
 function EventPayment() {
   const router = useRouter();
+  const t = useTranslations("events");
   const { id } = useParams();
   const [loading, setLoading] = useState(true);
   const [alert, setAlert] = useState({ text: "", severity: "" });
@@ -47,7 +49,7 @@ function EventPayment() {
       router.push("/dashboard/events");
     } else {
       setAlert({
-        text: "Couldn't add the payment. Check your connection and try again.",
+        text: t("flash.paymentFailed"),
         severity: "error",
       });
       setIsSubmitting(false);
@@ -67,8 +69,12 @@ function EventPayment() {
         />
       )}
       <PageHeader
-        title={event.event_name ? `Record payment: ${event.event_name}` : "Record event payment"}
-        breadcrumbs={[{ label: "Events", href: "/dashboard/events" }]}
+        title={
+          event.event_name
+            ? t("paymentTitle", { name: event.event_name })
+            : t("paymentTitleFallback")
+        }
+        breadcrumbs={[{ label: t("title"), href: "/dashboard/events" }]}
       />
       <PaymentForm
         onSubmit={onSubmit}

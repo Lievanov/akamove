@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getEventById, updateEvent } from "@/api/events/events";
@@ -10,6 +11,7 @@ import { PageHeader } from "@/app/components/ui/PageHeader";
 import EventPaymentsList from "@/app/components/lists/EventPaymentsList";
 
 function ViewEvent() {
+  const t = useTranslations("events");
   const { id } = useParams();
   const [loading, setLoading] = useState(true);
   const [alert, setAlert] = useState({ text: "", severity: "" });
@@ -26,10 +28,10 @@ function ViewEvent() {
 
   const onSubmit = async (data) => {
     if (await updateEvent(id, data)) {
-      setAlert({ text: "Event updated.", severity: "success" });
+      setAlert({ text: t("flash.updated"), severity: "success" });
     } else
       setAlert({
-        text: "Couldn't update the event. Check your connection and try again.",
+        text: t("flash.updateFailed"),
         severity: "error",
       });
   };
@@ -45,7 +47,10 @@ function ViewEvent() {
           onExited={() => setAlert({ text: "", severity: "" })}
         />
       )}
-      <PageHeader title={event.event_name} breadcrumbs={[{ label: "Events", href: "/dashboard/events" }]} />
+      <PageHeader
+        title={event.event_name}
+        breadcrumbs={[{ label: t("title"), href: "/dashboard/events" }]}
+      />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <EventForm onSubmit={onSubmit} data={event} isReadOnly={true} />
         <EventPaymentsList eventId={id} eventName={event.event_name} />

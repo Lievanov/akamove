@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import moment from "moment";
@@ -20,19 +21,23 @@ import {
   TableCell,
 } from "@/app/components/ui/Table";
 import { useServerTable } from "@/app/components/utils/useServerTable";
-import { formatDate, formatMoney, getTodayInTimezone } from "@/app/components/utils/utils";
+import { getTodayInTimezone } from "@/app/components/utils/utils";
+import { useFormat } from "@/app/components/utils/useFormat";
+import { usePaymentMethods } from "@/app/components/utils/usePaymentMethods";
 
-const STATUS_CHIP = {
-  active: { label: "Active", tone: "success" },
-  used_up: { label: "Used up", tone: "neutral" },
-  expired: { label: "Expired", tone: "danger" },
-};
+// Labels: punchPass.status.<status>.
+const STATUS_TONE = { active: "success", used_up: "neutral", expired: "danger" };
 
 const fetchPassSales = ({ from, to, search }) => getPassSales(from, to, search);
 
 // Payments → Punch passes: every pass sold. A pass sale isn't a `payment`
 // row, so it's listed here rather than with class and event payments.
 function PunchPassSales() {
+  const t = useTranslations("payments.passSales");
+  const tPay = useTranslations("payments");
+  const tPass = useTranslations("punchPass");
+  const { formatDate, formatMoney } = useFormat();
+  const { label: methodLabel } = usePaymentMethods();
   const table = useServerTable({ fetchPage: fetchPassSales });
   const [today, setToday] = useState(() => moment().format("YYYY-MM-DD"));
 
@@ -45,11 +50,11 @@ function PunchPassSales() {
     return (
       <EmptyState
         icon={Ticket}
-        title="No punch passes sold yet"
-        description="Sell a pass from a student's page, or from Record payment → Punch pass."
+        title={t("empty.title")}
+        description={t("empty.description")}
         action={
           <Link href="/dashboard/students" className={buttonVariants()}>
-            Go to Students
+            {tPay("goToStudents")}
           </Link>
         }
       />
@@ -59,21 +64,21 @@ function PunchPassSales() {
   return (
     <ServerTableCard
       table={table}
-      noun={["pass", "passes"]}
-      searchPlaceholder="Search by student name, phone number or pass"
-      noMatchesHint="Try a student's name or a pass like “10-class”."
+      noun={[t("noun.one"), t("noun.many")]}
+      searchPlaceholder={t("search")}
+      noMatchesHint={t("noMatchesHint")}
     >
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Student</TableHead>
-            <TableHead>Pass</TableHead>
-            <TableHead className="hidden sm:table-cell">Bought</TableHead>
-            <TableHead className="hidden md:table-cell">Used</TableHead>
-            <TableHead className="hidden md:table-cell">Method</TableHead>
-            <TableHead className="text-right">Price</TableHead>
+            <TableHead>{t("columns.student")}</TableHead>
+            <TableHead>{t("columns.pass")}</TableHead>
+            <TableHead className="hidden sm:table-cell">{t("columns.bought")}</TableHead>
+            <TableHead className="hidden md:table-cell">{t("columns.used")}</TableHead>
+            <TableHead className="hidden md:table-cell">{t("columns.method")}</TableHead>
+            <TableHead className="text-right">{t("columns.price")}</TableHead>
             <TableHead>
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{t("columns.actions")}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -82,20 +87,20 @@ function PunchPassSales() {
             const fullName = [pass.student?.first_name, pass.student?.last_name]
               .filter(Boolean)
               .join(" ");
-            const status = STATUS_CHIP[passStatus(pass, today)];
+            const statusKey = passStatus(pass, today);
             return (
               <TableRow key={pass.id}>
                 <TableCell>
                   <Link href={`/dashboard/students/${pass.student_id}`} className={rowLinkClass}>
-                    {fullName || "Unnamed student"}
+                    {fullName || tPay("unnamed")}
                   </Link>
                 </TableCell>
                 <TableCell>
                   <span className="mr-2">{pass.name}</span>
-                  <Chip label={status.label} tone={status.tone} />
+                  <Chip label={tPass(`status.${statusKey}`)} tone={STATUS_TONE[statusKey]} />
                   {pass.expires_on && (
                     <span className="block text-xs text-brand-dark/60">
-                      Expires {formatDate(pass.expires_on)}
+                      {t("expires", { date: formatDate(pass.expires_on) })}
                     </span>
                   )}
                 </TableCell>
@@ -105,18 +110,18 @@ function PunchPassSales() {
                 <TableCell className="hidden tabular-nums md:table-cell">
                   {pass.entries?.length ?? 0} / {pass.total_entries}
                 </TableCell>
-                <TableCell className="hidden md:table-cell">{pass.payment_method ?? "—"}</TableCell>
+                <TableCell className="hidden md:table-cell">{methodLabel(pass.payment_method) ?? "—"}</TableCell>
                 <TableCell className="whitespace-nowrap text-right font-medium">
                   {formatMoney(pass.price)}
                 </TableCell>
                 <TableCell>
                   <div className="flex justify-end">
                     <RowMenu
-                      label={`More actions for ${fullName || "student"}`}
+                      label={tPay("moreActions", { name: fullName || tPay("student") })}
                       items={[
-                        { label: "View student", href: `/dashboard/students/${pass.student_id}` },
+                        { label: tPay("viewStudent"), href: `/dashboard/students/${pass.student_id}` },
                         {
-                          label: "Sell another pass",
+                          label: t("sellAnother"),
                           href: `/dashboard/payments/${pass.student_id}?sell=punch-pass`,
                         },
                       ]}

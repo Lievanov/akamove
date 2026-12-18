@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import Loading from "@/app/components/Loading";
@@ -16,12 +17,7 @@ import {
 import { getPrivateLessonLogsReport } from "@/api/private_lesson/private_lesson";
 import { getStudioFee } from "@/api/settings/settings";
 import { getAllInstructors } from "@/api/instructor/instructor";
-import { formatDate, formatMoney } from "@/app/components/utils/utils";
-
-const MONTHS = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
+import { useFormat } from "@/app/components/utils/useFormat";
 
 function buildYears() {
   const current = new Date().getFullYear();
@@ -29,6 +25,9 @@ function buildYears() {
 }
 
 export default function PrivateLessonReports() {
+  const t = useTranslations("privateLessons.reports");
+  const tLessons = useTranslations("privateLessons");
+  const { formatDate, formatMoney, formatTimeOfDay, monthNames: MONTHS } = useFormat();
   const now = new Date();
 
   const [loading, setLoading] = useState(true);
@@ -62,7 +61,7 @@ export default function PrivateLessonReports() {
 
   // Group logs by instructor for the summary
   const summary = logs.reduce((acc, log) => {
-    const name = log.instructor?.name ?? "Unknown";
+    const name = log.instructor?.name ?? t("unknownInstructor");
     const id = log.instructor?.id ?? "unknown";
     const amount = log.private_lesson?.amount ?? 0;
     const purchased = log.private_lesson?.lessons_purchased ?? 0;
@@ -86,14 +85,17 @@ export default function PrivateLessonReports() {
 
   return (
     <>
-      <PageHeader title="Private lesson reports" breadcrumbs={[{ label: "Private Lessons", href: "/dashboard/private-lessons" }]} />
+      <PageHeader
+        title={t("title")}
+        breadcrumbs={[{ label: tLessons("title"), href: "/dashboard/private-lessons" }]}
+      />
       <div className="mx-auto mb-8 max-w-5xl px-4">
         <div className="my-6">
           {/* Filters */}
           <div className="mb-6 flex flex-wrap gap-4 rounded-lg border border-brand-dark/10 bg-white p-4">
             <div className="w-40">
               <Select
-                label="Month"
+                label={t("month")}
                 value={month}
                 onChange={(v) => setMonth(Number(v))}
                 options={MONTHS.map((m, i) => ({ value: i + 1, label: m }))}
@@ -101,7 +103,7 @@ export default function PrivateLessonReports() {
             </div>
             <div className="w-28">
               <Select
-                label="Year"
+                label={t("year")}
                 value={year}
                 onChange={(v) => setYear(Number(v))}
                 options={buildYears().map((y) => ({ value: y, label: String(y) }))}
@@ -109,11 +111,11 @@ export default function PrivateLessonReports() {
             </div>
             <div className="w-52">
               <Select
-                label="Instructor"
+                label={t("instructor")}
                 value={instructorId}
                 onChange={setInstructorId}
                 options={[
-                  { value: "all", label: "All Instructors" },
+                  { value: "all", label: t("allInstructors") },
                   ...instructors.map((ins) => ({ value: ins.id, label: ins.name })),
                 ]}
               />
@@ -122,22 +124,22 @@ export default function PrivateLessonReports() {
 
           {/* Summary */}
           <h2 className="mb-2 text-lg font-semibold text-brand-dark">
-            Summary — {MONTHS[month - 1]} {year}
+            {t("summary", { month: MONTHS[month - 1], year: String(year) })}
           </h2>
           <div className="mb-6 rounded-lg border border-brand-dark/10 bg-white">
             {summaryRows.length === 0 ? (
               <p className="p-4 text-sm text-brand-dark/60">
-                No classes recorded for this period.
+                {t("noSummary")}
               </p>
             ) : (
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Instructor</TableHead>
-                    <TableHead>Classes Done</TableHead>
-                    <TableHead>Gross Pay</TableHead>
-                    <TableHead>Studio Fees</TableHead>
-                    <TableHead>Amount to Pay</TableHead>
+                    <TableHead>{t("instructor")}</TableHead>
+                    <TableHead>{t("columns.classesDone")}</TableHead>
+                    <TableHead>{t("columns.gross")}</TableHead>
+                    <TableHead>{t("columns.fees")}</TableHead>
+                    <TableHead>{t("columns.toPay")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -153,7 +155,7 @@ export default function PrivateLessonReports() {
                     </TableRow>
                   ))}
                   <TableRow className="font-bold">
-                    <TableCell>Total</TableCell>
+                    <TableCell>{t("total")}</TableCell>
                     <TableCell>{logs.length}</TableCell>
                     <TableCell>{formatMoney(grandTotalGross)}</TableCell>
                     <TableCell>{formatMoney(-grandTotalFees)}</TableCell>
@@ -167,19 +169,19 @@ export default function PrivateLessonReports() {
           <hr className="mb-6 border-brand-dark/10" />
 
           {/* Detail log */}
-          <h2 className="mb-2 text-lg font-semibold text-brand-dark">Class Log</h2>
+          <h2 className="mb-2 text-lg font-semibold text-brand-dark">{t("log")}</h2>
           <div className="rounded-lg border border-brand-dark/10 bg-white">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Student</TableHead>
-                  <TableHead>Instructor</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Time</TableHead>
-                  <TableHead>Paid</TableHead>
-                  <TableHead>Cost per Class</TableHead>
-                  <TableHead>Studio Fee</TableHead>
-                  <TableHead>Net Pay</TableHead>
+                  <TableHead>{t("columns.student")}</TableHead>
+                  <TableHead>{t("instructor")}</TableHead>
+                  <TableHead>{t("columns.date")}</TableHead>
+                  <TableHead>{t("columns.time")}</TableHead>
+                  <TableHead>{t("columns.paid")}</TableHead>
+                  <TableHead>{t("columns.costPerClass")}</TableHead>
+                  <TableHead>{t("columns.fee")}</TableHead>
+                  <TableHead>{t("columns.net")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -187,7 +189,7 @@ export default function PrivateLessonReports() {
                   <TableRow>
                     <TableCell colSpan={8}>
                       <p className="py-2 text-center text-sm text-brand-dark/60">
-                        No logs found for this period.
+                        {t("noLogs")}
                       </p>
                     </TableCell>
                   </TableRow>
@@ -209,7 +211,7 @@ export default function PrivateLessonReports() {
                         <TableCell>{log.instructor?.name ?? "—"}</TableCell>
                         <TableCell>{formatDate(dt)}</TableCell>
                         <TableCell>
-                          {dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                          {formatTimeOfDay(dt)}
                         </TableCell>
                         <TableCell>{formatMoney(amount)}</TableCell>
                         <TableCell>{formatMoney(costPerClass)}</TableCell>

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import { rowLinkClass } from "@/app/components/ui/ServerTableCard";
@@ -22,9 +23,11 @@ import {
   TableCell,
 } from "@/app/components/ui/Table";
 import { getLatestPeriod, getPeriodById } from "@/api/period/period";
-import { formatMoney } from "@/app/components/utils/utils";
+import { useFormat } from "@/app/components/utils/useFormat";
 
 function ClassesByStudentList() {
+  const t = useTranslations("payments.enrollments");
+  const { formatMoney } = useFormat();
   const router = useRouter();
   const searchParams = useSearchParams();
   const searchParam = searchParams.get("searchParam");
@@ -130,24 +133,24 @@ function ClassesByStudentList() {
       <div className="mb-2 grid grid-cols-1 gap-3 p-2 md:grid-cols-12">
         <div className="md:col-span-8">
           <label htmlFor="searchTerm" className="sr-only">
-            Search classes and students
+            {t("searchLabel")}
           </label>
           <Input
             id="searchTerm"
             type="search"
-            placeholder="Search by class, student last name or phone number"
+            placeholder={t("search")}
             value={searchTerm}
             onChange={handleChange}
           />
         </div>
         <div className="md:col-span-4">
           <label htmlFor="searchPeriod" className="sr-only">
-            Period
+            {t("period")}
           </label>
           <Input
             id="searchPeriod"
             type="search"
-            placeholder="Period"
+            placeholder={t("period")}
             value={searchPeriod}
             onChange={handlePeriodChange}
           />
@@ -156,10 +159,10 @@ function ClassesByStudentList() {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Class</TableHead>
-            <TableHead>Student</TableHead>
-            <TableHead className="hidden text-right sm:table-cell">Amount paid</TableHead>
-            <TableHead className="hidden md:table-cell">Period</TableHead>
+            <TableHead>{t("columns.class")}</TableHead>
+            <TableHead>{t("columns.student")}</TableHead>
+            <TableHead className="hidden text-right sm:table-cell">{t("columns.paid")}</TableHead>
+            <TableHead className="hidden md:table-cell">{t("period")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -192,9 +195,7 @@ function ClassesByStudentList() {
       </Table>
       {classes?.length === 0 && (
         <p className="py-8 text-center text-sm text-brand-dark/60">
-          {searchTerm
-            ? "No students match your search."
-            : "No students are enrolled in classes for this period yet. They show up here once they pay for classes."}
+          {searchTerm ? t("noMatches") : t("empty")}
         </p>
       )}
       <div className="mt-4">

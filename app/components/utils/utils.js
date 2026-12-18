@@ -96,6 +96,22 @@ export const formatTime = (time, locale = "en") => {
   return date.toLocaleTimeString(intlLocaleFor(locale), { hour: "numeric", minute: "2-digit" });
 };
 
+// The clock time of a timestamp: "3:05 PM" / "3:05 p. m.".
+export const formatTimeOfDay = (date, locale = "en") => {
+  const d = date instanceof Date ? date : new Date(date);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleTimeString(intlLocaleFor(locale), { hour: "numeric", minute: "2-digit" });
+};
+
+// The 12 month names, capitalized for use as labels ("January" / "Enero").
+export const monthNames = (locale = "en") => {
+  const format = new Intl.DateTimeFormat(intlLocaleFor(locale), { month: "long" });
+  return Array.from({ length: 12 }, (_, i) => {
+    const name = format.format(new Date(2000, i, 1));
+    return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+  });
+};
+
 // "Jan 5, 2026" / "5 ene 2026": a date in prose (trial end, renewal).
 export const formatLongDate = (date, locale = "en") => {
   if (!date) return "—";

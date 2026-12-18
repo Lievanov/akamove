@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Combobox } from "@/app/components/ui/Combobox";
 import TextInput from "@/app/components/ui/TextInput";
 
@@ -10,27 +11,28 @@ const EventPaymentFields = ({
   onSelectEvent,
   renderPaymentAmountField,
 }) => {
+  const t = useTranslations("paymentForm");
   return (
     <>
       {isEventPayment && (
         <div className="space-y-4">
           <Combobox
-            label="Event"
+            label={t("event")}
             property="event_id"
             errors={errors}
             control={control}
             rules={{
               validate: (value) =>
-                !isEventPayment || value ? true : "Event is required",
+                !isEventPayment || value ? true : t("eventRequired"),
             }}
             options={events}
             getOptionLabel={(option) => option?.event_name || ""}
             getOptionValue={(option) => option?.id ?? option}
-            placeholder={events.length ? "Select Event" : "No active events"}
+            placeholder={events.length ? t("eventPlaceholder") : t("noEvents")}
             onSelectOption={onSelectEvent}
           />
           <TextInput
-            label="Client's Name"
+            label={t("clientName")}
             property="client_name"
             errors={errors}
             control={control}
@@ -38,9 +40,9 @@ const EventPaymentFields = ({
               validate: (value) =>
                 !isEventPayment || (value && value.trim() !== "")
                   ? true
-                  : "Client name is required",
+                  : t("clientNameRequired"),
             }}
-            placeholder="Client full name"
+            placeholder={t("clientNamePlaceholder")}
           />
           {renderPaymentAmountField()}
         </div>

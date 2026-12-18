@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useState, useEffect } from "react";
 import {
   Dialog,
@@ -19,6 +20,8 @@ function todayLocalISO() {
 }
 
 export default function UseClassDialog({ open, onClose, lesson, onSuccess }) {
+  const t = useTranslations("privateLessons.recordDialog");
+  const tc = useTranslations("common");
   const [instructors, setInstructors] = useState([]);
   const [selectedInstructor, setSelectedInstructor] = useState(null);
   const [lessonDate, setLessonDate] = useState(todayLocalISO());
@@ -63,16 +66,14 @@ export default function UseClassDialog({ open, onClose, lesson, onSuccess }) {
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && handleClose()}>
       <DialogContent>
-        <DialogTitle>Record a lesson</DialogTitle>
+        <DialogTitle>{t("title")}</DialogTitle>
         <DialogDescription>
-          This will record one lesson used.{" "}
-          {remaining >= 0
-            ? `${remaining} ${remaining === 1 ? "lesson" : "lessons"} will remain.`
-            : "No lessons remaining."}
+          {t("description")}{" "}
+          {remaining >= 0 ? t("willRemain", { count: remaining }) : t("noneLeft")}
         </DialogDescription>
         <div className="space-y-4">
           <Combobox
-            label="Instructor"
+            label={t("instructor")}
             value={selectedInstructor}
             onChange={setSelectedInstructor}
             options={instructors}
@@ -83,7 +84,7 @@ export default function UseClassDialog({ open, onClose, lesson, onSuccess }) {
               htmlFor="lesson-date"
               className="mb-1 block text-sm font-medium text-brand-dark"
             >
-              Lesson date
+              {t("date")}
             </label>
             <Input
               id="lesson-date"
@@ -95,13 +96,13 @@ export default function UseClassDialog({ open, onClose, lesson, onSuccess }) {
         </div>
         <DialogActions>
           <Button variant="ghost" onClick={handleClose}>
-            Cancel
+            {tc("cancel")}
           </Button>
           <Button
             onClick={handleConfirm}
             disabled={loading || !selectedInstructor || !lessonDate || remaining < 0}
           >
-            {loading ? "Saving…" : "Record lesson"}
+            {loading ? tc("saving") : t("submit")}
           </Button>
         </DialogActions>
       </DialogContent>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getEventById, updateEvent } from "@/api/events/events";
@@ -10,6 +11,7 @@ import { PageHeader } from "@/app/components/ui/PageHeader";
 
 function EditEvent() {
   const router = useRouter();
+  const t = useTranslations("events");
   const { id } = useParams();
   const [loading, setLoading] = useState(true);
   const [alert, setAlert] = useState({ text: "", severity: "" });
@@ -29,11 +31,11 @@ function EditEvent() {
 
     if (result !== false) {
       router.push(
-        `/dashboard/events?text=Event+updated.&severity=success`
+        `/dashboard/events?text=${encodeURIComponent(t("flash.updated"))}&severity=success`
       );
     } else {
       setAlert({
-        text: "Couldn't update the event. Check your connection and try again.",
+        text: t("flash.updateFailed"),
         severity: "error",
       });
     }
@@ -51,7 +53,10 @@ function EditEvent() {
           onExited={() => setAlert({ text: "", severity: "" })}
         />
       )}
-      <PageHeader title="Update event" breadcrumbs={[{ label: "Events", href: "/dashboard/events" }]} />
+      <PageHeader
+        title={t("edit")}
+        breadcrumbs={[{ label: t("title"), href: "/dashboard/events" }]}
+      />
       <EventForm onSubmit={onSubmit} data={event} />
     </>
   );

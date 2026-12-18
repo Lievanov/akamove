@@ -79,7 +79,10 @@ store a paid-through date, remind them before it ends, and each payment moves it
         locations, instructors. Weekdays shown from the English `day_of_week` via
         `weekdays.one/short`; class type create errors as codes. The period report's
         charts are left for the Charts story
-  - [ ] Payments (tabs, PaymentForm, enrollments, punch pass sales), private lessons + reports, events
+  - [x] Payments (tabs, PaymentForm, enrollments, punch pass sales), private lessons + reports, events.
+        Times of day and month names come from `useFormat()` (`formatTimeOfDay`, `monthNames`).
+        Known gap: the payments search matches the stored (English) method, so in Spanish
+        the placeholder doesn't offer method search
   - [ ] Check-in
   - [ ] Settings + Membership (plan names, cancel dialog, cancellation-survey reasons)
   - [ ] Charts (axis labels, legends)

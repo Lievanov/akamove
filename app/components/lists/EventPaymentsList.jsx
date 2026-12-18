@@ -1,8 +1,8 @@
+import { useTranslations } from "next-intl";
 import Loading from "../Loading";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getEventPayments } from "@/api/events/event_payment";
-import { formatDate } from "../utils/utils";
 import { Button, buttonVariants } from "@/app/components/ui/Button";
 import {
   Table,
@@ -12,9 +12,11 @@ import {
   TableHead,
   TableCell,
 } from "@/app/components/ui/Table";
-import { formatMoney } from "@/app/components/utils/utils";
+import { useFormat } from "@/app/components/utils/useFormat";
 
 function EventPaymentsList({ eventId, eventName = "" }) {
+  const t = useTranslations("events.payments");
+  const { formatDate, formatMoney } = useFormat();
 
   const [loading, setLoading] = useState(true);
   const [payments, setPayments] = useState([]);
@@ -46,14 +48,14 @@ function EventPaymentsList({ eventId, eventName = "" }) {
   };
 
   const exportToCsv = () => {
-    const headerRow = ["Last Name", "First Name"];
+    const headerRow = [t("csv.lastName"), t("csv.firstName")];
     const rows = payments.map((payment) => {
       const { first, last } = splitClientName(payment.client_name || "");
       return [escapeCsv(last), escapeCsv(first)];
     });
 
     const csvLines = [
-      `Event Name,${escapeCsv(eventName || "Event")}`,
+      `${escapeCsv(t("csv.eventName"))},${escapeCsv(eventName || t("csv.event"))}`,
       "",
       headerRow.join(","),
       ...rows.map((cols) => cols.join(",")),
@@ -67,7 +69,7 @@ function EventPaymentsList({ eventId, eventName = "" }) {
     link.href = url;
     link.setAttribute(
       "download",
-      `${(eventName || "event").toLowerCase().replace(/\\s+/g, "-")}-payments.csv`
+      `${(eventName || "event").toLowerCase().replace(/\s+/g, "-")}-${t("csv.fileSuffix")}.csv`
     );
     document.body.appendChild(link);
     link.click();
@@ -79,31 +81,31 @@ function EventPaymentsList({ eventId, eventName = "" }) {
 
   return (
     <div className="rounded-lg border border-brand-dark/10 bg-white p-6">
-      <h2 className="text-xl font-semibold text-brand-dark">Event Payments</h2>
+      <h2 className="text-xl font-semibold text-brand-dark">{t("title")}</h2>
       <hr className="my-4 border-brand-dark/10" />
       <div className="mb-4 flex justify-between">
         <Link
           href={`/dashboard/events/${eventId}/payment`}
           className={buttonVariants()}
         >
-          Record payment
+          {t("record")}
         </Link>
         <Button variant="outline" onClick={exportToCsv}>
-          Export CSV
+          {t("export")}
         </Button>
       </div>
       {payments.length === 0 ? (
         <p className="py-8 text-center text-sm text-brand-dark/60">
-          No payments found for this event.
+          {t("empty")}
         </p>
       ) : (
         <div className="rounded-lg border border-brand-dark/10 bg-white p-2">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Client</TableHead>
-                <TableHead>Payment Date</TableHead>
-                <TableHead>Amount</TableHead>
+                <TableHead>{t("client")}</TableHead>
+                <TableHead>{t("date")}</TableHead>
+                <TableHead>{t("amount")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -118,7 +120,7 @@ function EventPaymentsList({ eventId, eventName = "" }) {
               ))}
               <TableRow className="bg-brand-dark/5 font-bold">
                 <TableCell></TableCell>
-                <TableCell>Total:</TableCell>
+                <TableCell>{t("total")}</TableCell>
                 <TableCell>
                   {formatMoney(payments.reduce((sum, payment) => sum + (payment.payment_amount || 0), 0))}
                 </TableCell>

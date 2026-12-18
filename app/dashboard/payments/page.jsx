@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -6,7 +7,8 @@ import { Pencil, Users, Wallet } from "lucide-react";
 import { getPaymentCountFiltered, getPayments } from "@/api/payment/payment";
 import { getStudentCount } from "@/api/student/students";
 import Loading from "@/app/components/Loading";
-import { formatDate, formatMoney } from "@/app/components/utils/utils";
+import { useFormat } from "@/app/components/utils/useFormat";
+import { usePaymentMethods } from "@/app/components/utils/usePaymentMethods";
 import { PageHeader } from "@/app/components/ui/PageHeader";
 import { usePageTour } from "@/app/context/OnboardingContext";
 import { TOURS } from "@/app/components/onboarding/tours";
@@ -45,6 +47,9 @@ const TABS = ["payments", "enrollments", "punch-passes"];
 
 // Class and event payments (the default tab).
 function PaymentsTab() {
+  const t = useTranslations("payments");
+  const { formatDate, formatMoney } = useFormat();
+  const { label: methodLabel } = usePaymentMethods();
   const table = useServerTable({ fetchPage: fetchPayments });
   usePageTour(TOURS.payments, { ready: !table.isLoading });
 
@@ -53,11 +58,11 @@ function PaymentsTab() {
     return (
       <EmptyState
         icon={Wallet}
-        title="No payments recorded yet"
-        description="To record a payment, open Students and choose “Record payment” next to the student."
+        title={t("empty.title")}
+        description={t("empty.description")}
         action={
           <Link href="/dashboard/students" className={buttonVariants()}>
-            Go to Students
+            {t("goToStudents")}
           </Link>
         }
       />
@@ -66,21 +71,21 @@ function PaymentsTab() {
   return (
       <ServerTableCard
         table={table}
-        noun={["payment", "payments"]}
-        searchPlaceholder="Search by name, phone number or payment method"
-        noMatchesHint="Try a student's name, phone number, or a method like “cash”."
+        noun={[t("noun.one"), t("noun.many")]}
+        searchPlaceholder={t("search")}
+        noMatchesHint={t("noMatchesHint")}
         searchTour="payments-search"
       >
         <Table data-tour="payments-table">
           <TableHeader>
             <TableRow>
-              <TableHead>Student</TableHead>
-              <TableHead className="hidden sm:table-cell">Date</TableHead>
-              <TableHead className="hidden md:table-cell">Method</TableHead>
-              <TableHead className="hidden md:table-cell">Period</TableHead>
-              <TableHead className="text-right">Amount</TableHead>
+              <TableHead>{t("columns.student")}</TableHead>
+              <TableHead className="hidden sm:table-cell">{t("columns.date")}</TableHead>
+              <TableHead className="hidden md:table-cell">{t("columns.method")}</TableHead>
+              <TableHead className="hidden md:table-cell">{t("columns.period")}</TableHead>
+              <TableHead className="text-right">{t("columns.amount")}</TableHead>
               <TableHead>
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">{t("columns.actions")}</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -96,14 +101,14 @@ function PaymentsTab() {
                       href={`/dashboard/students/${row.student_id}`}
                       className={rowLinkClass}
                     >
-                      {fullName || "Unnamed student"}
+                      {fullName || t("unnamed")}
                     </Link>
                   </TableCell>
                   <TableCell className="hidden whitespace-nowrap sm:table-cell">
                     {formatDate(row.created_at)}
                   </TableCell>
-                  <TableCell className="hidden capitalize md:table-cell">
-                    {row.payment_method ?? "—"}
+                  <TableCell className="hidden md:table-cell">
+                    {methodLabel(row.payment_method) ?? "—"}
                   </TableCell>
                   <TableCell className="hidden md:table-cell">{row.period_name ?? "—"}</TableCell>
                   <TableCell className="whitespace-nowrap text-right font-medium">
@@ -113,24 +118,24 @@ function PaymentsTab() {
                     <div className="flex items-center justify-end gap-1">
                       <Link
                         href={`/dashboard/payments/edit/${row.id}`}
-                        aria-label={`Update payment from ${fullName || "student"}`}
+                        aria-label={t("updateFrom", { name: fullName || t("student") })}
                         className={iconButtonClass}
                       >
                         <Pencil className="h-4 w-4" />
                       </Link>
                       <RowMenu
-                        label={`More actions for ${fullName || "student"}`}
+                        label={t("moreActions", { name: fullName || t("student") })}
                         items={[
                           {
-                            label: "Record new payment",
+                            label: t("recordNew"),
                             href: `/dashboard/payments/${row.student_id}`,
                           },
                           {
-                            label: "Sell punch pass",
+                            label: t("sellPass"),
                             href: `/dashboard/payments/${row.student_id}?sell=punch-pass`,
                           },
                           {
-                            label: "View student",
+                            label: t("viewStudent"),
                             href: `/dashboard/students/${row.student_id}`,
                           },
                         ]}
@@ -147,6 +152,7 @@ function PaymentsTab() {
 }
 
 function Payments() {
+  const t = useTranslations("payments");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -167,7 +173,7 @@ function Payments() {
 
   return (
     <>
-      <PageHeader title="Payments" />
+      <PageHeader title={t("title")} />
       <div className="mx-auto mb-8 max-w-5xl px-4 pt-6">
         {alert.text && (
           <Toast
@@ -181,30 +187,30 @@ function Payments() {
         ) : studentCount === 0 ? (
           <EmptyState
             icon={Users}
-            title="No students yet"
-            description="Payments are recorded against students. Add your first student, then you can record their payments here."
+            title={t("noStudents.title")}
+            description={t("noStudents.description")}
             action={
               <Link
                 href="/dashboard/students/new"
                 className={buttonVariants()}
               >
-                Add your first student
+                {t("noStudents.action")}
               </Link>
             }
           />
         ) : (
           <Tabs value={tab} onValueChange={onTabChange}>
             <TabsList className="mb-4">
-              <TabsTrigger value="payments">Payments</TabsTrigger>
-              <TabsTrigger value="enrollments">Enrollments</TabsTrigger>
-              <TabsTrigger value="punch-passes">Punch passes</TabsTrigger>
+              <TabsTrigger value="payments">{t("tabs.payments")}</TabsTrigger>
+              <TabsTrigger value="enrollments">{t("tabs.enrollments")}</TabsTrigger>
+              <TabsTrigger value="punch-passes">{t("tabs.punchPasses")}</TabsTrigger>
             </TabsList>
             <TabsContent value="payments" className="p-0">
               <PaymentsTab />
             </TabsContent>
             <TabsContent value="enrollments" className="p-0">
               <p className="mb-3 text-sm text-brand-dark/70">
-                Who paid for which class, by period.
+                {t("enrollmentsHint")}
               </p>
               <ClassesByStudentList />
             </TabsContent>

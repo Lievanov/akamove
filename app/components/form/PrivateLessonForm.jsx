@@ -1,4 +1,6 @@
 "use client";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/app/components/utils/useFormat";
 import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import moment from "moment";
@@ -17,6 +19,9 @@ const PrivateLessonForm = ({
   presetStudent,
   backRouteTo = "/dashboard/private-lessons",
 }) => {
+  const t = useTranslations("privateLessons.form");
+  const tc = useTranslations("common");
+  const { formatMoney } = useFormat();
   const {
     control,
     setValue,
@@ -102,18 +107,18 @@ const PrivateLessonForm = ({
         <form onSubmit={handleSubmit(preSubmit)}>
           <div className="space-y-4 border-t border-brand-dark/10 pt-6">
             <Combobox
-              label="Student"
+              label={t("student")}
               required
               value={selectedStudent}
               onChange={setSelectedStudent}
               onSearchChange={searchStudents}
               options={studentOptions}
               getOptionLabel={(o) => `${o.first_name} ${o.last_name}`}
-              placeholder="Search by name"
-              searchPlaceholder="Search by name"
+              placeholder={t("searchByName")}
+              searchPlaceholder={t("searchByName")}
             />
             <Combobox
-              label="Instructor"
+              label={t("instructor")}
               required
               value={selectedInstructor}
               onChange={setSelectedInstructor}
@@ -122,38 +127,41 @@ const PrivateLessonForm = ({
             />
             <TextInput
               property="lessons_purchased"
-              label="Lessons Purchased"
+              label={t("lessonsPurchased")}
               errors={errors}
               control={control}
-              required="Lessons purchased is required"
+              required={t("lessonsPurchasedRequired")}
               type="number"
               step="1"
             />
             <DatePicker
-              label="Date Purchased"
+              label={t("datePurchased")}
               value={datePurchased}
               onChange={setDatePurchased}
             />
             <TextInput
               property="amount"
-              label="Amount"
+              label={t("amount")}
               errors={errors}
               control={control}
-              required="Amount is required"
+              required={t("amountRequired")}
               type="number"
               step="0.01"
               prefix="$"
             />
             {perLesson && (
               <p className="text-sm text-brand-dark/60">
-                Per Lesson: <span className="font-bold text-brand-dark">${perLesson}</span>
+                {t.rich("perLesson", {
+                  amount: formatMoney(perLesson),
+                  strong: (chunks) => <span className="font-bold text-brand-dark">{chunks}</span>,
+                })}
               </p>
             )}
           </div>
           <div className="mt-6 flex justify-end gap-2">
             <BackButton routeTo={backRouteTo} />
             <Button type="submit" autoFocus disabled={isSubmitting}>
-              {isSubmitting ? "Saving…" : `${lesson ? "Update" : "Create"} Private Lesson`}
+              {isSubmitting ? tc("saving") : lesson ? t("update") : t("create")}
             </Button>
           </div>
         </form>

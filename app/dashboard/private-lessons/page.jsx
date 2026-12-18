@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Fragment, Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { GraduationCap, Pencil } from "lucide-react";
@@ -29,7 +30,7 @@ import {
   TableCell,
 } from "@/app/components/ui/Table";
 import UseClassDialog from "@/app/components/form/UseClassDialog";
-import { formatDate, formatMoney } from "@/app/components/utils/utils";
+import { useFormat } from "@/app/components/utils/useFormat";
 import { useServerTable } from "@/app/components/utils/useServerTable";
 import { useFlashAlert } from "@/app/components/utils/useFlashAlert";
 
@@ -44,12 +45,15 @@ const fetchLessons = async ({ from, to, search }) => {
 };
 
 function Spinner() {
+  const t = useTranslations("privateLessons");
   return (
-    <div className="h-5 w-5 animate-spin rounded-full border-2 border-brand-dark/20 border-t-brand-pink motion-reduce:animate-none" role="status" aria-label="Loading history" />
+    <div className="h-5 w-5 animate-spin rounded-full border-2 border-brand-dark/20 border-t-brand-pink motion-reduce:animate-none" role="status" aria-label={t("loadingHistory")} />
   );
 }
 
 function LogsRow({ lesson, open }) {
+  const t = useTranslations("privateLessons");
+  const { formatDate, formatMoney, formatTimeOfDay } = useFormat();
   const [logs, setLogs] = useState(null);
 
   useEffect(() => {
@@ -70,37 +74,37 @@ function LogsRow({ lesson, open }) {
         <div className="mx-4 my-2">
           <div className="mb-2 flex flex-wrap gap-4 text-sm text-brand-dark">
             <span>
-              <strong>Student:</strong>{" "}
+              <strong>{t("detail.student")}</strong>{" "}
               {lesson.first_name ? `${lesson.first_name} ${lesson.last_name}` : "—"}
             </span>
             <span>
-              <strong>Instructor:</strong> {lesson.instructor_name ?? "—"}
+              <strong>{t("detail.instructor")}</strong> {lesson.instructor_name ?? "—"}
             </span>
             <span>
-              <strong>Lessons:</strong> {lesson.lessons_used} / {lesson.lessons_purchased}
+              <strong>{t("detail.lessons")}</strong> {lesson.lessons_used} / {lesson.lessons_purchased}
             </span>
             <span>
-              <strong>Amount:</strong> {formatMoney(lesson.amount)}
+              <strong>{t("detail.amount")}</strong> {formatMoney(lesson.amount)}
             </span>
             <span>
-              <strong>Per Lesson:</strong> {perLesson}
+              <strong>{t("detail.perLesson")}</strong> {perLesson}
             </span>
           </div>
 
-          <p className="mb-1 text-sm font-medium text-brand-dark">Class History</p>
+          <p className="mb-1 text-sm font-medium text-brand-dark">{t("history")}</p>
 
           {logs === null ? (
             <Spinner />
           ) : logs.length === 0 ? (
-            <p className="text-sm text-brand-dark/60">No classes used yet.</p>
+            <p className="text-sm text-brand-dark/60">{t("noHistory")}</p>
           ) : (
             <div className="max-w-lg">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Time</TableHead>
-                    <TableHead>Instructor</TableHead>
+                    <TableHead>{t("columns.date")}</TableHead>
+                    <TableHead>{t("columns.time")}</TableHead>
+                    <TableHead>{t("columns.instructor")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -109,12 +113,7 @@ function LogsRow({ lesson, open }) {
                     return (
                       <TableRow key={log.id}>
                         <TableCell>{formatDate(dt)}</TableCell>
-                        <TableCell>
-                          {dt.toLocaleTimeString([], {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </TableCell>
+                        <TableCell>{formatTimeOfDay(dt)}</TableCell>
                         <TableCell>{log.instructor?.name ?? "—"}</TableCell>
                       </TableRow>
                     );
@@ -130,13 +129,15 @@ function LogsRow({ lesson, open }) {
 }
 
 function PrivateLessons() {
+  const t = useTranslations("privateLessons");
+  const { formatDate, formatMoney } = useFormat();
   const [alert, setAlert] = useFlashAlert();
   const [dialogLesson, setDialogLesson] = useState(null);
   const [openLogsId, setOpenLogsId] = useState(null);
   const table = useServerTable({ fetchPage: fetchLessons });
 
   const handleUseClassSuccess = () => {
-    setAlert({ text: "Lesson recorded.", severity: "success" });
+    setAlert({ text: t("flash.recorded"), severity: "success" });
     table.refresh();
   };
 
@@ -148,13 +149,13 @@ function PrivateLessons() {
     const success = await setPrivateLessonActive(row.id, !row.is_active);
     if (success) {
       setAlert({
-        text: `Private lesson marked ${!row.is_active ? "active" : "inactive"}.`,
+        text: !row.is_active ? t("flash.markedActive") : t("flash.markedInactive"),
         severity: "success",
       });
       table.refresh();
     } else {
       setAlert({
-        text: "Couldn't update the private lesson's status. Check your connection and try again.",
+        text: t("flash.statusFailed"),
         severity: "error",
       });
     }
@@ -162,21 +163,21 @@ function PrivateLessons() {
 
   const addLessonButton = (
     <Link href="/dashboard/private-lessons/new" className={buttonVariants()}>
-      Add private lesson
+      {t("add")}
     </Link>
   );
 
   return (
     <>
       <PageHeader
-        title="Private Lessons"
+        title={t("title")}
         actions={
           <>
             <Link
               href="/dashboard/private-lessons/reports"
               className={buttonVariants({ variant: "outline" })}
             >
-              Reports
+              {t("reportsLink")}
             </Link>
             {addLessonButton}
           </>
@@ -195,28 +196,28 @@ function PrivateLessons() {
         ) : table.isEmpty ? (
           <EmptyState
             icon={GraduationCap}
-            title="No private lessons yet"
-            description="Add a block of private lessons a student has bought. Each time they take one, record it here and the balance updates."
+            title={t("empty.title")}
+            description={t("empty.description")}
             action={addLessonButton}
           />
         ) : (
           <ServerTableCard
             table={table}
-            noun={["private lesson", "private lessons"]}
-            searchPlaceholder="Search by student or instructor"
-            noMatchesHint="Try the student's first or last name, or the instructor's name."
+            noun={[t("noun.one"), t("noun.many")]}
+            searchPlaceholder={t("search")}
+            noMatchesHint={t("noMatchesHint")}
           >
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Student</TableHead>
-                  <TableHead className="hidden md:table-cell">Instructor</TableHead>
-                  <TableHead>Lessons left</TableHead>
-                  <TableHead className="hidden lg:table-cell">Purchased</TableHead>
-                  <TableHead className="hidden text-right sm:table-cell">Amount</TableHead>
-                  <TableHead className="hidden sm:table-cell">Status</TableHead>
+                  <TableHead>{t("columns.student")}</TableHead>
+                  <TableHead className="hidden md:table-cell">{t("columns.instructor")}</TableHead>
+                  <TableHead>{t("columns.left")}</TableHead>
+                  <TableHead className="hidden lg:table-cell">{t("columns.purchased")}</TableHead>
+                  <TableHead className="hidden text-right sm:table-cell">{t("columns.amount")}</TableHead>
+                  <TableHead className="hidden sm:table-cell">{t("columns.status")}</TableHead>
                   <TableHead>
-                    <span className="sr-only">Actions</span>
+                    <span className="sr-only">{t("columns.actions")}</span>
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -254,11 +255,11 @@ function PrivateLessons() {
                           <span className="font-medium">{remaining}</span>
                           <span className="text-brand-dark/60">
                             {" "}
-                            of {row.lessons_purchased}
+                            {t("ofTotal", { total: row.lessons_purchased })}
                           </span>
                           {row.is_active && remaining > 0 && remaining <= 1 && (
                             <Chip
-                              label="Last one"
+                              label={t("lastOne")}
                               tone="warning"
                               className="ml-2 px-2 py-0.5"
                             />
@@ -273,13 +274,13 @@ function PrivateLessons() {
                           </span>
                           {perLesson && (
                             <span className="block text-xs text-brand-dark/60">
-                              {perLesson} / lesson
+                              {t("perLesson", { amount: perLesson })}
                             </span>
                           )}
                         </TableCell>
                         <TableCell className="hidden sm:table-cell">
                           <Chip
-                            label={row.is_active ? "Active" : "Inactive"}
+                            label={row.is_active ? t("active") : t("inactive")}
                             tone={row.is_active ? "success" : "neutral"}
                           />
                         </TableCell>
@@ -291,11 +292,11 @@ function PrivateLessons() {
                               disabled={!row.is_active || remaining === 0}
                               onClick={() => setDialogLesson(row)}
                             >
-                              Record lesson
+                              {t("recordLesson")}
                             </Button>
                             <Link
                               href={`/dashboard/private-lessons/${row.id}`}
-                              aria-label={`Update private lesson${fullName ? ` for ${fullName}` : ""}`}
+                              aria-label={fullName ? t("updateFor", { name: fullName }) : t("update")}
                               className={iconButtonClass}
                             >
                               <Pencil className="h-4 w-4" />
@@ -303,11 +304,11 @@ function PrivateLessons() {
                             <RowMenu
                               items={[
                                 {
-                                  label: logsOpen ? "Hide history" : "Show history",
+                                  label: logsOpen ? t("hideHistory") : t("showHistory"),
                                   onSelect: () => toggleLogs(row.id),
                                 },
                                 {
-                                  label: row.is_active ? "Deactivate" : "Activate",
+                                  label: row.is_active ? t("deactivate") : t("activate"),
                                   onSelect: () => handleToggleActive(row),
                                 },
                               ]}

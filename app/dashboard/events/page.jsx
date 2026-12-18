@@ -1,11 +1,12 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import Link from "next/link";
 import { CalendarHeart, Pencil } from "lucide-react";
 import { getEventCountFiltered, getEvents } from "@/api/events/events";
 import { useActiveTenant } from "@/app/context/TenantContext";
 import Loading from "@/app/components/Loading";
-import { formatDate, formatMoney } from "@/app/components/utils/utils";
+import { useFormat } from "@/app/components/utils/useFormat";
 import { PageHeader } from "@/app/components/ui/PageHeader";
 import { usePageTour } from "@/app/context/OnboardingContext";
 import { TOURS } from "@/app/components/onboarding/tours";
@@ -48,6 +49,8 @@ const todayDateOnly = () => {
 };
 
 function Events() {
+  const t = useTranslations("events");
+  const { formatDate, formatMoney } = useFormat();
   const [alert, setAlert] = useFlashAlert();
   const table = useServerTable({ fetchPage: fetchEvents });
   usePageTour(TOURS.events, { ready: !table.isLoading });
@@ -61,13 +64,13 @@ function Events() {
       data-tour="events-add"
       className={buttonVariants()}
     >
-      Add event
+      {t("add")}
     </Link>
   ) : null;
 
   return (
     <>
-      <PageHeader title="Events" actions={addEventButton} />
+      <PageHeader title={t("title")} actions={addEventButton} />
       <div className="mx-auto mb-8 max-w-5xl px-4 pt-6">
         {alert.text && (
           <Toast
@@ -81,30 +84,26 @@ function Events() {
         ) : table.isEmpty ? (
           <EmptyState
             icon={CalendarHeart}
-            title="No events yet"
-            description={
-              isAdmin
-                ? "Add a workshop, social or showcase with an advance price and a day-of price, then record payments as people sign up."
-                : "Once an admin adds an event, you can record payments for it here."
-            }
+            title={t("empty.title")}
+            description={isAdmin ? t("empty.admin") : t("empty.staff")}
             action={addEventButton}
           />
         ) : (
           <ServerTableCard
             table={table}
-            noun={["event", "events"]}
-            searchPlaceholder="Search by event name"
+            noun={[t("noun.one"), t("noun.many")]}
+            searchPlaceholder={t("search")}
             searchTour="events-search"
           >
             <Table data-tour="events-table">
               <TableHeader>
                 <TableRow>
-                  <TableHead>Event</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead className="text-right">Advance price</TableHead>
-                  <TableHead className="hidden text-right sm:table-cell">Day-of price</TableHead>
+                  <TableHead>{t("columns.event")}</TableHead>
+                  <TableHead>{t("columns.date")}</TableHead>
+                  <TableHead className="text-right">{t("columns.advance")}</TableHead>
+                  <TableHead className="hidden text-right sm:table-cell">{t("columns.dayOf")}</TableHead>
                   <TableHead>
-                    <span className="sr-only">Actions</span>
+                    <span className="sr-only">{t("columns.actions")}</span>
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -143,14 +142,14 @@ function Events() {
                                 size: "sm",
                               })}
                             >
-                              Record payment
+                              {t("recordPayment")}
                             </Link>
                           ) : (
-                            <Chip label="Ended" tone="neutral" />
+                            <Chip label={t("ended")} tone="neutral" />
                           )}
                           <Link
                             href={`/dashboard/events/${row.id}/edit`}
-                            aria-label={`Update ${row.event_name}`}
+                            aria-label={t("updateNamed", { name: row.event_name })}
                             className={iconButtonClass}
                           >
                             <Pencil className="h-4 w-4" />

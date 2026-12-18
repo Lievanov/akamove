@@ -1128,5 +1128,310 @@
       "create": "Crear período",
       "update": "Guardar período"
     }
+  },
+  "payments": {
+    "title": "Pagos",
+    "empty": {
+      "title": "Aún no hay pagos registrados",
+      "description": "Para registrar un pago, abre Estudiantes y elige “Registrar pago” junto al estudiante."
+    },
+    "goToStudents": "Ir a Estudiantes",
+    "noun": {
+      "one": "pago",
+      "many": "pagos"
+    },
+    "search": "Busca por nombre o número de teléfono",
+    "noMatchesHint": "Prueba con el nombre o el teléfono de un estudiante.",
+    "columns": {
+      "student": "Estudiante",
+      "date": "Fecha",
+      "method": "Método",
+      "period": "Período",
+      "amount": "Monto",
+      "actions": "Acciones"
+    },
+    "unnamed": "Estudiante sin nombre",
+    "student": "estudiante",
+    "updateFrom": "Editar pago de {name}",
+    "moreActions": "Más acciones para {name}",
+    "recordNew": "Registrar pago nuevo",
+    "sellPass": "Vender pase de clases",
+    "viewStudent": "Ver estudiante",
+    "noStudents": {
+      "title": "Aún no hay estudiantes",
+      "description": "Los pagos se registran a nombre de un estudiante. Agrega tu primer estudiante y luego podrás registrar sus pagos aquí.",
+      "action": "Agrega tu primer estudiante"
+    },
+    "tabs": {
+      "payments": "Pagos",
+      "enrollments": "Inscripciones",
+      "punchPasses": "Pases de clases"
+    },
+    "enrollmentsHint": "Quién pagó qué clase, por período.",
+    "recordTitle": "Registrar pago: {name}",
+    "editTitle": "Editar pago: {name}",
+    "flash": {
+      "recorded": "Pago registrado para {name}.",
+      "passSold": "Pase de clases vendido a {name}.",
+      "updated": "Pago actualizado.",
+      "createFailed": "No se pudo crear el pago. Revisa tu conexión e inténtalo de nuevo.",
+      "recordFailed": "No se pudo registrar el pago. Revisa tu conexión e inténtalo de nuevo.",
+      "updateFailed": "No se pudo actualizar el pago. Revisa tu conexión e inténtalo de nuevo."
+    },
+    "enrollments": {
+      "searchLabel": "Buscar clases y estudiantes",
+      "search": "Busca por clase, apellido del estudiante o teléfono",
+      "period": "Período",
+      "columns": {
+        "class": "Clase",
+        "student": "Estudiante",
+        "paid": "Monto pagado"
+      },
+      "noMatches": "Ningún estudiante coincide con tu búsqueda.",
+      "empty": "Aún no hay estudiantes inscritos en clases este período. Aparecen aquí cuando pagan sus clases."
+    },
+    "passSales": {
+      "empty": {
+        "title": "Aún no se han vendido pases de clases",
+        "description": "Vende un pase desde la página de un estudiante, o desde Registrar pago → Pase de clases."
+      },
+      "noun": {
+        "one": "pase",
+        "many": "pases"
+      },
+      "search": "Busca por nombre del estudiante, teléfono o pase",
+      "noMatchesHint": "Prueba con el nombre de un estudiante o un pase como “10 clases”.",
+      "columns": {
+        "student": "Estudiante",
+        "pass": "Pase",
+        "bought": "Comprado",
+        "used": "Usadas",
+        "method": "Método",
+        "price": "Precio",
+        "actions": "Acciones"
+      },
+      "expires": "Vence el {date}",
+      "sellAnother": "Vender otro pase"
+    },
+    "history": {
+      "title": "Historial de pagos",
+      "classes": "Clases",
+      "period": "Período",
+      "amount": "Monto",
+      "actions": "Acciones",
+      "update": "Editar pago"
+    }
+  },
+  "paymentForm": {
+    "amount": "Monto del pago",
+    "amountRequired": "El monto del pago es obligatorio",
+    "amountInvalid": "Formato de monto no válido",
+    "credit": "Crédito",
+    "creditInvalid": "Formato de crédito no válido",
+    "creditApplied": "Crédito aplicado",
+    "currentPeriod": "Período actual: {name}",
+    "period": "Período",
+    "periodRequired": "El período es obligatorio",
+    "classes": "Clases",
+    "classesPlaceholder": "Selecciona una clase",
+    "method": "Método de pago",
+    "methodRequired": "El método de pago es obligatorio",
+    "dropIn": "Estudiante de clase suelta",
+    "notes": "Notas",
+    "notesPlaceholder": "Notas del pago...",
+    "processing": "Procesando...",
+    "submit": "Registrar pago",
+    "update": "Guardar pago",
+    "creditDialog": {
+      "title": "¿Usar el crédito disponible?",
+      "body": "Este estudiante tiene ${amount} de crédito. ¿Quieres aplicarlo a este pago?",
+      "no": "No",
+      "yes": "Sí"
+    },
+    "tabs": {
+      "classes": "Clases",
+      "event": "Evento",
+      "punchPass": "Pase de clases"
+    },
+    "event": "Evento",
+    "eventRequired": "El evento es obligatorio",
+    "eventPlaceholder": "Selecciona un evento",
+    "noEvents": "No hay eventos activos",
+    "clientName": "Nombre del cliente",
+    "clientNameRequired": "El nombre del cliente es obligatorio",
+    "clientNamePlaceholder": "Nombre completo del cliente"
+  },
+  "events": {
+    "title": "Eventos",
+    "add": "Agregar evento",
+    "new": "Nuevo evento",
+    "edit": "Editar evento",
+    "empty": {
+      "title": "Aún no hay eventos",
+      "admin": "Agrega un taller, social o show con un precio anticipado y un precio del día, y luego registra los pagos a medida que la gente se inscribe.",
+      "staff": "Cuando un administrador agregue un evento, podrás registrar sus pagos aquí."
+    },
+    "noun": {
+      "one": "evento",
+      "many": "eventos"
+    },
+    "search": "Busca por nombre del evento",
+    "columns": {
+      "event": "Evento",
+      "date": "Fecha",
+      "advance": "Precio anticipado",
+      "dayOf": "Precio del día",
+      "actions": "Acciones"
+    },
+    "recordPayment": "Registrar pago",
+    "ended": "Terminado",
+    "updateNamed": "Editar {name}",
+    "paymentTitle": "Registrar pago: {name}",
+    "paymentTitleFallback": "Registrar pago de evento",
+    "flash": {
+      "created": "Evento creado.",
+      "updated": "Evento actualizado.",
+      "createFailed": "No se pudo crear el evento. Revisa tu conexión e inténtalo de nuevo.",
+      "updateFailed": "No se pudo actualizar el evento. Revisa tu conexión e inténtalo de nuevo.",
+      "paymentFailed": "No se pudo agregar el pago. Revisa tu conexión e inténtalo de nuevo."
+    },
+    "form": {
+      "name": "Nombre del evento",
+      "nameRequired": "El nombre del evento es obligatorio",
+      "price": "Precio anticipado",
+      "priceRequired": "El precio anticipado es obligatorio",
+      "dayOfPrice": "Precio del día del evento",
+      "dayOfPriceRequired": "El precio del día del evento es obligatorio",
+      "date": "Fecha del evento",
+      "dateRequired": "La fecha del evento es obligatoria",
+      "create": "Crear evento",
+      "update": "Guardar evento"
+    },
+    "payments": {
+      "title": "Pagos del evento",
+      "record": "Registrar pago",
+      "export": "Exportar CSV",
+      "empty": "Aún no hay pagos para este evento.",
+      "client": "Cliente",
+      "date": "Fecha de pago",
+      "amount": "Monto",
+      "total": "Total:",
+      "csv": {
+        "lastName": "Apellido",
+        "firstName": "Nombre",
+        "eventName": "Evento",
+        "event": "Evento",
+        "fileSuffix": "pagos"
+      }
+    }
+  },
+  "privateLessons": {
+    "title": "Clases privadas",
+    "add": "Agregar clase privada",
+    "new": "Nueva clase privada",
+    "edit": "Editar clase privada",
+    "reports": {
+      "title": "Reportes de clases privadas",
+      "unknownInstructor": "Desconocido",
+      "month": "Mes",
+      "year": "Año",
+      "instructor": "Instructor",
+      "allInstructors": "Todos los instructores",
+      "summary": "Resumen — {month} {year}",
+      "noSummary": "No hay clases registradas en este período.",
+      "columns": {
+        "classesDone": "Clases dadas",
+        "gross": "Pago bruto",
+        "fees": "Comisión del estudio",
+        "toPay": "Monto a pagar",
+        "student": "Estudiante",
+        "date": "Fecha",
+        "time": "Hora",
+        "paid": "Pagado",
+        "costPerClass": "Costo por clase",
+        "fee": "Comisión del estudio",
+        "net": "Pago neto"
+      },
+      "total": "Total",
+      "log": "Registro de clases",
+      "noLogs": "No hay registros en este período."
+    },
+    "student": "Estudiante",
+    "loadingHistory": "Cargando historial",
+    "detail": {
+      "student": "Estudiante:",
+      "instructor": "Instructor:",
+      "lessons": "Clases:",
+      "amount": "Monto:",
+      "perLesson": "Por clase:"
+    },
+    "history": "Historial de clases",
+    "noHistory": "Aún no se han usado clases.",
+    "columns": {
+      "date": "Fecha",
+      "time": "Hora",
+      "instructor": "Instructor",
+      "student": "Estudiante",
+      "left": "Clases restantes",
+      "purchased": "Comprado",
+      "amount": "Monto",
+      "status": "Estado",
+      "actions": "Acciones"
+    },
+    "empty": {
+      "title": "Aún no hay clases privadas",
+      "description": "Agrega un paquete de clases privadas que compró un estudiante. Cada vez que tome una, regístrala aquí y el saldo se actualiza."
+    },
+    "noun": {
+      "one": "clase privada",
+      "many": "clases privadas"
+    },
+    "search": "Busca por estudiante o instructor",
+    "noMatchesHint": "Prueba con el nombre o apellido del estudiante, o el nombre del instructor.",
+    "ofTotal": "de {total}",
+    "lastOne": "Última",
+    "perLesson": "{amount} / clase",
+    "active": "Activa",
+    "inactive": "Inactiva",
+    "recordLesson": "Registrar clase",
+    "update": "Editar clase privada",
+    "updateFor": "Editar clase privada de {name}",
+    "hideHistory": "Ocultar historial",
+    "showHistory": "Ver historial",
+    "deactivate": "Desactivar",
+    "activate": "Activar",
+    "flash": {
+      "recorded": "Clase registrada.",
+      "markedActive": "Clase privada marcada como activa.",
+      "markedInactive": "Clase privada marcada como inactiva.",
+      "statusFailed": "No se pudo cambiar el estado de la clase privada. Revisa tu conexión e inténtalo de nuevo.",
+      "created": "Clase privada creada.",
+      "updated": "Clase privada actualizada.",
+      "createFailed": "No se pudo crear la clase privada. Revisa tu conexión e inténtalo de nuevo.",
+      "updateFailed": "No se pudo actualizar la clase privada. Revisa tu conexión e inténtalo de nuevo."
+    },
+    "form": {
+      "student": "Estudiante",
+      "searchByName": "Busca por nombre",
+      "instructor": "Instructor",
+      "lessonsPurchased": "Clases compradas",
+      "lessonsPurchasedRequired": "Las clases compradas son obligatorias",
+      "datePurchased": "Fecha de compra",
+      "amount": "Monto",
+      "amountRequired": "El monto es obligatorio",
+      "perLesson": "Por clase: <strong>{amount}</strong>",
+      "create": "Crear clase privada",
+      "update": "Guardar clase privada"
+    },
+    "recordDialog": {
+      "title": "Registrar una clase",
+      "description": "Se registrará una clase usada.",
+      "willRemain": "{count, plural, one {Quedará # clase} other {Quedarán # clases}}.",
+      "noneLeft": "No quedan clases.",
+      "instructor": "Instructor",
+      "date": "Fecha de la clase",
+      "submit": "Registrar clase"
+    },
+    "reportsLink": "Reportes"
   }
 }

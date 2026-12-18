@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil } from "lucide-react";
@@ -16,9 +17,11 @@ import {
   TableHead,
   TableCell,
 } from "@/app/components/ui/Table";
-import { formatMoney } from "@/app/components/utils/utils";
+import { useFormat } from "@/app/components/utils/useFormat";
 
 function ClassesByPayment({ studentId, currentPaymentId }) {
+  const t = useTranslations("payments.history");
+  const { formatMoney } = useFormat();
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
@@ -39,16 +42,18 @@ function ClassesByPayment({ studentId, currentPaymentId }) {
   return (
     <div className="rounded-lg border border-brand-dark/10 bg-white p-6">
       <h2 className="text-center text-xl font-semibold text-brand-dark">
-        Payment History
+        {t("title")}
       </h2>
       <div className="mt-4 rounded-lg border border-brand-dark/10 bg-white p-2">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Classes</TableHead>
-              <TableHead>Period</TableHead>
-              <TableHead>Amount</TableHead>
-              <TableHead></TableHead>
+              <TableHead>{t("classes")}</TableHead>
+              <TableHead>{t("period")}</TableHead>
+              <TableHead>{t("amount")}</TableHead>
+              <TableHead>
+                <span className="sr-only">{t("actions")}</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -69,7 +74,7 @@ function ClassesByPayment({ studentId, currentPaymentId }) {
                 <TableCell>
                   <Link
                     href={`/dashboard/payments/edit/${row.id}`}
-                    aria-label="Update payment"
+                    aria-label={t("update")}
                     className={iconButtonClass}
                   >
                     <Pencil className="h-4 w-4" />

@@ -110,3 +110,34 @@ test("the SV market offers its own payment methods", async ({ page }) => {
   await expect(page.getByRole("option", { name: "Wompi" })).toBeVisible();
   await expect(page.getByRole("option", { name: "Venmo" })).toHaveCount(0);
 });
+
+test("payments, events and private lessons are in Spanish", async ({ page }) => {
+  await loginInSpanish(page, USERS.proAdmin.email);
+  await expect(page).toHaveURL(/\/dashboard/);
+
+  await page.goto(`${SV}/dashboard/payments`);
+  await expect(page.getByRole("heading", { name: "Pagos", exact: true })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Inscripciones" })).toBeVisible();
+  await page.getByRole("tab", { name: "Pases de clases" }).click();
+  await expect(page.getByPlaceholder("Busca por nombre del estudiante, teléfono o pase")).toBeVisible();
+
+  await page.goto(`${SV}/dashboard/students`);
+  await page.getByRole("link", { name: "Ben Carter" }).first().click();
+  await expect(page.getByRole("heading", { name: "Ben Carter", level: 1 })).toBeVisible();
+  await page.getByRole("link", { name: "Registrar pago" }).first().click();
+  await expect(page.getByRole("heading", { name: /^Registrar pago: Ben Carter/ })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Evento" })).toBeVisible();
+  await expect(page.getByText("Monto del pago")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Historial de pagos" })).toBeVisible();
+
+  await page.goto(`${SV}/dashboard/events`);
+  await expect(page.getByRole("heading", { name: "Eventos" })).toBeVisible();
+  await page.goto(`${SV}/dashboard/events/new`);
+  await expect(page.getByLabel("Precio del día del evento")).toBeVisible();
+
+  await page.goto(`${SV}/dashboard/private-lessons`);
+  await expect(page.getByRole("heading", { name: "Clases privadas" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Reportes" })).toBeVisible();
+  await page.goto(`${SV}/dashboard/private-lessons/reports`);
+  await expect(page.getByRole("heading", { name: /^Resumen — [A-Z][a-z]+ \d{4}$/ })).toBeVisible();
+});

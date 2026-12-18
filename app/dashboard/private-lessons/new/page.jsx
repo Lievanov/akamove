@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createPrivateLesson } from "@/api/private_lesson/private_lesson";
@@ -11,6 +12,8 @@ import { useActiveTenant } from "@/app/context/TenantContext";
 
 function NewPrivateLesson() {
   const router = useRouter();
+  const t = useTranslations("privateLessons");
+  const tStudents = useTranslations("students");
   const searchParams = useSearchParams();
   const studentId = searchParams.get("studentId");
   const [alert, setAlert] = useState({ text: "", severity: "" });
@@ -38,20 +41,20 @@ function NewPrivateLesson() {
       : "/dashboard/students";
   const breadcrumbs = studentId
     ? [
-        { label: "Students", href: "/dashboard/students" },
-        { label: studentName ?? "Student", href: backTo },
+        { label: tStudents("title"), href: "/dashboard/students" },
+        { label: studentName ?? t("student"), href: backTo },
       ]
     : isAdmin
-      ? [{ label: "Private Lessons", href: "/dashboard/private-lessons" }]
-      : [{ label: "Students", href: "/dashboard/students" }];
+      ? [{ label: t("title"), href: "/dashboard/private-lessons" }]
+      : [{ label: tStudents("title"), href: "/dashboard/students" }];
 
   const onSubmit = async (data) => {
     const success = await createPrivateLesson(data);
     if (success) {
-      router.push(`${backTo}?text=Private+lesson+created.&severity=success`);
+      router.push(`${backTo}?text=${encodeURIComponent(t("flash.created"))}&severity=success`);
     } else {
       setAlert({
-        text: "Couldn't create the private lesson. Check your connection and try again.",
+        text: t("flash.createFailed"),
         severity: "error",
       });
     }
@@ -66,7 +69,7 @@ function NewPrivateLesson() {
           onExited={() => setAlert({ text: "", severity: "" })}
         />
       )}
-      <PageHeader title="New private lesson" breadcrumbs={breadcrumbs} />
+      <PageHeader title={t("new")} breadcrumbs={breadcrumbs} />
       <PrivateLessonForm
         onSubmit={onSubmit}
         presetStudent={presetStudent}

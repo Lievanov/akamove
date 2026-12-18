@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 
@@ -16,6 +17,8 @@ import PunchPassForm from "@/app/components/form/PunchPassForm";
 import { getPassTypes } from "@/api/punch_pass/punch_pass";
 
 function NewPayment() {
+  const t = useTranslations("payments");
+  const tStudents = useTranslations("students");
   const router = useRouter();
   const { studentId } = useParams();
   // ?sell=punch-pass (from the Payments list) opens on the Punch pass tab.
@@ -26,6 +29,7 @@ function NewPayment() {
   const [submitting, setSubmitting] = useState(false);
   const [alert, setAlert] = useFlashAlert();
   const [passTypes, setPassTypes] = useState([]);
+  const fullName = [student.first_name, student.last_name].filter(Boolean).join(" ");
 
   useEffect(() => {
     getStudent();
@@ -78,21 +82,21 @@ function NewPayment() {
           // Immediately disable further submissions
           setSubmitting(true); // Keep it true to prevent any further clicks
           router.push(
-            `/dashboard/students?text=Payment+recorded+for+${student.first_name}+${student.last_name}.&severity=success`
+            `/dashboard/students?text=${encodeURIComponent(t("flash.recorded", { name: fullName }))}&severity=success`
           );
           return;
         }
       }
 
       setAlert({
-        text: "Couldn't create the payment. Check your connection and try again.",
+        text: t("flash.createFailed"),
         severity: "error",
       });
       setSubmitting(false); // Allow retry on failure
     } catch (error) {
       console.error("Payment submission error:", error);
       setAlert({
-        text: "Couldn't record the payment. Check your connection and try again.",
+        text: t("flash.recordFailed"),
         severity: "error",
       });
       setSubmitting(false); // Allow retry on error
@@ -102,7 +106,7 @@ function NewPayment() {
   // Show the new pass on the student's page, where entries are recorded.
   const onPassSold = () => {
     router.push(
-      `/dashboard/students/${studentId}?text=Punch+pass+sold+to+${student.first_name}+${student.last_name}.&severity=success`
+      `/dashboard/students/${studentId}?text=${encodeURIComponent(t("flash.passSold", { name: fullName }))}&severity=success`
     );
   };
 
@@ -119,11 +123,11 @@ function NewPayment() {
         />
       )}
       <PageHeader
-        title={`Record payment: ${student.first_name} ${student.last_name}`}
+        title={t("recordTitle", { name: fullName })}
         breadcrumbs={[
-          { label: "Students", href: "/dashboard/students" },
+          { label: tStudents("title"), href: "/dashboard/students" },
           {
-            label: `${student.first_name} ${student.last_name}`,
+            label: fullName,
             href: `/dashboard/students/${studentId}`,
           },
         ]}

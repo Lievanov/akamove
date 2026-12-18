@@ -8,6 +8,8 @@ import {
   formatMoney,
   formatPhoneNumber,
   formatTime,
+  formatTimeOfDay,
+  monthNames,
 } from "./utils";
 
 // The shared formatters, bound to the page's locale (backlog 007):
@@ -23,6 +25,8 @@ export function useFormat() {
       formatLongDate: (date) => formatLongDate(date, locale),
       formatMoney: (value) => formatMoney(value, locale),
       formatTime: (time) => formatTime(time, locale),
+      formatTimeOfDay: (date) => formatTimeOfDay(date, locale),
+      monthNames: monthNames(locale),
       formatPhone: (phone) => formatPhoneNumber(phone, locale),
     }),
     [locale]

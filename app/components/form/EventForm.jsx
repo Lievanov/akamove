@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import moment from "moment";
 import { useForm } from "react-hook-form";
 import TextInput from "@/app/components/ui/TextInput";
@@ -7,6 +8,8 @@ import { BackButton } from "@/app/components/ui/BackButton";
 import { Button } from "@/app/components/ui/Button";
 
 function EventForm({ onSubmit, data, isReadOnly = false }) {
+  const t = useTranslations("events.form");
+  const tc = useTranslations("common");
   const {
     control,
     handleSubmit,
@@ -38,18 +41,18 @@ function EventForm({ onSubmit, data, isReadOnly = false }) {
           <div className="space-y-4 border-t border-brand-dark/10 pt-6">
             <TextInput
               property="event_name"
-              label="Event Name"
+              label={t("name")}
               control={control}
               errors={errors}
-              required="Event name is required"
+              required={t("nameRequired")}
               disabled={isReadOnly}
             />
             <TextInput
               property="event_price"
-              label="Event Price"
+              label={t("price")}
               control={control}
               errors={errors}
-              required="Event price is required"
+              required={t("priceRequired")}
               type="number"
               step="0.01"
               prefix="$"
@@ -57,21 +60,21 @@ function EventForm({ onSubmit, data, isReadOnly = false }) {
             />
             <TextInput
               property="date_of_event_price"
-              label="Date of Event Price"
+              label={t("dayOfPrice")}
               control={control}
               errors={errors}
-              required="Date of event price is required"
+              required={t("dayOfPriceRequired")}
               type="number"
               step="1"
               prefix="$"
               disabled={isReadOnly}
             />
             <DatePicker
-              label="Event Date"
+              label={t("date")}
               property="event_date"
               errors={errors}
               control={control}
-              required="Event date is required"
+              required={t("dateRequired")}
               disabled={isReadOnly}
             />
           </div>
@@ -79,7 +82,7 @@ function EventForm({ onSubmit, data, isReadOnly = false }) {
             <div className="mt-6 flex justify-end gap-2">
               <BackButton />
               <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Saving…" : data ? "Update Event" : "Create Event"}
+                {isSubmitting ? tc("saving") : data ? t("update") : t("create")}
               </Button>
             </div>
           )}

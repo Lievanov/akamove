@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createEvent } from "@/api/events/events";
@@ -9,6 +10,7 @@ import { PageHeader } from "@/app/components/ui/PageHeader";
 
 function NewEvent() {
   const router = useRouter();
+  const t = useTranslations("events");
   const [alert, setAlert] = useState({ text: "", severity: "" });
 
   const onSubmit = async (data) => {
@@ -16,11 +18,11 @@ function NewEvent() {
 
     if (result !== false) {
       router.push(
-        `/dashboard/events?text=Event+created.&severity=success`
+        `/dashboard/events?text=${encodeURIComponent(t("flash.created"))}&severity=success`
       );
     } else {
       setAlert({
-        text: "Couldn't create the event. Check your connection and try again.",
+        text: t("flash.createFailed"),
         severity: "error",
       });
     }
@@ -36,7 +38,10 @@ function NewEvent() {
           onExited={() => setAlert({ text: "", severity: "" })}
         />
       )}
-      <PageHeader title="New event" breadcrumbs={[{ label: "Events", href: "/dashboard/events" }]} />
+      <PageHeader
+        title={t("new")}
+        breadcrumbs={[{ label: t("title"), href: "/dashboard/events" }]}
+      />
       <EventForm onSubmit={onSubmit} />
     </>
   );

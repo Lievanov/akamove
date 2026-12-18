@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { getAllClasses } from "@/api/class/class";
@@ -38,6 +39,7 @@ const PaymentForm = ({
   punchPassPanel = null,
   defaultTab = "classes",
 }) => {
+  const t = useTranslations("paymentForm");
   const { options: paymentMethodOptions } = usePaymentMethods(payment?.payment_method);
   const [classes, setClasses] = useState([]);
   const [studentClass, setStudentClass] = useState([]);
@@ -261,15 +263,15 @@ const PaymentForm = ({
 
   const renderPaymentAmountField = () => (
     <TextInput
-      label="Payment Amount"
+      label={t("amount")}
       property="payment_amount"
       errors={errors}
       control={control}
       rules={{
-        required: "Payment Amount is required",
+        required: t("amountRequired"),
         pattern: {
           value: /^\d+(\.\d{1,2})?$/,
-          message: "Invalid amount format",
+          message: t("amountInvalid"),
         },
       }}
       placeholder="0.00"
@@ -280,14 +282,14 @@ const PaymentForm = ({
   const renderCreditFields = () => (
     <>
       <TextInput
-        label="Credit"
+        label={t("credit")}
         property="credit"
         errors={errors}
         control={control}
         rules={{
           pattern: {
             value: /^\d*(\.\d{1,2})?$/,
-            message: "Invalid credit format",
+            message: t("creditInvalid"),
           },
         }}
         placeholder="0.00"
@@ -300,7 +302,7 @@ const PaymentForm = ({
             htmlFor="credit-applied"
             className="mb-1 block text-sm font-medium text-brand-dark"
           >
-            Credit applied
+            {t("creditApplied")}
           </label>
           <Input
             id="credit-applied"
@@ -319,7 +321,7 @@ const PaymentForm = ({
       <div className={showTabs ? "space-y-4" : "space-y-4 border-t border-brand-dark/10 pt-6"}>
         {!isEventPayment && period?.name && (
           <p className="pb-1 text-base text-brand-dark/60">
-            Current Period: {period.name}
+            {t("currentPeriod", { name: period.name })}
           </p>
         )}
         <EventPaymentFields
@@ -336,11 +338,11 @@ const PaymentForm = ({
         {isEventPayment ? null : (
           <>
             <Select
-              label="Select Period"
+              label={t("period")}
               property="period_id"
               errors={errors}
               control={control}
-              required="Period is required"
+              required={t("periodRequired")}
               options={(periods || []).map((item) => ({
                 value: item.id,
                 label: item.name,
@@ -348,40 +350,40 @@ const PaymentForm = ({
             />
 
             <Combobox
-              label="Select Classes"
+              label={t("classes")}
               value={studentClass}
               onChange={classOnChange}
               options={classes}
               getOptionLabel={(option) => option?.label ?? option?.name ?? ""}
               multiple
-              placeholder="Select a Class"
+              placeholder={t("classesPlaceholder")}
             />
 
             {renderPaymentAmountField()}
 
             <Select
-              label="Payment Method"
+              label={t("method")}
               property="payment_method"
               errors={errors}
               control={control}
-              required="Payment Method is required"
+              required={t("methodRequired")}
               options={paymentMethodOptions}
             />
 
             <Checkbox
               property="is_dropout"
-              label="Is Drop-In Student"
+              label={t("dropIn")}
               control={control}
             />
 
             {renderCreditFields()}
 
             <TextInput
-              label="Notes"
+              label={t("notes")}
               property="notes"
               errors={errors}
               control={control}
-              placeholder="Payment notes..."
+              placeholder={t("notesPlaceholder")}
               rows={3}
             />
           </>
@@ -390,9 +392,7 @@ const PaymentForm = ({
       <div className="mt-6 flex justify-end gap-2">
         <BackButton routeTo="/dashboard/students" />
         <Button type="submit" autoFocus disabled={isSubmitting}>
-          {isSubmitting
-            ? "Processing..."
-            : `${payment ? "Update" : "Submit"} Payment`}
+          {isSubmitting ? t("processing") : payment ? t("update") : t("submit")}
         </Button>
       </div>
     </form>
@@ -402,10 +402,9 @@ const PaymentForm = ({
     <div className="mx-auto max-w-2xl px-4 pb-8">
       <Dialog open={creditDialogOpen} onOpenChange={setCreditDialogOpen}>
         <DialogContent>
-          <DialogTitle>Use existing credit?</DialogTitle>
+          <DialogTitle>{t("creditDialog.title")}</DialogTitle>
           <p className="text-sm text-brand-dark/70">
-            This student has ${formatMoney(originalCredit)} in credit. Apply it
-            to this payment?
+            {t("creditDialog.body", { amount: formatMoney(originalCredit) })}
           </p>
           <DialogActions>
             <Button
@@ -415,7 +414,7 @@ const PaymentForm = ({
                 setCreditDialogOpen(false);
               }}
             >
-              No
+              {t("creditDialog.no")}
             </Button>
             <Button
               onClick={() => {
@@ -428,7 +427,7 @@ const PaymentForm = ({
                 applyCreditToBaseAmount(base);
               }}
             >
-              Yes
+              {t("creditDialog.yes")}
             </Button>
           </DialogActions>
         </DialogContent>
@@ -438,10 +437,10 @@ const PaymentForm = ({
         {showTabs ? (
           <Tabs value={tab} onValueChange={onTabChange}>
             <TabsList className="mb-6">
-              <TabsTrigger value="classes">Classes</TabsTrigger>
-              <TabsTrigger value="event">Event</TabsTrigger>
+              <TabsTrigger value="classes">{t("tabs.classes")}</TabsTrigger>
+              <TabsTrigger value="event">{t("tabs.event")}</TabsTrigger>
               {punchPassPanel && (
-                <TabsTrigger value="punch-pass">Punch pass</TabsTrigger>
+                <TabsTrigger value="punch-pass">{t("tabs.punchPass")}</TabsTrigger>
               )}
             </TabsList>
             <TabsContent value="classes" className="p-0">
