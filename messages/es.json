@@ -61,7 +61,7 @@
   "nav": {
     "tabs": {
       "today": "Hoy",
-      "checkIn": "Registro de entrada",
+      "checkIn": "Check-in",
       "students": "Estudiantes",
       "classes": "Clases",
       "payments": "Pagos",
@@ -556,7 +556,7 @@
       },
       "team": {
         "title": "Invita a tu equipo",
-        "description": "Opcional: agrega personal que reciba pagos y registre la entrada de los estudiantes.",
+        "description": "Opcional: agrega personal que reciba pagos y haga el check-in de los estudiantes.",
         "action": "Invitar al equipo"
       }
     }
