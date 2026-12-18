@@ -24,6 +24,10 @@ The student-only Expo app (backlog 003) — its own `package.json`, run everythi
 
 Tests never touch the cloud Supabase (the shared dev project): they run against a local Supabase (`supabase/`, schema dumped from the cloud project in `supabase/migrations/`) via `.env.test`, and Playwright starts its own dev server on port 3100 (build dir `.next-e2e`). Fake emails land in Mailpit at http://127.0.0.1:54324. Logins are saved per role in `e2e/auth.setup.mjs`; use `test.use({ storageState: authFile("proAdmin") })` in specs.
 
+## Branches
+
+`main` is production; `staging` is the integration branch. Work lands on `staging` first and is merged to `main` to release.
+
 ## Backlog
 
 Planned work lives in `backlog/` (one markdown file per epic, indexed in `backlog/README.md`; finished epics move to `backlog/completed/`). Check it before starting feature work, tick off stories as they're completed in the same change, and keep the README's status sections in sync.

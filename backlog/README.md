@@ -13,7 +13,7 @@ file to `completed/`.
 - [003 — Native student apps (iOS / Android)](003-native-student-apps.md) — `mobile/` app: auth, studio directory and public schedules done (waiting on migrations 023–024); v1 punch pass balance + QR check-in done (waiting on migrations 025–026); next: my classes, payment history, events, join requests; release blockers and v2 (push, profile) planned
 
 ## Next
-_None._
+- [007 — El Salvador market: Spanish + Wompi SV](007-spanish-and-wompi.md) — planned 2026-12-18; phase 1 (translation of the web dashboard) first
 
 ## Later
 - [004 — Student check-in (app + appless)](004-check-in.md) — depends on 001, 003

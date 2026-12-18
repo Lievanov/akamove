@@ -1,0 +1,143 @@
+---
+status: next
+priority: high
+depends_on: []
+---
+# El Salvador market: Spanish + Wompi SV
+
+## Goal
+Run aka Move for Salvadoran studios from the **same codebase and deployment**, in Spanish,
+on its own `.sv` domain, with Wompi SV instead of Stripe. The English version keeps its own
+domain, English and Stripe.
+
+Two money flows run through Wompi in El Salvador:
+- **Clients**: studios paying aka Move for their plan (Studio / Pro Studio), through **our**
+  Wompi account (credentials in env).
+- **Members**: students paying their studio (classes, memberships), through **the studio's
+  own** Wompi account (credentials stored per studio in our database).
+
+Wompi only offers payment links: no saved cards and no automatic recurring charges. Cards
+stay in Wompi, never in our system. So a "monthly membership" is a **prepaid period**. We
+store a paid-through date, remind them before it ends, and each payment moves it forward.
+
+## Decisions (2026-12-18)
+- **A studio's market sets everything.** `tenant.market` is `'us' | 'sv'` and is fixed at
+  creation. An `sv` studio is **entirely in Spanish for every role** (no per-user language
+  toggle). An `us` studio is in English.
+- **The domain sets the language.** The `.sv` domain serves Spanish; the English domain
+  serves English. There are no `/es` URL prefixes: the locale comes from the host. A user
+  whose studio is on the other market is redirected to that market's domain.
+- **Prices:** for now, SV prices are the same USD amounts as today. US prices will go up
+  later, so prices are defined per market in `lib/billing/catalog.mjs`.
+- **Upgrades on Wompi** take effect immediately. The prorated difference is added to the
+  next renewal, which we call a **"test period"** in the UI.
+- **Downgrades on Wompi** take effect at the next renewal.
+- **After an unpaid paid-through date:** **10-day grace** (full access, reminders), then
+  **read-only for 1 month**, then see open questions.
+- **Reminders** go out 5 days before the end date. Yearly plans are offered.
+- **DTE** (electronic invoice to Hacienda) is issued to **clients** (studios paying us),
+  not to members, for now.
+- **Email provider:** Resend (later phase; not needed for translation).
+- **Order:** translation first, then the billing provider refactor, then Wompi for clients,
+  then Wompi for members, then mobile, emails and legal.
+
+## Phase 1: Translation (web dashboard) ← start here
+- [ ] Add `next-intl` (no i18n routing: the locale comes from the request host). Messages
+      live in `messages/en.json` and `messages/es.json`, namespaced by section
+      (`common`, `students`, `classes`, `payments`, `settings`, …)
+- [ ] Locale resolution: `middleware.js` maps host → market/locale
+      (`akamove.sv` → `es`, English domain → `en`). For local dev and tests, a
+      `NEXT_PUBLIC_DEFAULT_MARKET`/`MARKET_OVERRIDE` env value overrides it
+- [ ] `<html lang>` and metadata follow the locale
+- [ ] Shared formatting helpers: dates (moment `es` locale or `Intl`), currency
+      (`Intl.NumberFormat`, USD in both markets), relative times, weekdays in schedules
+- [ ] Translate the UI kit (`app/components/ui/`): DatePicker, Pagination, Combobox empty
+      states, Dialog close labels, Toast/Alert defaults
+- [ ] Extract strings, one section per commit (each one can ship on its own):
+  - [ ] Shell: `DashboardNavbar`, layout, login, onboarding, home
+  - [ ] Students (+ notes, punch pass card)
+  - [ ] Classes, periods, locations, instructors
+  - [ ] Payments (tabs, PaymentForm, enrollments, punch pass sales), private lessons + reports, events
+  - [ ] Check-in
+  - [ ] Settings + Membership (plan names, cancel dialog, cancellation-survey reasons)
+  - [ ] Charts (axis labels, legends)
+  - [ ] Public pages: landing/pricing (`app/components/landing/`), delete-account
+- [ ] Server-side messages: route-handler errors and form validation messages
+      (react-hook-form rules) come from message keys, not hardcoded English
+- [ ] Database values stay in English (`'pro studio'`, cancellation reasons, statuses);
+      only their labels are translated
+- [ ] Lint guard: a script that fails CI when `messages/es.json` is missing keys from `en.json`
+- [ ] E2E: run a smoke project of the Playwright suite with the `sv` market
+      (Spanish UI), alongside the existing English run
+- [ ] Update the `tailwind-ui-kit` skill and CLAUDE.md: every new UI string goes through
+      `useTranslations`
+
+## Phase 2: Market on the studio
+- [ ] Migration: `tenant.market text not null default 'us' check (market in ('us','sv'))`,
+      set at studio creation from the domain it was created on; users can't change it
+- [ ] Studio timezone default per market (`America/El_Salvador` for `sv`)
+- [ ] Middleware: redirect a signed-in user to their active studio's market domain
+- [ ] Supabase Auth: Site URL + redirect URLs for both domains; Google OAuth redirect URIs
+      for both
+- [ ] Per-market pricing in `lib/billing/catalog.mjs` (same amounts for now)
+
+## Phase 3: Billing provider refactor (Stripe behaviour unchanged)
+- [ ] Migration: `tenant_billing.provider ('stripe' | 'wompi')`; provider-neutral columns
+      (customer/subscription/price ids), with `stripe_*` kept or renamed with a view
+- [ ] Generalise `stripe_event` → `payment_event(provider, event_id)` for webhook idempotency
+- [ ] Replace `apply_stripe_subscription()` with a provider-neutral plan writer (still the
+      only writer of `tenant.plan` for subscribed studios)
+- [ ] `lib/billing/` behind a provider interface (checkout, change plan, cancel, resume,
+      status); `app/api/billing/*` routes pick the provider from `tenant.market`
+- [ ] `npm run billing:scenarios` still passes for Stripe
+
+## Phase 4: Wompi for clients (studios → aka Move)
+- [ ] Our Wompi credentials in env (`WOMPI_*`), server-only
+- [ ] Checkout: create a Wompi payment link for plan + interval (month/year), with
+      our reference (tenant id + billing period) to match the webhook
+- [ ] Wompi webhook route: verify the signature, record in `payment_event`, then move
+      `paid_through` forward 1 or 12 months **from the current `paid_through`** (early
+      renewals lose no days)
+- [ ] Upgrades: switch the plan now and store the prorated difference as a pending
+      "test period" amount added to the next renewal link
+- [ ] Downgrades/cancel: stored as scheduled, applied at the next renewal
+- [ ] Daily job (pg_cron, or the existing reconcile cron) for each Wompi studio:
+  - [ ] T−5 days: reminder with a fresh payment link (in-app banner now, email once Resend is in)
+  - [ ] T (end date): reminder
+  - [ ] T+1…T+10: grace, full access, daily/periodic reminder
+  - [ ] T+10: **read-only** (RLS/guards block writes for the studio; banner explains and links to pay)
+  - [ ] T+10+1 month: see open questions
+- [ ] Membership tab for Wompi: "paid through" date, renew-now button, yearly as the default choice
+- [ ] Yearly plans via Wompi (one 12-month link)
+- [ ] DTE for clients: billing details (NIT/NRC, business name, address) collected at
+      checkout; issue a DTE per payment through a provider
+- [ ] Billing scenarios script for the Wompi path (simulated webhooks)
+
+## Phase 5: Wompi for members (students → studio)
+- [ ] Studio Wompi settings: credentials stored **encrypted** (Supabase Vault), in a
+      service-role-only table, never returned to the client; admin-only setup screen
+- [ ] Per-studio webhook (`/api/wompi/studio/[tenantId]/webhook`) verified with that studio's
+      event secret
+- [ ] Pay for classes / punch passes / events by payment link; webhook creates the `payment` (or
+      `punch_pass`/`event_payment`) row
+- [ ] Member memberships: a studio-defined monthly/yearly membership with the same prepaid
+      model (paid-through, T−5 reminder, grace). Details TBD in its own stories
+- [ ] Staff see online vs. manual payments in the payments roster
+
+## Phase 6: Mobile app, emails, legal
+- [ ] Mobile (`mobile/`): `i18next` + `expo-localization`, sharing message keys with the web
+      where practical
+- [ ] Resend for transactional email (reminders, receipts), localised per market
+- [ ] Supabase Auth email templates in Spanish for the `.sv` domain (the project has one
+      template set: switch on user metadata, or send auth emails through Resend)
+- [ ] Terms, privacy and deletion pages in Spanish; DTE / IVA wording reviewed by an accountant
+
+## Open questions
+- After the read-only month: drop to Starter, lock completely, or schedule data deletion?
+- Mobile app language: follow the device, or the market of the student's studio? (A student
+  could belong to studios in both markets.)
+- Member payments on the English side: will US studios get Stripe Connect for this, or is
+  student online payment SV-only for now?
+- Which DTE provider, and does the studio need to be registered with Hacienda before using it?
+- Does the "test period" difference show on the current DTE, or only on the next renewal's?
+- Exact domains (English and `.sv`), and do both point to the same deployment from day one?
