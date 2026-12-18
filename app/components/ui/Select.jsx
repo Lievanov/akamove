@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import * as RadixSelect from "@radix-ui/react-select";
 import { Controller } from "react-hook-form";
 import { Check, ChevronDown } from "lucide-react";
@@ -11,9 +12,11 @@ function SelectCore({
   options = [],
   disabled,
   error,
-  placeholder = "Select...",
+  placeholder: placeholderProp,
   ...triggerProps
 }) {
+  const t = useTranslations("common");
+  const placeholder = placeholderProp ?? t("select");
   return (
     <RadixSelect.Root
       value={value != null ? String(value) : undefined}
@@ -62,7 +65,7 @@ function Select({
   required,
   options = [],
   disabled,
-  placeholder = "Select...",
+  placeholder,
   value,
   onChange,
   "aria-label": ariaLabel,

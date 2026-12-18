@@ -1,11 +1,13 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Controller } from "react-hook-form";
 import * as RadixPopover from "@radix-ui/react-popover";
 import { DayPicker } from "react-day-picker";
 import { CalendarDays } from "lucide-react";
 import { cn } from "./utils/cn";
-import { formatDate } from "../utils/utils";
+import { es } from "react-day-picker/locale";
+import { useFormat } from "../utils/useFormat";
 import { useFieldIds, fieldAria, FieldLabel, FieldError } from "./Field";
 
 const dayPickerClassNames = {
@@ -40,10 +42,13 @@ function DatePickerCore({
   onChange,
   disabled,
   error,
-  placeholder = "Select a date",
+  placeholder: placeholderProp,
   endMonth,
   ...triggerProps
 }) {
+  const t = useTranslations("ui.datePicker");
+  const { formatDate, locale } = useFormat();
+  const placeholder = placeholderProp ?? t("placeholder");
   const [open, setOpen] = useState(false);
 
   return (
@@ -77,6 +82,7 @@ function DatePickerCore({
               setOpen(false);
             }}
             classNames={dayPickerClassNames}
+            locale={locale === "es" ? es : undefined}
             captionLayout="dropdown"
             startMonth={new Date(1920, 0)}
             endMonth={endMonth ?? new Date()}
@@ -95,7 +101,7 @@ function DatePicker({
   control,
   required,
   disabled,
-  placeholder = "Select a date",
+  placeholder,
   value,
   onChange,
   endMonth,

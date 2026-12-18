@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import * as RadixPopover from "@radix-ui/react-popover";
@@ -24,6 +25,8 @@ const centerRect = () =>
 const SPOTLIGHT_PADDING = 6;
 
 function Tour({ open, steps, onClose }) {
+  const t = useTranslations("ui.tour");
+  const tc = useTranslations("common");
   const [activeSteps, setActiveSteps] = useState([]);
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState(null);
@@ -116,7 +119,7 @@ function Tour({ open, steps, onClose }) {
             className="z-[70] w-80 max-w-[calc(100vw-32px)] rounded-lg bg-white p-5 shadow-xl focus:outline-none"
           >
             <p className="text-xs font-semibold uppercase tracking-wide text-brand-pink-deep">
-              {index + 1} of {activeSteps.length}
+              {t("progress", { step: index + 1, total: activeSteps.length })}
             </p>
             <h2 className="mt-1 text-base font-semibold text-brand-dark">
               {step.title}
@@ -130,17 +133,17 @@ function Tour({ open, steps, onClose }) {
                 <span />
               ) : (
                 <Button variant="ghost" size="sm" onClick={onClose}>
-                  Skip tour
+                  {t("skip")}
                 </Button>
               )}
               <div className="flex gap-2">
                 {index > 0 && (
                   <Button variant="outline" size="sm" onClick={back}>
-                    Back
+                    {tc("back")}
                   </Button>
                 )}
                 <Button ref={nextButtonRef} size="sm" onClick={next}>
-                  {isLast ? "Got it" : "Next"}
+                  {isLast ? t("done") : tc("next")}
                 </Button>
               </div>
             </div>

@@ -1,5 +1,5 @@
 ---
-status: next
+status: in-progress
 priority: high
 depends_on: []
 ---
@@ -42,16 +42,18 @@ store a paid-through date, remind them before it ends, and each payment moves it
   then Wompi for members, then mobile, emails and legal.
 
 ## Phase 1: Translation (web dashboard) ← start here
-- [ ] Add `next-intl` (no i18n routing: the locale comes from the request host). Messages
+- [x] Add `next-intl` (no i18n routing: the locale comes from the request host). Messages
       live in `messages/en.json` and `messages/es.json`, namespaced by section
       (`common`, `students`, `classes`, `payments`, `settings`, …)
-- [ ] Locale resolution: `middleware.js` maps host → market/locale
+- [x] Locale resolution: `middleware.js` maps host → market/locale
       (`akamove.sv` → `es`, English domain → `en`). For local dev and tests, a
-      `NEXT_PUBLIC_DEFAULT_MARKET`/`MARKET_OVERRIDE` env value overrides it
-- [ ] `<html lang>` and metadata follow the locale
-- [ ] Shared formatting helpers: dates (moment `es` locale or `Intl`), currency
-      (`Intl.NumberFormat`, USD in both markets), relative times, weekdays in schedules
-- [ ] Translate the UI kit (`app/components/ui/`): DatePicker, Pagination, Combobox empty
+      `MARKET_OVERRIDE` env value overrides it; `sv.localhost` is Spanish in dev. Done without
+      middleware: `i18n/request.js` reads the host, so every page renders per request
+- [x] `<html lang>` and metadata follow the locale
+- [x] Shared formatting helpers: `useFormat()` binds `formatDate` / `formatTime` /
+      `formatMoney` / `formatDatestamp` to the locale (DD/MM/YYYY, es-SV). Call sites move
+      over section by section; weekday names and relative times go with their sections
+- [x] Translate the UI kit (`app/components/ui/`): DatePicker, Pagination, Combobox empty
       states, Dialog close labels, Toast/Alert defaults
 - [ ] Extract strings, one section per commit (each one can ship on its own):
   - [ ] Shell: `DashboardNavbar`, layout, login, onboarding, home
@@ -66,10 +68,12 @@ store a paid-through date, remind them before it ends, and each payment moves it
       (react-hook-form rules) come from message keys, not hardcoded English
 - [ ] Database values stay in English (`'pro studio'`, cancellation reasons, statuses);
       only their labels are translated
-- [ ] Lint guard: a script that fails CI when `messages/es.json` is missing keys from `en.json`
+- [x] Lint guard: `npm run i18n:check` fails when `messages/es.json` is missing keys from
+      `en.json` (wire into CI when there is one)
 - [ ] E2E: run a smoke project of the Playwright suite with the `sv` market
-      (Spanish UI), alongside the existing English run
-- [ ] Update the `tailwind-ui-kit` skill and CLAUDE.md: every new UI string goes through
+      (Spanish UI), alongside the existing English run. Started: `e2e/i18n.spec.mjs` checks the
+      host → language switch on `sv.localhost`; grow it as sections are translated
+- [x] Update the `tailwind-ui-kit` skill and CLAUDE.md: every new UI string goes through
       `useTranslations`
 
 ## Phase 2: Market on the studio

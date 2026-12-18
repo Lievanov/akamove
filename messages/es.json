@@ -1,0 +1,54 @@
+{
+  "metadata": {
+    "description": "Gestión para estudios de baile: clases, estudiantes, pagos y eventos."
+  },
+  "common": {
+    "back": "Atrás",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "confirm": "Confirmar",
+    "dismiss": "Descartar",
+    "next": "Siguiente",
+    "save": "Guardar",
+    "search": "Buscar...",
+    "select": "Seleccionar...",
+    "working": "Procesando…",
+    "invalidEmail": "Ingresa un correo electrónico válido"
+  },
+  "ui": {
+    "breadcrumb": "Ruta de navegación",
+    "combobox": {
+      "empty": "Sin resultados"
+    },
+    "datePicker": {
+      "placeholder": "Selecciona una fecha"
+    },
+    "pagination": {
+      "previous": "Página anterior",
+      "next": "Página siguiente",
+      "status": "Página {page} de {pageCount}"
+    },
+    "priceList": {
+      "empty": "Aún no hay precios.",
+      "option": "Opción de precio {number}",
+      "remove": "Quitar opción de precio {number}"
+    },
+    "rowMenu": {
+      "label": "Más acciones"
+    },
+    "classChips": {
+      "notRegistered": "Sin inscripción"
+    },
+    "table": {
+      "search": "Buscar {items}",
+      "loadError": "No se pudo cargar la lista de {items}. Revisa tu conexión e <retry>inténtalo de nuevo</retry>.",
+      "noMatches": "Ningún resultado para “{search}”",
+      "clearSearch": "Borrar búsqueda"
+    },
+    "tour": {
+      "progress": "{step} de {total}",
+      "skip": "Saltar recorrido",
+      "done": "Entendido"
+    }
+  }
+}

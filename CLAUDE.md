@@ -24,6 +24,10 @@ The student-only Expo app (backlog 003) — its own `package.json`, run everythi
 
 Tests never touch the cloud Supabase (the shared dev project): they run against a local Supabase (`supabase/`, schema dumped from the cloud project in `supabase/migrations/`) via `.env.test`, and Playwright starts its own dev server on port 3100 (build dir `.next-e2e`). Fake emails land in Mailpit at http://127.0.0.1:54324. Logins are saved per role in `e2e/auth.setup.mjs`; use `test.use({ storageState: authFile("proAdmin") })` in specs.
 
+### Languages and markets (backlog 007)
+
+The domain picks the market and language: a `.sv` host (or `sv.localhost` in dev) is the El Salvador market in Spanish, anything else is the US market in English (`lib/market.js`; `MARKET_OVERRIDE=sv` forces one). next-intl runs without i18n routing: `i18n/request.js` reads the host, the root layout provides messages to client components. Every UI string goes through `useTranslations` with keys in both `messages/en.json` and `messages/es.json` (`npm run i18n:check`); dates and money through `useFormat()`. Database values (plan names, statuses, reasons) stay in English; only their labels are translated.
+
 ## Branches
 
 `main` is production; `staging` is the integration branch. Work lands on `staging` first and is merged to `main` to release.

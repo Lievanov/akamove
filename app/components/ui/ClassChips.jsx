@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Chip } from "./Chip";
 
@@ -47,12 +48,13 @@ const categoryDotFor = (classTypeId) =>
 // chips are plain links now (cmd-click / middle-click open a new tab).
 // eslint-disable-next-line no-unused-vars
 function ClassChips({ colorIds, classes, router, periodId, openInNewTab = false }) {
+  const t = useTranslations("ui.classChips");
   if (colorIds?.length !== classes?.length) {
     console.error("The length of colorIds and classes arrays must match.");
     return null;
   }
   if (!colorIds[0]) {
-    return <Chip label="Not registered" tone="neutral" />;
+    return <Chip label={t("notRegistered")} tone="neutral" />;
   }
 
   // Payments → Enrollments, filtered to everyone in this class.

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import HelpMenu from "@/app/components/onboarding/HelpMenu";
@@ -8,12 +9,13 @@ import HelpMenu from "@/app/components/onboarding/HelpMenu";
 // - `actions`: the page's primary controls (e.g. an "Add student" button),
 //   so every page puts them in the same place.
 function PageHeader({ title, breadcrumbs, actions }) {
+  const t = useTranslations("ui");
   return (
     <header className="relative border-b border-brand-dark/10 bg-white">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
         <div className="min-w-0 flex-1">
           {breadcrumbs?.length > 0 && (
-            <nav aria-label="Breadcrumb">
+            <nav aria-label={t("breadcrumb")}>
               <ol className="flex items-center gap-1 text-xs text-brand-dark/60">
                 {breadcrumbs.map((crumb) => (
                   <li key={crumb.href} className="flex items-center gap-1">

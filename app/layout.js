@@ -1,4 +1,6 @@
 import { Source_Sans_3, Fraunces } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import "./globals.css";
 
 const sourceSans = Source_Sans_3({
@@ -15,16 +17,19 @@ const fraunces = Fraunces({
   variable: "--font-display",
 });
 
-export const metadata = {
-  title: "aka Move",
-  description: "aka Move Indianapolis",
-};
+export async function generateMetadata() {
+  const t = await getTranslations("metadata");
+  return { title: "aka Move", description: t("description") };
+}
 
-export default function RootLayout({ children }) {
+// The locale comes from the host (i18n/request.js, lib/market.js); the
+// provider hands it, the messages and the time zone to client components.
+export default async function RootLayout({ children }) {
+  const locale = await getLocale();
   return (
-    <html lang="en">
+    <html lang={locale}>
       <body className={`${sourceSans.variable} ${fraunces.variable}`}>
-        {children}
+        <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>
   );

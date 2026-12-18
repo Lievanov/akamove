@@ -48,6 +48,12 @@ Defined in `tailwind.config.js theme.extend`:
 | `Pagination.jsx` | Simple prev/next pager. Props: `page`, `totalItems`, `pageSize`, `onChange(page)`. |
 | `PriceListEditor.jsx` | Dynamic list of `$`-prefixed price inputs with add/remove. Props: `prices`, `onChange`, `emptyText`. Built on `Input`/`Button`/`IconButton`. |
 
+## Text and formatting (Spanish market, backlog 007)
+
+- No hardcoded UI text: every visible string, `aria-label` and validation message comes from `useTranslations("<namespace>")` (next-intl), with the key in both `messages/en.json` and `messages/es.json`. `npm run i18n:check` fails on a missing key.
+- Kit components already default their own text (placeholders, "Close", pagination, table states) in both languages; pass a translated string only to override it.
+- Dates, times and money: `const { formatDate, formatTime, formatMoney } = useFormat()` from `app/components/utils/useFormat.js`, never the bare helpers from `utils.js`.
+
 ## Migration history (for context, not action items)
 
 The app was migrated from Material-UI to this kit in phases (component kit → Locations/Instructors → Students → Payments → Private Lessons → Settings/Notes → Classes → Periods/Events → nav shell/charts/public pages/final MUI removal). A few components ended up shared across features that weren't their original "home": `PaymentForm.jsx`/`EventPaymentFields.jsx` are used by both Payments and the Events payment page; `GlobalNotes.jsx` is rendered globally from `DashboardNavbar.jsx` and `GoogleOAuth.jsx`, not just the Notes page. Both were migrated once, in place, rather than duplicated.

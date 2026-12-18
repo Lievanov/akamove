@@ -1,5 +1,6 @@
 "use client";
 import { Controller } from "react-hook-form";
+import { useTranslations } from "next-intl";
 import { emailRegex } from "../utils/utils";
 import { Input } from "./Input";
 import { useFieldIds, fieldAria, FieldLabel, FieldError } from "./Field";
@@ -22,6 +23,7 @@ function TextInput({
   suffix,
   rules,
 }) {
+  const t = useTranslations("common");
   const hasError = !!errors[property];
   const { id, errorId } = useFieldIds();
 
@@ -38,7 +40,7 @@ function TextInput({
           ...(property === "email" && {
             pattern: {
               value: emailRegex,
-              message: "Please enter a valid email address",
+              message: t("invalidEmail"),
             },
           }),
           ...rules,

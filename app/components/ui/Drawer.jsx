@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { cn } from "./utils/cn";
@@ -10,6 +11,7 @@ const Drawer = RadixDialog.Root;
 const DrawerTrigger = RadixDialog.Trigger;
 
 function DrawerContent({ title, description, className, children, ...props }) {
+  const t = useTranslations("common");
   return (
     <RadixDialog.Portal>
       <RadixDialog.Overlay className="fixed inset-0 z-40 bg-brand-dark/40" />
@@ -33,7 +35,7 @@ function DrawerContent({ title, description, className, children, ...props }) {
           </div>
           <RadixDialog.Close asChild>
             <button
-              aria-label="Close"
+              aria-label={t("close")}
               className="rounded-full p-1 text-brand-dark/60 hover:bg-brand-dark/10 hover:text-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
             >
               <X className="h-4 w-4" />

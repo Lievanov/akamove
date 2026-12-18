@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import * as RadixMenu from "@radix-ui/react-dropdown-menu";
 import { MoreHorizontal } from "lucide-react";
@@ -8,7 +9,8 @@ import { cn } from "./utils/cn";
 // "⋯" menu holding a table row's secondary actions, so each row shows one
 // primary action at most. Items: { label, href } for navigation or
 // { label, onSelect, disabled, danger } for in-place actions.
-function RowMenu({ label = "More actions", items }) {
+function RowMenu({ label, items }) {
+  const t = useTranslations("ui.rowMenu");
   const visible = items.filter(Boolean);
   if (visible.length === 0) return null;
 
@@ -20,7 +22,7 @@ function RowMenu({ label = "More actions", items }) {
 
   return (
     <RadixMenu.Root modal={false}>
-      <RadixMenu.Trigger aria-label={label} className={iconButtonClass}>
+      <RadixMenu.Trigger aria-label={label ?? t("label")} className={iconButtonClass}>
         <MoreHorizontal className="h-4 w-4" />
       </RadixMenu.Trigger>
       <RadixMenu.Portal>

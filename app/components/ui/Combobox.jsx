@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Controller } from "react-hook-form";
 import * as RadixPopover from "@radix-ui/react-popover";
@@ -14,14 +15,18 @@ function ComboboxCore({
   getOptionLabel = (o) => o?.label ?? String(o ?? ""),
   getOptionValue = (o) => o?.id ?? o,
   multiple = false,
-  placeholder = "Select...",
-  emptyText = "No results found",
+  placeholder: placeholderProp,
+  emptyText: emptyTextProp,
   disabled,
   error,
   onSearchChange,
-  searchPlaceholder = "Search...",
+  searchPlaceholder: searchPlaceholderProp,
   triggerProps,
 }) {
+  const t = useTranslations();
+  const placeholder = placeholderProp ?? t("common.select");
+  const emptyText = emptyTextProp ?? t("ui.combobox.empty");
+  const searchPlaceholder = searchPlaceholderProp ?? t("common.search");
   const [open, setOpen] = useState(false);
 
   const selectedOptions = multiple

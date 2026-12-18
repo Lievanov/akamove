@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Search } from "lucide-react";
 import { Alert } from "./Alert";
 import { Button } from "./Button";
@@ -19,6 +20,7 @@ function ServerTableCard({
   toolbar,
   children,
 }) {
+  const t = useTranslations("ui.table");
   const [one, many] = noun;
   const showSearch = !!searchPlaceholder;
 
@@ -28,7 +30,7 @@ function ServerTableCard({
         {showSearch && (
           <div className="relative min-w-[12rem] flex-1" data-tour={searchTour}>
             <label htmlFor={`${many}-search`} className="sr-only">
-              {searchLabel ?? `Search ${many}`}
+              {searchLabel ?? t("search", { items: many })}
             </label>
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-dark/40"
@@ -55,20 +57,23 @@ function ServerTableCard({
 
       {table.isError ? (
         <Alert severity="error" className="m-2">
-          Couldn&apos;t load {many}. Check your connection and{" "}
-          <button
-            type="button"
-            className="rounded font-semibold underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
-            onClick={table.refresh}
-          >
-            try again
-          </button>
-          .
+          {t.rich("loadError", {
+            items: many,
+            retry: (chunks) => (
+              <button
+                type="button"
+                className="rounded font-semibold underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
+                onClick={table.refresh}
+              >
+                {chunks}
+              </button>
+            ),
+          })}
         </Alert>
       ) : table.noMatches ? (
         <div className="px-4 py-10 text-center">
           <p className="text-sm font-semibold text-brand-dark">
-            No {many} match “{table.search}”
+            {t("noMatches", { items: many, search: table.search })}
           </p>
           {noMatchesHint && (
             <p className="mt-1 text-sm text-brand-dark/60">{noMatchesHint}</p>
@@ -79,7 +84,7 @@ function ServerTableCard({
             className="mt-4"
             onClick={() => table.setSearch("")}
           >
-            Clear search
+            {t("clearSearch")}
           </Button>
         </div>
       ) : (

@@ -1,0 +1,54 @@
+{
+  "metadata": {
+    "description": "Studio management for dance studios: classes, students, payments and events."
+  },
+  "common": {
+    "back": "Back",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Confirm",
+    "dismiss": "Dismiss",
+    "next": "Next",
+    "save": "Save",
+    "search": "Search...",
+    "select": "Select...",
+    "working": "Working…",
+    "invalidEmail": "Please enter a valid email address"
+  },
+  "ui": {
+    "breadcrumb": "Breadcrumb",
+    "combobox": {
+      "empty": "No results found"
+    },
+    "datePicker": {
+      "placeholder": "Select a date"
+    },
+    "pagination": {
+      "previous": "Previous page",
+      "next": "Next page",
+      "status": "Page {page} of {pageCount}"
+    },
+    "priceList": {
+      "empty": "No prices added yet.",
+      "option": "Price option {number}",
+      "remove": "Remove price option {number}"
+    },
+    "rowMenu": {
+      "label": "More actions"
+    },
+    "classChips": {
+      "notRegistered": "Not registered"
+    },
+    "table": {
+      "search": "Search {items}",
+      "loadError": "Couldn’t load {items}. Check your connection and <retry>try again</retry>.",
+      "noMatches": "No {items} match “{search}”",
+      "clearSearch": "Clear search"
+    },
+    "tour": {
+      "progress": "{step} of {total}",
+      "skip": "Skip tour",
+      "done": "Got it"
+    }
+  }
+}

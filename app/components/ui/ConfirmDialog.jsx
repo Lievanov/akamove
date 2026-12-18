@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
   Dialog,
@@ -18,10 +19,11 @@ function ConfirmDialog({
   onOpenChange,
   title,
   description,
-  confirmLabel = "Confirm",
+  confirmLabel,
   danger = false,
   onConfirm,
 }) {
+  const t = useTranslations("common");
   const [working, setWorking] = useState(false);
 
   const handleConfirm = async () => {
@@ -52,7 +54,7 @@ function ConfirmDialog({
             disabled={working}
             className={cn(danger && "bg-danger hover:bg-danger/90")}
           >
-            {working ? "Working…" : confirmLabel}
+            {working ? t("working") : confirmLabel ?? t("confirm")}
           </Button>
         </DialogActions>
       </DialogContent>

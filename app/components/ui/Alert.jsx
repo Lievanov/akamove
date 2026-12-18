@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { AlertTriangle, CheckCircle2, Info, XCircle, X } from "lucide-react";
 import { cn } from "./utils/cn";
 
@@ -17,6 +18,7 @@ const STYLES = {
 };
 
 function Alert({ severity = "info", children, onClose, className }) {
+  const t = useTranslations("common");
   const Icon = ICONS[severity];
   return (
     <div
@@ -32,7 +34,7 @@ function Alert({ severity = "info", children, onClose, className }) {
       {onClose && (
         <button
           type="button"
-          aria-label="Dismiss"
+          aria-label={t("dismiss")}
           onClick={onClose}
           className="shrink-0 rounded p-0.5 hover:bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
         >

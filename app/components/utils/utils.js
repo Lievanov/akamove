@@ -1,4 +1,5 @@
 import moment from "moment";
+import { intlLocaleFor } from "@/lib/market";
 export const formatPhoneNumber = (phone) => {
   // Remove any non-digit characters
   const digits = phone?.replace(/\D/g, "");
@@ -20,31 +21,41 @@ export const formatPhoneNumber = (phone) => {
 
 export const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
-// MM/DD/YYYY for any timestamp or date-only string. Date-only strings
-// ("2025-03-01") are read as local dates — `new Date("2025-03-01")` would
-// read them as UTC midnight and show the previous day in US timezones.
-export const formatDate = (date) => {
+// The formatters below take an optional `locale` ("en" | "es", from
+// next-intl). Components should get them already bound to the page's
+// locale from useFormat() (app/components/utils/useFormat.js); the
+// English default keeps call sites that haven't moved over working.
+const DATE_FORMATS = { en: "MM/DD/YYYY", es: "DD/MM/YYYY" };
+const DATESTAMP_FORMATS = { en: "MM-DD-YYYY HH:mm A", es: "DD-MM-YYYY HH:mm" };
+
+// MM/DD/YYYY (DD/MM/YYYY in Spanish) for any timestamp or date-only
+// string. Date-only strings ("2025-03-01") are read as local dates —
+// `new Date("2025-03-01")` would read them as UTC midnight and show the
+// previous day in US timezones.
+export const formatDate = (date, locale = "en") => {
   if (!date) return "—";
   const momentFormattedDate =
     date instanceof Date
       ? moment(date)
       : moment(date, "YYYY-MM-DD'T'HH:mm:ss.SSSSSSZ");
   return momentFormattedDate.isValid()
-    ? momentFormattedDate.format("MM/DD/YYYY")
+    ? momentFormattedDate.format(DATE_FORMATS[locale] ?? DATE_FORMATS.en)
     : "—";
 };
 
-const moneyFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
+const moneyFormatters = {};
+const moneyFormatter = (locale) =>
+  (moneyFormatters[locale] ??= new Intl.NumberFormat(intlLocaleFor(locale), {
+    style: "currency",
+    currency: "USD",
+  }));
 
-// "$1,234.50" for display. Missing values show an em dash rather than
-// "$0.00", so "no amount" never reads as "free".
-export const formatMoney = (value) => {
+// "$1,234.50" for display (USD in both markets). Missing values show an
+// em dash rather than "$0.00", so "no amount" never reads as "free".
+export const formatMoney = (value, locale = "en") => {
   if (value === null || value === undefined || value === "") return "—";
   const num = Number(value);
-  return Number.isFinite(num) ? moneyFormatter.format(num) : "—";
+  return Number.isFinite(num) ? moneyFormatter(locale).format(num) : "—";
 };
 
 // Returns today's date as "YYYY-MM-DD" in the given IANA timezone.
@@ -65,16 +76,16 @@ export const getTodayInTimezone = (timeZone) => {
   }
 };
 
-// "18:00" / "18:00:00" → "6:00 PM".
-export const formatTime = (time) => {
+// "18:00" / "18:00:00" → "6:00 PM" ("6:00 p. m." in Spanish).
+export const formatTime = (time, locale = "en") => {
   const [h, m] = String(time ?? "").split(":").map(Number);
   if (!Number.isFinite(h)) return "—";
   const date = new Date(2000, 0, 1, h, Number.isFinite(m) ? m : 0);
-  return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  return date.toLocaleTimeString(intlLocaleFor(locale), { hour: "numeric", minute: "2-digit" });
 };
 
-export const formatDatestamp = (date) => {
-  return moment(date).format("MM-DD-YYYY HH:mm A");
+export const formatDatestamp = (date, locale = "en") => {
+  return moment(date).format(DATESTAMP_FORMATS[locale] ?? DATESTAMP_FORMATS.en);
 };
 
 export const groupStudentsById = (studentList) => {
