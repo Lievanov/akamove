@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { FileText } from "lucide-react";
 import {
@@ -16,6 +17,8 @@ import { createNote } from "@/api/notes/notes";
 import { notifyNotesChanged } from "./notesEvents";
 
 function GlobalNotes({ currentUser, open: controlledOpen, onClose: controlledOnClose }) {
+  const t = useTranslations("notes.add");
+  const tc = useTranslations("common");
   const controlled = controlledOpen !== undefined;
   const [internalOpen, setInternalOpen] = useState(false);
   const open = controlled ? controlledOpen : internalOpen;
@@ -56,7 +59,7 @@ function GlobalNotes({ currentUser, open: controlledOpen, onClose: controlledOnC
       handleClose();
     } catch (error) {
       console.error("Error saving note:", error);
-      setSaveError("Couldn't save the note. Check your connection and try again.");
+      setSaveError(t("saveFailed"));
     } finally {
       setSaving(false);
     }
@@ -71,19 +74,16 @@ function GlobalNotes({ currentUser, open: controlledOpen, onClose: controlledOnC
   return (
     <>
       {!controlled && (
-        <IconButton aria-label="Add note" onClick={handleClickOpen}>
+        <IconButton aria-label={t("button")} onClick={handleClickOpen}>
           <FileText className="h-5 w-5 text-brand-pink-deep" />
         </IconButton>
       )}
       <Dialog open={open} onOpenChange={(isOpen) => !isOpen && handleClose()}>
         <DialogContent className="max-w-2xl">
-          <DialogTitle>Add a note</DialogTitle>
-          <DialogDescription>
-            Notes show up for the whole team under Notes until someone marks
-            them done.
-          </DialogDescription>
+          <DialogTitle>{t("title")}</DialogTitle>
+          <DialogDescription>{t("description")}</DialogDescription>
           <label htmlFor="global-note" className="sr-only">
-            Note
+            {t("label")}
           </label>
           <Input
             id="global-note"
@@ -97,7 +97,7 @@ function GlobalNotes({ currentUser, open: controlledOpen, onClose: controlledOnC
               notes.length === MAX_CHARS ? "text-danger" : "text-brand-dark/50"
             }`}
           >
-            {notes.length}/{MAX_CHARS} characters
+            {t("characters", { count: notes.length, max: MAX_CHARS })}
           </p>
           {saveError && (
             <p className="mt-2 text-sm text-danger" role="alert">
@@ -106,17 +106,17 @@ function GlobalNotes({ currentUser, open: controlledOpen, onClose: controlledOnC
           )}
           <DialogActions>
             <Button variant="ghost" onClick={handleClose}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button onClick={handleSave} disabled={!notes.trim() || saving}>
-              {saving ? "Saving…" : "Add note"}
+              {saving ? tc("saving") : t("button")}
             </Button>
           </DialogActions>
         </DialogContent>
       </Dialog>
       {showAlert && (
         <Toast
-          text="Note added."
+          text={t("added")}
           severity="success"
           duration={4000}
           onExited={() => setShowAlert(false)}

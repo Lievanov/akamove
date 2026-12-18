@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil } from "lucide-react";
@@ -15,10 +16,12 @@ import {
   TableHead,
   TableCell,
 } from "@/app/components/ui/Table";
-import { formatDate, formatMoney } from "@/app/components/utils/utils";
+import { useFormat } from "@/app/components/utils/useFormat";
 
 function ClassesByStudent({ studentId }) {
   const router = useRouter();
+  const t = useTranslations("students.classesByPeriod");
+  const { formatDate, formatMoney } = useFormat();
 
   const [loading, setLoading] = useState(true);
   const [payments, setPayments] = useState([]);
@@ -38,17 +41,17 @@ function ClassesByStudent({ studentId }) {
   return (
     <div className="rounded-lg border border-brand-dark/10 bg-white p-6">
       <h2 className="text-center text-xl font-semibold text-brand-dark">
-        Classes By Period
+        {t("title")}
       </h2>
       <div className="mt-4 rounded-lg border border-brand-dark/10 bg-white p-2">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead></TableHead>
-              <TableHead>Classes</TableHead>
-              <TableHead>Payment Date</TableHead>
-              <TableHead>Period</TableHead>
-              <TableHead>Amount</TableHead>
+              <TableHead>{t("classes")}</TableHead>
+              <TableHead>{t("paymentDate")}</TableHead>
+              <TableHead>{t("period")}</TableHead>
+              <TableHead>{t("amount")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -57,7 +60,7 @@ function ClassesByStudent({ studentId }) {
                 <TableCell>
                   <Link
                     href={`/dashboard/payments/edit/${row.id}`}
-                    aria-label="Update payment"
+                    aria-label={t("updatePayment")}
                     className={iconButtonClass}
                   >
                     <Pencil className="h-4 w-4" />

@@ -16,7 +16,8 @@
     "invalidEmail": "Please enter a valid email address",
     "loading": "Loading…",
     "gettingReady": "Getting things ready…",
-    "logOut": "Log out"
+    "logOut": "Log out",
+    "saving": "Saving…"
   },
   "ui": {
     "breadcrumb": "Breadcrumb",
@@ -645,5 +646,233 @@
     "create_failed": "Failed to create your studio, please try again.",
     "redeem_failed": "Couldn't apply that code, please try again.",
     "change_plan_failed": "Couldn't change your plan. Check your connection and try again."
+  },
+  "paymentMethods": {
+    "Card": "Card",
+    "Cash": "Cash",
+    "Venmo": "Venmo",
+    "Groupon": "Groupon",
+    "Gift Certificate": "Gift Certificate"
+  },
+  "students": {
+    "title": "Students",
+    "add": "Add student",
+    "new": "New student",
+    "update": "Update",
+    "updateNamed": "Update {name}",
+    "addPrivateLesson": "Add private lesson",
+    "recordPayment": "Record payment",
+    "unnamed": "Unnamed student",
+    "search": "Search by name or phone number",
+    "noMatchesHint": "Check the spelling, or search by phone number instead.",
+    "noun": {
+      "one": "student",
+      "many": "students"
+    },
+    "empty": {
+      "title": "No students yet",
+      "description": "Add your first student to start recording payments and enrolling them in classes."
+    },
+    "columns": {
+      "name": "Name",
+      "phone": "Phone",
+      "classes": "Current classes",
+      "actions": "Actions"
+    },
+    "flash": {
+      "added": "{name} added. Record their first payment below.",
+      "createFailed": "Couldn't create the student. Check your connection and try again.",
+      "updated": "Student updated.",
+      "updateFailed": "Couldn't update the student. Check your connection and try again."
+    },
+    "classesByPeriod": {
+      "title": "Classes By Period",
+      "classes": "Classes",
+      "paymentDate": "Payment Date",
+      "period": "Period",
+      "amount": "Amount",
+      "updatePayment": "Update payment"
+    }
+  },
+  "studentForm": {
+    "firstName": "First Name",
+    "firstNameRequired": "First name is required",
+    "firstNamePlaceholder": "John",
+    "lastName": "Last Name",
+    "lastNameRequired": "Last name is required",
+    "lastNamePlaceholder": "Doe",
+    "email": "Email",
+    "emailPlaceholder": "email@provider.com",
+    "phone": "Phone Number",
+    "phonePlaceholder": "(123) 456-7890",
+    "dateOfBirth": "Date Of Birth",
+    "credit": "Credit",
+    "notes": "Notes",
+    "notesPlaceholder": "Medical conditions, Allergies, etc...",
+    "saving": "Saving…",
+    "update": "Update student",
+    "create": "Create student"
+  },
+  "punchPass": {
+    "title": "Punch Pass",
+    "entries": "{count, plural, one {# entry} other {# entries}}",
+    "entriesLeft": "{count, plural, one {entry left} other {entries left}}",
+    "sellPass": "Sell pass",
+    "sellNewPass": "Sell new pass",
+    "extendExpiry": "Extend expiry",
+    "recordEntry": "Record entry",
+    "loadError": "Couldn't load punch passes. Check your connection and refresh.",
+    "empty": {
+      "title": "No punch pass",
+      "description": "Sell {name} a pass to track each class they attend against it.",
+      "thisStudent": "this student"
+    },
+    "alert": {
+      "expired": "The pass expired on {date} with {entries} left.",
+      "usedUp": "The last pass ({name}) is used up.",
+      "blocked": "New entries can't be recorded until a new pass is sold.",
+      "blockedOrExtend": "New entries can't be recorded until a new pass is sold or the expiry is extended.",
+      "oneLeft": "One entry left. Offer a new pass at the next class.",
+      "expiresSoon": "Expires {days, plural, =0 {today} =1 {tomorrow} other {in # days}} with {entries} left."
+    },
+    "nextEntry": "Next entry uses <strong>{name}</strong>: {used} of {total} used, expires {date}.",
+    "nextEntryNoExpiry": "Next entry uses <strong>{name}</strong>: {used} of {total} used, no expiry.",
+    "usedLabel": "{name} entries used",
+    "upNext": "Up next, once {name} runs out: {passes}.",
+    "thenSeparator": ", then ",
+    "history": "Entry history",
+    "noEntries": "No entries recorded yet.",
+    "passes": "Passes",
+    "columns": {
+      "date": "Date",
+      "class": "Class",
+      "pass": "Pass",
+      "recordedBy": "Recorded by",
+      "used": "Used",
+      "expires": "Expires",
+      "paid": "Paid"
+    },
+    "correctEntry": "Correct entry",
+    "undoEntry": "Undo entry",
+    "status": {
+      "active": "Active",
+      "used_up": "Used up",
+      "expired": "Expired"
+    },
+    "bought": "Bought {date}",
+    "never": "Never",
+    "editNamed": "Edit {name}",
+    "deleteNamed": "Delete {name}",
+    "recordDescription": "Uses 1 of {entries} left (from {name}).",
+    "undoDialog": {
+      "title": "Undo this entry?",
+      "description": "The {date} entry is removed and goes back on {name}."
+    },
+    "deleteDialog": {
+      "title": "Delete this pass?",
+      "description": "{name} and its {entries} are deleted, and its {price} no longer counts in revenue reports. Only do this for a pass sold by mistake.",
+      "confirm": "Delete pass"
+    },
+    "flash": {
+      "entryRemoved": "Entry removed. It's back on the pass.",
+      "entryRemoveFailed": "Couldn't remove the entry. Check your connection and try again.",
+      "passDeleted": "Pass deleted.",
+      "passDeleteFailed": "Couldn't delete the pass. Check your connection and try again."
+    },
+    "form": {
+      "sellTitle": "Sell a punch pass",
+      "editTitle": "Edit pass",
+      "sell": "Sell pass",
+      "sold": "Pass sold.",
+      "updated": "Pass updated.",
+      "expiryBeforePurchase": "The expiry date can't be before the purchase date.",
+      "typeOption": "{name} · {count, plural, one {# entry} other {# entries}} · {price}",
+      "custom": "Custom pass",
+      "pass": "Pass",
+      "name": "Name",
+      "namePlaceholder": "10-class pass",
+      "nameRequired": "Name is required",
+      "entries": "Entries",
+      "entriesRequired": "Entries are required",
+      "wholeNumber": "Use a whole number above 0",
+      "alreadyUsed": "{count, plural, one {# entry is already used} other {# entries are already used}}",
+      "price": "Price",
+      "priceRequired": "Price is required",
+      "priceNegative": "Price can't be negative",
+      "paymentMethod": "Payment Method",
+      "paymentMethodRequired": "Payment method is required",
+      "purchaseDate": "Purchase date",
+      "expires": "Expires",
+      "noExpiry": "No expiry",
+      "removeExpiry": "Remove expiry",
+      "notes": "Notes"
+    },
+    "entryForm": {
+      "recordTitle": "Record entry",
+      "correctTitle": "Correct entry",
+      "recorded": "Entry recorded.",
+      "updated": "Entry updated.",
+      "pickDateTime": "Pick a date and time.",
+      "date": "Date",
+      "time": "Time",
+      "class": "Class",
+      "noClass": "No class",
+      "location": "Location",
+      "noLocation": "No location",
+      "notes": "Notes",
+      "optional": "Optional"
+    }
+  },
+  "punchErrors": {
+    "no_active_pass": "This student has no pass with entries left. Sell a new pass or extend an expired one.",
+    "student_not_found": "Couldn't find this student.",
+    "invalid_class": "That class isn't part of this studio.",
+    "invalid_location": "That location isn't part of this studio.",
+    "entries_below_used": "Entries can't be lower than the number of entries already used.",
+    "sell_failed": "Couldn't sell the pass. Check your connection and try again.",
+    "update_failed": "Couldn't update the pass. Check your connection and try again.",
+    "record_failed": "Couldn't record the entry. Check your connection and try again.",
+    "update_entry_failed": "Couldn't update the entry. Check your connection and try again."
+  },
+  "notes": {
+    "title": "Notes",
+    "tabs": {
+      "pending": "Pending",
+      "done": "Done"
+    },
+    "columns": {
+      "done": "Done",
+      "note": "Note",
+      "addedBy": "Added by",
+      "added": "Added"
+    },
+    "markPending": "Mark as pending",
+    "markDone": "Mark as done",
+    "flash": {
+      "done": "Marked as done.",
+      "pending": "Moved back to pending.",
+      "updateFailed": "Couldn't update the note. Check your connection and try again."
+    },
+    "empty": {
+      "pendingTitle": "All caught up",
+      "pendingDescription": "No pending notes. Use “Add note” in the sidebar to leave one for the team.",
+      "doneTitle": "No finished notes yet",
+      "doneDescription": "Notes you mark as done move here."
+    },
+    "noun": {
+      "pendingOne": "pending note",
+      "pendingMany": "pending notes",
+      "doneOne": "done note",
+      "doneMany": "done notes"
+    },
+    "add": {
+      "button": "Add note",
+      "title": "Add a note",
+      "description": "Notes show up for the whole team under Notes until someone marks them done.",
+      "label": "Note",
+      "characters": "{count}/{max} characters",
+      "saveFailed": "Couldn't save the note. Check your connection and try again.",
+      "added": "Note added."
+    }
   }
 }

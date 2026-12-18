@@ -16,7 +16,8 @@
     "invalidEmail": "Ingresa un correo electrónico válido",
     "loading": "Cargando…",
     "gettingReady": "Preparando todo…",
-    "logOut": "Cerrar sesión"
+    "logOut": "Cerrar sesión",
+    "saving": "Guardando…"
   },
   "ui": {
     "breadcrumb": "Ruta de navegación",
@@ -645,5 +646,233 @@
     "create_failed": "No se pudo crear tu estudio. Inténtalo de nuevo.",
     "redeem_failed": "No se pudo aplicar ese código. Inténtalo de nuevo.",
     "change_plan_failed": "No se pudo cambiar tu plan. Revisa tu conexión e inténtalo de nuevo."
+  },
+  "paymentMethods": {
+    "Card": "Tarjeta",
+    "Cash": "Efectivo",
+    "Venmo": "Venmo",
+    "Groupon": "Groupon",
+    "Gift Certificate": "Certificado de regalo"
+  },
+  "students": {
+    "title": "Estudiantes",
+    "add": "Agregar estudiante",
+    "new": "Nuevo estudiante",
+    "update": "Editar",
+    "updateNamed": "Editar a {name}",
+    "addPrivateLesson": "Agregar clase privada",
+    "recordPayment": "Registrar pago",
+    "unnamed": "Estudiante sin nombre",
+    "search": "Busca por nombre o número de teléfono",
+    "noMatchesHint": "Revisa la ortografía, o busca por número de teléfono.",
+    "noun": {
+      "one": "estudiante",
+      "many": "estudiantes"
+    },
+    "empty": {
+      "title": "Aún no hay estudiantes",
+      "description": "Agrega tu primer estudiante para empezar a registrar pagos e inscribirlo en clases."
+    },
+    "columns": {
+      "name": "Nombre",
+      "phone": "Teléfono",
+      "classes": "Clases actuales",
+      "actions": "Acciones"
+    },
+    "flash": {
+      "added": "Se agregó a {name}. Registra su primer pago abajo.",
+      "createFailed": "No se pudo crear el estudiante. Revisa tu conexión e inténtalo de nuevo.",
+      "updated": "Estudiante actualizado.",
+      "updateFailed": "No se pudo actualizar el estudiante. Revisa tu conexión e inténtalo de nuevo."
+    },
+    "classesByPeriod": {
+      "title": "Clases por período",
+      "classes": "Clases",
+      "paymentDate": "Fecha de pago",
+      "period": "Período",
+      "amount": "Monto",
+      "updatePayment": "Editar pago"
+    }
+  },
+  "studentForm": {
+    "firstName": "Nombre",
+    "firstNameRequired": "El nombre es obligatorio",
+    "firstNamePlaceholder": "Juan",
+    "lastName": "Apellido",
+    "lastNameRequired": "El apellido es obligatorio",
+    "lastNamePlaceholder": "Pérez",
+    "email": "Correo electrónico",
+    "emailPlaceholder": "correo@proveedor.com",
+    "phone": "Teléfono",
+    "phonePlaceholder": "7123-4567",
+    "dateOfBirth": "Fecha de nacimiento",
+    "credit": "Crédito",
+    "notes": "Notas",
+    "notesPlaceholder": "Condiciones médicas, alergias, etc.",
+    "saving": "Guardando…",
+    "update": "Guardar cambios",
+    "create": "Crear estudiante"
+  },
+  "punchPass": {
+    "title": "Pase de clases",
+    "entries": "{count, plural, one {# entrada} other {# entradas}}",
+    "entriesLeft": "{count, plural, one {entrada restante} other {entradas restantes}}",
+    "sellPass": "Vender pase",
+    "sellNewPass": "Vender pase nuevo",
+    "extendExpiry": "Extender vencimiento",
+    "recordEntry": "Registrar entrada",
+    "loadError": "No se pudieron cargar los pases. Revisa tu conexión y recarga la página.",
+    "empty": {
+      "title": "Sin pase de clases",
+      "description": "Véndele un pase a {name} para descontar cada clase a la que asista.",
+      "thisStudent": "este estudiante"
+    },
+    "alert": {
+      "expired": "El pase venció el {date} con {entries} sin usar.",
+      "usedUp": "El último pase ({name}) ya se usó por completo.",
+      "blocked": "No se pueden registrar entradas hasta vender un pase nuevo.",
+      "blockedOrExtend": "No se pueden registrar entradas hasta vender un pase nuevo o extender el vencimiento.",
+      "oneLeft": "Queda una entrada. Ofrécele un pase nuevo en la próxima clase.",
+      "expiresSoon": "Vence {days, plural, =0 {hoy} =1 {mañana} other {en # días}} con {entries} sin usar."
+    },
+    "nextEntry": "La próxima entrada usa <strong>{name}</strong>: {used} de {total} usadas, vence el {date}.",
+    "nextEntryNoExpiry": "La próxima entrada usa <strong>{name}</strong>: {used} de {total} usadas, sin vencimiento.",
+    "usedLabel": "Entradas usadas de {name}",
+    "upNext": "Después, cuando se acabe {name}: {passes}.",
+    "thenSeparator": ", luego ",
+    "history": "Historial de entradas",
+    "noEntries": "Aún no hay entradas registradas.",
+    "passes": "Pases",
+    "columns": {
+      "date": "Fecha",
+      "class": "Clase",
+      "pass": "Pase",
+      "recordedBy": "Registrado por",
+      "used": "Usadas",
+      "expires": "Vence",
+      "paid": "Pagado"
+    },
+    "correctEntry": "Corregir entrada",
+    "undoEntry": "Deshacer entrada",
+    "status": {
+      "active": "Activo",
+      "used_up": "Agotado",
+      "expired": "Vencido"
+    },
+    "bought": "Comprado el {date}",
+    "never": "Nunca",
+    "editNamed": "Editar {name}",
+    "deleteNamed": "Eliminar {name}",
+    "recordDescription": "Usa 1 de {entries} restantes (de {name}).",
+    "undoDialog": {
+      "title": "¿Deshacer esta entrada?",
+      "description": "Se elimina la entrada del {date} y vuelve a {name}."
+    },
+    "deleteDialog": {
+      "title": "¿Eliminar este pase?",
+      "description": "Se eliminan {name} y sus {entries}, y sus {price} dejan de contar en los reportes de ingresos. Hazlo solo con un pase vendido por error.",
+      "confirm": "Eliminar pase"
+    },
+    "flash": {
+      "entryRemoved": "Entrada eliminada. Se devolvió al pase.",
+      "entryRemoveFailed": "No se pudo eliminar la entrada. Revisa tu conexión e inténtalo de nuevo.",
+      "passDeleted": "Pase eliminado.",
+      "passDeleteFailed": "No se pudo eliminar el pase. Revisa tu conexión e inténtalo de nuevo."
+    },
+    "form": {
+      "sellTitle": "Vender un pase de clases",
+      "editTitle": "Editar pase",
+      "sell": "Vender pase",
+      "sold": "Pase vendido.",
+      "updated": "Pase actualizado.",
+      "expiryBeforePurchase": "La fecha de vencimiento no puede ser anterior a la fecha de compra.",
+      "typeOption": "{name} · {count, plural, one {# entrada} other {# entradas}} · {price}",
+      "custom": "Pase personalizado",
+      "pass": "Pase",
+      "name": "Nombre",
+      "namePlaceholder": "Pase de 10 clases",
+      "nameRequired": "El nombre es obligatorio",
+      "entries": "Entradas",
+      "entriesRequired": "Las entradas son obligatorias",
+      "wholeNumber": "Usa un número entero mayor que 0",
+      "alreadyUsed": "{count, plural, one {Ya se usó # entrada} other {Ya se usaron # entradas}}",
+      "price": "Precio",
+      "priceRequired": "El precio es obligatorio",
+      "priceNegative": "El precio no puede ser negativo",
+      "paymentMethod": "Método de pago",
+      "paymentMethodRequired": "El método de pago es obligatorio",
+      "purchaseDate": "Fecha de compra",
+      "expires": "Vence",
+      "noExpiry": "Sin vencimiento",
+      "removeExpiry": "Quitar vencimiento",
+      "notes": "Notas"
+    },
+    "entryForm": {
+      "recordTitle": "Registrar entrada",
+      "correctTitle": "Corregir entrada",
+      "recorded": "Entrada registrada.",
+      "updated": "Entrada actualizada.",
+      "pickDateTime": "Elige una fecha y hora.",
+      "date": "Fecha",
+      "time": "Hora",
+      "class": "Clase",
+      "noClass": "Sin clase",
+      "location": "Sede",
+      "noLocation": "Sin sede",
+      "notes": "Notas",
+      "optional": "Opcional"
+    }
+  },
+  "punchErrors": {
+    "no_active_pass": "Este estudiante no tiene un pase con entradas disponibles. Vende un pase nuevo o extiende uno vencido.",
+    "student_not_found": "No se encontró a este estudiante.",
+    "invalid_class": "Esa clase no pertenece a este estudio.",
+    "invalid_location": "Esa sede no pertenece a este estudio.",
+    "entries_below_used": "Las entradas no pueden ser menos que las ya usadas.",
+    "sell_failed": "No se pudo vender el pase. Revisa tu conexión e inténtalo de nuevo.",
+    "update_failed": "No se pudo actualizar el pase. Revisa tu conexión e inténtalo de nuevo.",
+    "record_failed": "No se pudo registrar la entrada. Revisa tu conexión e inténtalo de nuevo.",
+    "update_entry_failed": "No se pudo actualizar la entrada. Revisa tu conexión e inténtalo de nuevo."
+  },
+  "notes": {
+    "title": "Notas",
+    "tabs": {
+      "pending": "Pendientes",
+      "done": "Completadas"
+    },
+    "columns": {
+      "done": "Completada",
+      "note": "Nota",
+      "addedBy": "Agregada por",
+      "added": "Fecha"
+    },
+    "markPending": "Marcar como pendiente",
+    "markDone": "Marcar como completada",
+    "flash": {
+      "done": "Marcada como completada.",
+      "pending": "Devuelta a pendientes.",
+      "updateFailed": "No se pudo actualizar la nota. Revisa tu conexión e inténtalo de nuevo."
+    },
+    "empty": {
+      "pendingTitle": "Todo al día",
+      "pendingDescription": "No hay notas pendientes. Usa “Agregar nota” en la barra lateral para dejarle una al equipo.",
+      "doneTitle": "Aún no hay notas completadas",
+      "doneDescription": "Las notas que marques como completadas aparecerán aquí."
+    },
+    "noun": {
+      "pendingOne": "nota pendiente",
+      "pendingMany": "notas pendientes",
+      "doneOne": "nota completada",
+      "doneMany": "notas completadas"
+    },
+    "add": {
+      "button": "Agregar nota",
+      "title": "Agregar una nota",
+      "description": "Las notas aparecen para todo el equipo en Notas hasta que alguien las marque como completadas.",
+      "label": "Nota",
+      "characters": "{count}/{max} caracteres",
+      "saveFailed": "No se pudo guardar la nota. Revisa tu conexión e inténtalo de nuevo.",
+      "added": "Nota agregada."
+    }
   }
 }

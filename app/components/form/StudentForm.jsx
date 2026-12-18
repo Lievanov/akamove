@@ -1,14 +1,17 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import moment from "moment";
 import { useForm } from "react-hook-form";
-import { formatPhoneNumber } from "../utils/utils";
+import { useFormat } from "../utils/useFormat";
 import TextInput from "@/app/components/ui/TextInput";
 import { DatePicker } from "@/app/components/ui/DatePicker";
 import { BackButton } from "@/app/components/ui/BackButton";
 import { Button } from "@/app/components/ui/Button";
 
 function StudentForm({ onSubmit, data, isReadOnly = false }) {
+  const t = useTranslations("studentForm");
+  const { formatPhone } = useFormat();
   const {
     control,
     handleSubmit,
@@ -66,46 +69,46 @@ function StudentForm({ onSubmit, data, isReadOnly = false }) {
           <div className="space-y-4 border-t border-brand-dark/10 pt-6">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <TextInput
-                label="First Name"
+                label={t("firstName")}
                 property="first_name"
                 errors={errors}
                 control={control}
-                required="First name is required"
-                placeholder="John"
+                required={t("firstNameRequired")}
+                placeholder={t("firstNamePlaceholder")}
                 disabled={isReadOnly}
               />
               <TextInput
-                label="Last Name"
+                label={t("lastName")}
                 property="last_name"
                 errors={errors}
                 control={control}
-                required="Last name is required"
-                placeholder="Doe"
+                required={t("lastNameRequired")}
+                placeholder={t("lastNamePlaceholder")}
                 disabled={isReadOnly}
               />
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <TextInput
-                label="Email"
+                label={t("email")}
                 property="email"
                 errors={errors}
                 control={control}
-                placeholder="email@provider.com"
+                placeholder={t("emailPlaceholder")}
                 disabled={isReadOnly}
               />
               <TextInput
-                label="Phone Number"
+                label={t("phone")}
                 property="phone"
                 errors={errors}
                 control={control}
-                placeholder={isReadOnly ? "" : "(123) 456-7890"}
+                placeholder={isReadOnly ? "" : t("phonePlaceholder")}
                 disabled={isReadOnly}
-                format={formatPhoneNumber}
+                format={formatPhone}
                 parse={(value) => value.replace(/\D/g, "")}
               />
             </div>
             <DatePicker
-              label="Date Of Birth"
+              label={t("dateOfBirth")}
               property="date_of_birth"
               errors={errors}
               control={control}
@@ -113,7 +116,7 @@ function StudentForm({ onSubmit, data, isReadOnly = false }) {
             />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <TextInput
-                label="Credit"
+                label={t("credit")}
                 property="credit"
                 errors={errors}
                 control={control}
@@ -124,11 +127,11 @@ function StudentForm({ onSubmit, data, isReadOnly = false }) {
                 disabled={isReadOnly}
               />
               <TextInput
-                label="Notes"
+                label={t("notes")}
                 property="notes"
                 errors={errors}
                 control={control}
-                placeholder="Medical conditions, Allergies, etc..."
+                placeholder={t("notesPlaceholder")}
                 rows={3}
                 disabled={isReadOnly}
               />
@@ -138,7 +141,7 @@ function StudentForm({ onSubmit, data, isReadOnly = false }) {
             <div className="mt-6 flex flex-wrap justify-end gap-2">
               <BackButton />
               <Button type="submit" autoFocus disabled={isSubmitting}>
-                {isSubmitting ? "Saving…" : studentId ? "Update student" : "Create student"}
+                {isSubmitting ? t("saving") : studentId ? t("update") : t("create")}
               </Button>
             </div>
           )}

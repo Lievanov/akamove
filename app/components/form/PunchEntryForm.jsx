@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import moment from "moment";
 import { Button } from "@/app/components/ui/Button";
@@ -30,6 +31,9 @@ const PunchEntryForm = ({
   description,
   onSaved,
 }) => {
+  const t = useTranslations("punchPass.entryForm");
+  const tErrors = useTranslations("punchErrors");
+  const tc = useTranslations("common");
   const isEdit = !!entry;
   const [date, setDate] = useState(new Date());
   const [time, setTime] = useState("");
@@ -53,7 +57,7 @@ const PunchEntryForm = ({
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!date || !time) {
-      setError("Pick a date and time.");
+      setError(t("pickDateTime"));
       return;
     }
     const usedAt = moment(
@@ -69,12 +73,12 @@ const PunchEntryForm = ({
 
     setSaving(true);
     if (isEdit) {
-      if (await updatePunch(entry.id, values)) onSaved("Entry updated.");
-      else setError("Couldn't update the entry. Check your connection and try again.");
+      if (await updatePunch(entry.id, values)) onSaved(t("updated"));
+      else setError(tErrors("update_entry_failed"));
     } else {
       const { error: punchError } = await recordPunch({ studentId, ...values });
-      if (punchError) setError(punchError);
-      else onSaved("Entry recorded.");
+      if (punchError) setError(tErrors(punchError));
+      else onSaved(t("recorded"));
     }
     setSaving(false);
   };
@@ -82,13 +86,13 @@ const PunchEntryForm = ({
   return (
     <Dialog open={open} onOpenChange={(next) => !saving && onOpenChange(next)}>
       <DialogContent>
-        <DialogTitle>{isEdit ? "Correct entry" : "Record entry"}</DialogTitle>
+        <DialogTitle>{isEdit ? t("correctTitle") : t("recordTitle")}</DialogTitle>
         {description && <DialogDescription>{description}</DialogDescription>}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <DatePicker label="Date" value={date} onChange={setDate} />
+            <DatePicker label={t("date")} value={date} onChange={setDate} />
             <div className="w-full">
-              <FieldLabel htmlFor="punch-time">Time</FieldLabel>
+              <FieldLabel htmlFor="punch-time">{t("time")}</FieldLabel>
               <Input
                 id="punch-time"
                 type="time"
@@ -98,39 +102,39 @@ const PunchEntryForm = ({
             </div>
           </div>
           <Select
-            label="Class"
+            label={t("class")}
             value={classId}
             onChange={setClassId}
             options={[
-              { value: NONE, label: "No class" },
+              { value: NONE, label: t("noClass") },
               ...classes.map((c) => ({ value: c.id, label: c.label })),
             ]}
           />
           <Select
-            label="Location"
+            label={t("location")}
             value={locationId}
             onChange={setLocationId}
             options={[
-              { value: NONE, label: "No location" },
+              { value: NONE, label: t("noLocation") },
               ...locations.map((l) => ({ value: l.id, label: l.name })),
             ]}
           />
           <div className="w-full">
-            <FieldLabel htmlFor="punch-notes">Notes</FieldLabel>
+            <FieldLabel htmlFor="punch-notes">{t("notes")}</FieldLabel>
             <Input
               id="punch-notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Optional"
+              placeholder={t("optional")}
             />
           </div>
           {error && <p className="text-sm text-danger">{error}</p>}
           <DialogActions>
             <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={saving}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={saving}>
-              {saving ? "Saving..." : isEdit ? "Save" : "Record entry"}
+              {saving ? tc("saving") : isEdit ? tc("save") : t("recordTitle")}
             </Button>
           </DialogActions>
         </form>

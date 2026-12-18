@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import moment from "moment";
 import { Pencil, Ticket, Trash2, Undo2 } from "lucide-react";
@@ -33,12 +34,15 @@ import {
   TableHead,
   TableCell,
 } from "@/app/components/ui/Table";
-import { formatDate, formatMoney, getTodayInTimezone } from "@/app/components/utils/utils";
+import { getTodayInTimezone } from "@/app/components/utils/utils";
+import { useFormat } from "@/app/components/utils/useFormat";
+import { usePaymentMethods } from "@/app/components/utils/usePaymentMethods";
 
-const STATUS_CHIP = {
-  active: { label: "Active", tone: "success" },
-  used_up: { label: "Used up", tone: "neutral" },
-  expired: { label: "Expired", tone: "danger" },
+// Label: punchPass.status.<status>.
+const STATUS_TONE = {
+  active: "success",
+  used_up: "neutral",
+  expired: "danger",
 };
 
 // Days before expiry at which an active pass gets a heads-up.
@@ -47,9 +51,11 @@ const EXPIRY_WARNING_DAYS = 7;
 const daysUntil = (isoDate, today) =>
   moment(isoDate, "YYYY-MM-DD").diff(moment(today, "YYYY-MM-DD"), "days");
 
-const entriesLabel = (n) => `${n} ${n === 1 ? "entry" : "entries"}`;
-
 function PunchPassesByStudent({ studentId, studentName, onChange }) {
+  const t = useTranslations("punchPass");
+  const { formatDate, formatMoney, formatTime } = useFormat();
+  const { label: paymentMethodLabel } = usePaymentMethods();
+  const entriesLabel = (count) => t("entries", { count });
   const { activeTenant } = useActiveTenant();
   const isAdmin = activeTenant?.role === "admin";
 
@@ -103,18 +109,18 @@ function PunchPassesByStudent({ studentId, studentName, onChange }) {
   const handleUndo = async () => {
     if (await deletePunch(entryToUndo.id)) {
       await loadPasses();
-      notify("Entry removed. It's back on the pass.");
+      notify(t("flash.entryRemoved"));
     } else {
-      notify("Couldn't remove the entry. Check your connection and try again.", "error");
+      notify(t("flash.entryRemoveFailed"), "error");
     }
   };
 
   const handleDeletePass = async () => {
     if (await deletePass(passToDelete.id)) {
       await loadPasses();
-      notify("Pass deleted.");
+      notify(t("flash.passDeleted"));
     } else {
-      notify("Couldn't delete the pass. Check your connection and try again.", "error");
+      notify(t("flash.passDeleteFailed"), "error");
     }
   };
 
@@ -143,17 +149,20 @@ function PunchPassesByStudent({ studentId, studentName, onChange }) {
         <Alert severity="warning">
           <p className="font-medium">
             {extendable
-              ? `The pass expired on ${formatDate(extendable.expires_on)} with ${entriesLabel(entriesRemaining(extendable))} left.`
-              : `The last pass (${latest.name}) is used up.`}
+              ? t("alert.expired", {
+                  date: formatDate(extendable.expires_on),
+                  entries: entriesLabel(entriesRemaining(extendable)),
+                })
+              : t("alert.usedUp", { name: latest.name })}
           </p>
-          <p>New entries can&apos;t be recorded until a new pass is sold{extendable ? " or the expiry is extended" : ""}.</p>
+          <p>{extendable ? t("alert.blockedOrExtend") : t("alert.blocked")}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <Button size="sm" onClick={() => setPassForm(true)}>
-              Sell new pass
+              {t("sellNewPass")}
             </Button>
             {extendable && (
               <Button size="sm" variant="outline" onClick={() => setPassForm(extendable)}>
-                Extend expiry
+                {t("extendExpiry")}
               </Button>
             )}
           </div>
@@ -163,9 +172,9 @@ function PunchPassesByStudent({ studentId, studentName, onChange }) {
     if (totalRemaining === 1) {
       return (
         <Alert severity="warning">
-          <p>One entry left. Offer a new pass at the next class.</p>
+          <p>{t("alert.oneLeft")}</p>
           <Button size="sm" variant="outline" className="mt-2" onClick={() => setPassForm(true)}>
-            Sell new pass
+            {t("sellNewPass")}
           </Button>
         </Alert>
       );
@@ -176,15 +185,17 @@ function PunchPassesByStudent({ studentId, studentName, onChange }) {
         return (
           <Alert severity="warning">
             <p>
-              Expires {days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`} with{" "}
-              {entriesLabel(entriesRemaining(current))} left.
+              {t("alert.expiresSoon", {
+                days,
+                entries: entriesLabel(entriesRemaining(current)),
+              })}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               <Button size="sm" variant="outline" onClick={() => setPassForm(true)}>
-                Sell new pass
+                {t("sellNewPass")}
               </Button>
               <Button size="sm" variant="outline" onClick={() => setPassForm(current)}>
-                Extend expiry
+                {t("extendExpiry")}
               </Button>
             </div>
           </Alert>
@@ -199,14 +210,14 @@ function PunchPassesByStudent({ studentId, studentName, onChange }) {
   return (
     <div className="rounded-lg border border-brand-dark/10 bg-white p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold text-brand-dark">Punch Pass</h2>
+        <h2 className="text-xl font-semibold text-brand-dark">{t("title")}</h2>
         {passes.length > 0 && (
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => setPassForm(true)}>
-              Sell pass
+              {t("sellPass")}
             </Button>
             <Button onClick={() => setEntryForm(true)} disabled={!current}>
-              Record entry
+              {t("recordEntry")}
             </Button>
           </div>
         )}
@@ -214,7 +225,7 @@ function PunchPassesByStudent({ studentId, studentName, onChange }) {
 
       {loadError && (
         <Alert severity="error" className="mt-4">
-          Couldn&apos;t load punch passes. Check your connection and refresh.
+          {t("loadError")}
         </Alert>
       )}
 
@@ -222,9 +233,9 @@ function PunchPassesByStudent({ studentId, studentName, onChange }) {
         <EmptyState
           className="mt-4"
           icon={Ticket}
-          title="No punch pass"
-          description={`Sell ${studentName ?? "this student"} a pass to track each class they attend against it.`}
-          action={<Button onClick={() => setPassForm(true)}>Sell pass</Button>}
+          title={t("empty.title")}
+          description={t("empty.description", { name: studentName ?? t("empty.thisStudent") })}
+          action={<Button onClick={() => setPassForm(true)}>{t("sellPass")}</Button>}
         />
       )}
 
@@ -233,21 +244,22 @@ function PunchPassesByStudent({ studentId, studentName, onChange }) {
           <p className="text-4xl font-bold tabular-nums text-brand-dark">
             {totalRemaining}
             <span className="ml-2 text-base font-normal text-brand-dark/60">
-              {totalRemaining === 1 ? "entry left" : "entries left"}
+              {t("entriesLeft", { count: totalRemaining })}
             </span>
           </p>
           <p className="mt-1 text-sm text-brand-dark/70">
-            Next entry uses <span className="font-medium text-brand-dark">{current.name}</span>:{" "}
-            {entriesUsed(current)} of {current.total_entries} used
-            {current.expires_on
-              ? `, expires ${formatDate(current.expires_on)}`
-              : ", no expiry"}
-            .
+            {t.rich(current.expires_on ? "nextEntry" : "nextEntryNoExpiry", {
+              name: current.name,
+              used: entriesUsed(current),
+              total: current.total_entries,
+              date: current.expires_on ? formatDate(current.expires_on) : "",
+              strong: (chunks) => <span className="font-medium text-brand-dark">{chunks}</span>,
+            })}
           </p>
           <div
             className="mt-2 h-2 overflow-hidden rounded-full bg-brand-dark/10"
             role="progressbar"
-            aria-label={`${current.name} entries used`}
+            aria-label={t("usedLabel", { name: current.name })}
             aria-valuemin={0}
             aria-valuemax={current.total_entries}
             aria-valuenow={entriesUsed(current)}
@@ -259,11 +271,12 @@ function PunchPassesByStudent({ studentId, studentName, onChange }) {
           </div>
           {queued.length > 0 && (
             <p className="mt-2 text-sm text-brand-dark/70">
-              Up next, once {current.name} runs out:{" "}
-              {queued
-                .map((p) => `${p.name} (${entriesLabel(entriesRemaining(p))})`)
-                .join(", then ")}
-              .
+              {t("upNext", {
+                name: current.name,
+                passes: queued
+                  .map((p) => `${p.name} (${entriesLabel(entriesRemaining(p))})`)
+                  .join(t("thenSeparator")),
+              })}
             </p>
           )}
         </div>
@@ -273,18 +286,18 @@ function PunchPassesByStudent({ studentId, studentName, onChange }) {
 
       {passes.length > 0 && (
         <>
-          <h3 className="mb-2 mt-6 text-sm font-semibold text-brand-dark">Entry history</h3>
+          <h3 className="mb-2 mt-6 text-sm font-semibold text-brand-dark">{t("history")}</h3>
           {entries.length === 0 ? (
-            <p className="text-sm text-brand-dark/60">No entries recorded yet.</p>
+            <p className="text-sm text-brand-dark/60">{t("noEntries")}</p>
           ) : (
             <div className="rounded-lg border border-brand-dark/10 p-2">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Class</TableHead>
-                    <TableHead>Pass</TableHead>
-                    <TableHead>Recorded by</TableHead>
+                    <TableHead>{t("columns.date")}</TableHead>
+                    <TableHead>{t("columns.class")}</TableHead>
+                    <TableHead>{t("columns.pass")}</TableHead>
+                    <TableHead>{t("columns.recordedBy")}</TableHead>
                     <TableHead></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -294,7 +307,7 @@ function PunchPassesByStudent({ studentId, studentName, onChange }) {
                       <TableCell className="whitespace-nowrap">
                         {formatDate(entry.used_at)}
                         <span className="block text-xs text-brand-dark/60">
-                          {moment(entry.used_at).format("h:mm A")}
+                          {formatTime(moment(entry.used_at).format("HH:mm"))}
                         </span>
                       </TableCell>
                       <TableCell>
@@ -312,13 +325,13 @@ function PunchPassesByStudent({ studentId, studentName, onChange }) {
                       <TableCell>{entry.recorder?.full_name ?? "—"}</TableCell>
                       <TableCell className="whitespace-nowrap text-right">
                         <IconButton
-                          aria-label="Correct entry"
+                          aria-label={t("correctEntry")}
                           onClick={() => setEntryForm(entry)}
                         >
                           <Pencil className="h-4 w-4" />
                         </IconButton>
                         <IconButton
-                          aria-label="Undo entry"
+                          aria-label={t("undoEntry")}
                           onClick={() => setEntryToUndo(entry)}
                         >
                           <Undo2 className="h-4 w-4" />
@@ -331,52 +344,52 @@ function PunchPassesByStudent({ studentId, studentName, onChange }) {
             </div>
           )}
 
-          <h3 className="mb-2 mt-6 text-sm font-semibold text-brand-dark">Passes</h3>
+          <h3 className="mb-2 mt-6 text-sm font-semibold text-brand-dark">{t("passes")}</h3>
           <div className="rounded-lg border border-brand-dark/10 p-2">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Pass</TableHead>
-                  <TableHead>Used</TableHead>
-                  <TableHead>Expires</TableHead>
-                  <TableHead>Paid</TableHead>
+                  <TableHead>{t("columns.pass")}</TableHead>
+                  <TableHead>{t("columns.used")}</TableHead>
+                  <TableHead>{t("columns.expires")}</TableHead>
+                  <TableHead>{t("columns.paid")}</TableHead>
                   <TableHead></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {passes.map((pass) => {
-                  const status = STATUS_CHIP[passStatus(pass, today)];
+                  const status = passStatus(pass, today);
                   return (
                     <TableRow key={pass.id}>
                       <TableCell>
                         <span className="font-medium">{pass.name}</span>
-                        <Chip label={status.label} tone={status.tone} className="ml-2" />
+                        <Chip label={t(`status.${status}`)} tone={STATUS_TONE[status]} className="ml-2" />
                         <span className="block text-xs text-brand-dark/60">
-                          Bought {formatDate(pass.purchased_on)}
+                          {t("bought", { date: formatDate(pass.purchased_on) })}
                         </span>
                       </TableCell>
                       <TableCell>
                         {entriesUsed(pass)} / {pass.total_entries}
                       </TableCell>
-                      <TableCell>{pass.expires_on ? formatDate(pass.expires_on) : "Never"}</TableCell>
+                      <TableCell>{pass.expires_on ? formatDate(pass.expires_on) : t("never")}</TableCell>
                       <TableCell>
                         {formatMoney(pass.price)}
                         {pass.payment_method && (
                           <span className="block text-xs text-brand-dark/60">
-                            {pass.payment_method}
+                            {paymentMethodLabel(pass.payment_method)}
                           </span>
                         )}
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-right">
                         <IconButton
-                          aria-label={`Edit ${pass.name}`}
+                          aria-label={t("editNamed", { name: pass.name })}
                           onClick={() => setPassForm(pass)}
                         >
                           <Pencil className="h-4 w-4" />
                         </IconButton>
                         {isAdmin && (
                           <IconButton
-                            aria-label={`Delete ${pass.name}`}
+                            aria-label={t("deleteNamed", { name: pass.name })}
                             onClick={() => setPassToDelete(pass)}
                           >
                             <Trash2 className="h-4 w-4" />
@@ -409,7 +422,7 @@ function PunchPassesByStudent({ studentId, studentName, onChange }) {
         locations={locations}
         description={
           entryForm === true && current
-            ? `Uses 1 of ${entriesLabel(totalRemaining)} left (from ${current.name}).`
+            ? t("recordDescription", { entries: entriesLabel(totalRemaining), name: current.name })
             : null
         }
         onSaved={handleSaved}
@@ -417,24 +430,31 @@ function PunchPassesByStudent({ studentId, studentName, onChange }) {
       <ConfirmDialog
         open={!!entryToUndo}
         onOpenChange={(open) => !open && setEntryToUndo(null)}
-        title="Undo this entry?"
+        title={t("undoDialog.title")}
         description={
           entryToUndo &&
-          `The ${formatDate(entryToUndo.used_at)} entry is removed and goes back on ${entryToUndo.pass.name}.`
+          t("undoDialog.description", {
+            date: formatDate(entryToUndo.used_at),
+            name: entryToUndo.pass.name,
+          })
         }
-        confirmLabel="Undo entry"
+        confirmLabel={t("undoEntry")}
         danger
         onConfirm={handleUndo}
       />
       <ConfirmDialog
         open={!!passToDelete}
         onOpenChange={(open) => !open && setPassToDelete(null)}
-        title="Delete this pass?"
+        title={t("deleteDialog.title")}
         description={
           passToDelete &&
-          `${passToDelete.name} and its ${entriesLabel(entriesUsed(passToDelete))} are deleted, and its ${formatMoney(passToDelete.price)} no longer counts in revenue reports. Only do this for a pass sold by mistake.`
+          t("deleteDialog.description", {
+            name: passToDelete.name,
+            entries: entriesLabel(entriesUsed(passToDelete)),
+            price: formatMoney(passToDelete.price),
+          })
         }
-        confirmLabel="Delete pass"
+        confirmLabel={t("deleteDialog.confirm")}
         danger
         onConfirm={handleDeletePass}
       />

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -14,6 +15,7 @@ import ClassesByStudent from "@/app/components/lists/ClassesByStudent";
 import PunchPassesByStudent from "@/app/components/lists/PunchPassesByStudent";
 
 function ViewStudent() {
+  const t = useTranslations("students");
   const { id } = useParams();
   const [loading, setLoading] = useState(true);
   const [alert, setAlert] = useFlashAlert();
@@ -30,10 +32,10 @@ function ViewStudent() {
 
   const onSubmit = async (data) => {
     if (await updateStudent(data)) {
-      setAlert({ text: "Student updated.", severity: "success" });
+      setAlert({ text: t("flash.updated"), severity: "success" });
     } else
       setAlert({
-        text: "Couldn't update the student. Check your connection and try again.",
+        text: t("flash.updateFailed"),
         severity: "error",
       });
   };
@@ -51,26 +53,26 @@ function ViewStudent() {
       )}
       <PageHeader
         title={`${student.first_name} ${student.last_name}`}
-        breadcrumbs={[{ label: "Students", href: "/dashboard/students" }]}
+        breadcrumbs={[{ label: t("title"), href: "/dashboard/students" }]}
         actions={
           <>
             <Link
               href={`/dashboard/students/${id}/edit`}
               className={buttonVariants({ variant: "outline" })}
             >
-              Update
+              {t("update")}
             </Link>
             <Link
               href={`/dashboard/private-lessons/new?studentId=${id}`}
               className={buttonVariants({ variant: "outline" })}
             >
-              Add private lesson
+              {t("addPrivateLesson")}
             </Link>
             <Link
               href={`/dashboard/payments/${id}`}
               className={buttonVariants()}
             >
-              Record payment
+              {t("recordPayment")}
             </Link>
           </>
         }

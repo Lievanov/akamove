@@ -6,18 +6,19 @@ import { ilikeAny } from "@/lib/supabase/filters";
 // they attend is recorded as an entry against the pass. Remaining entries
 // are always total_entries minus the entries recorded, never a stored count.
 
-const PUNCH_ERROR_MESSAGES = {
-  no_active_pass:
-    "This student has no pass with entries left. Sell a new pass or extend an expired one.",
-  student_not_found: "Couldn't find this student.",
-  invalid_class: "That class isn't part of this studio.",
-  invalid_location: "That location isn't part of this studio.",
-  entries_below_used:
-    "Entries can't be lower than the number of entries already used.",
-};
+// RPC/trigger errors the UI explains. Helpers return them, or a fallback,
+// as `error` codes; components show them with
+// useTranslations("punchErrors").
+const PUNCH_ERROR_CODES = [
+  "no_active_pass",
+  "student_not_found",
+  "invalid_class",
+  "invalid_location",
+  "entries_below_used",
+];
 
 const punchErrorMessage = (error, fallback) =>
-  PUNCH_ERROR_MESSAGES[error?.message] ?? fallback;
+  PUNCH_ERROR_CODES.includes(error?.message) ? error.message : fallback;
 
 // --- Pure helpers ------------------------------------------------------
 
@@ -185,7 +186,7 @@ export const sellPass = async ({
   } catch (error) {
     console.error("Error selling punch pass", error);
     return {
-      error: "Couldn't sell the pass. Check your connection and try again.",
+      error: "sell_failed",
     };
   }
 };
@@ -213,10 +214,7 @@ export const updatePass = async (
   } catch (error) {
     console.error("Error updating punch pass", error);
     return {
-      error: punchErrorMessage(
-        error,
-        "Couldn't update the pass. Check your connection and try again."
-      ),
+      error: punchErrorMessage(error, "update_failed"),
     };
   }
 };
@@ -260,10 +258,7 @@ export const recordPunch = async ({
     console.error("Error recording punch", error);
     return {
       entry: null,
-      error: punchErrorMessage(
-        error,
-        "Couldn't record the entry. Check your connection and try again."
-      ),
+      error: punchErrorMessage(error, "record_failed"),
     };
   }
 };

@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import Link from "next/link";
 import { Pencil, Users } from "lucide-react";
@@ -23,7 +24,7 @@ import {
   TableHead,
   TableCell,
 } from "@/app/components/ui/Table";
-import { formatPhoneNumber } from "@/app/components/utils/utils";
+import { useFormat } from "@/app/components/utils/useFormat";
 import { useServerTable } from "@/app/components/utils/useServerTable";
 import { useFlashAlert } from "@/app/components/utils/useFlashAlert";
 import { ServerTableCard, rowLinkClass } from "@/app/components/ui/ServerTableCard";
@@ -67,6 +68,8 @@ const getUniqueClassesForRow = (row) => {
 };
 
 function Students() {
+  const t = useTranslations("students");
+  const { formatPhone } = useFormat();
   const [alert, setAlert] = useFlashAlert();
   const table = useServerTable({ fetchPage: fetchStudents });
   usePageTour(TOURS.students, { ready: !table.isLoading });
@@ -77,13 +80,13 @@ function Students() {
       data-tour="students-add"
       className={buttonVariants()}
     >
-      Add student
+      {t("add")}
     </Link>
   );
 
   return (
     <>
-      <PageHeader title="Students" actions={addStudentButton} />
+      <PageHeader title={t("title")} actions={addStudentButton} />
       <div className="mx-auto mb-8 max-w-5xl px-4 pt-6">
         {alert.text && (
           <Toast
@@ -99,26 +102,26 @@ function Students() {
         ) : table.isEmpty ? (
           <EmptyState
             icon={Users}
-            title="No students yet"
-            description="Add your first student to start recording payments and enrolling them in classes."
+            title={t("empty.title")}
+            description={t("empty.description")}
             action={addStudentButton}
           />
         ) : (
           <ServerTableCard
             table={table}
-            noun={["student", "students"]}
-            searchPlaceholder="Search by name or phone number"
-            noMatchesHint="Check the spelling, or search by phone number instead."
+            noun={[t("noun.one"), t("noun.many")]}
+            searchPlaceholder={t("search")}
+            noMatchesHint={t("noMatchesHint")}
             searchTour="students-search"
           >
           <Table data-tour="students-table">
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Phone</TableHead>
-                <TableHead className="hidden md:table-cell">Current classes</TableHead>
+                <TableHead>{t("columns.name")}</TableHead>
+                <TableHead>{t("columns.phone")}</TableHead>
+                <TableHead className="hidden md:table-cell">{t("columns.classes")}</TableHead>
                 <TableHead>
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{t("columns.actions")}</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -135,11 +138,11 @@ function Students() {
                         href={`/dashboard/students/${row.id}`}
                         className={rowLinkClass}
                       >
-                        {fullName || "Unnamed student"}
+                        {fullName || t("unnamed")}
                       </Link>
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
-                      {formatPhoneNumber(row.phone) || "—"}
+                      {formatPhone(row.phone) || "—"}
                     </TableCell>
                     <TableCell className="hidden md:table-cell">
                       <ClassChips
@@ -156,11 +159,11 @@ function Students() {
                             size: "sm",
                           })}
                         >
-                          Record payment
+                          {t("recordPayment")}
                         </Link>
                         <Link
                           href={`/dashboard/students/${row.id}/edit`}
-                          aria-label={`Update ${fullName || "student"}`}
+                          aria-label={t("updateNamed", { name: fullName || t("noun.one") })}
                           className={iconButtonClass}
                         >
                           <Pencil className="h-4 w-4" />

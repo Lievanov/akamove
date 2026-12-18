@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import moment from "moment";
@@ -14,8 +15,8 @@ import {
   DialogActions,
 } from "@/app/components/ui/Dialog";
 import { sellPass, updatePass, expiryFromValidity } from "@/api/punch_pass/punch_pass";
-import { PAYMENT_METHODS } from "./PaymentForm";
-import { formatMoney } from "../utils/utils";
+import { useFormat } from "../utils/useFormat";
+import { usePaymentMethods } from "../utils/usePaymentMethods";
 
 const CUSTOM_TYPE = "custom";
 
@@ -35,6 +36,11 @@ const PunchPassForm = ({
   onSaved,
   inline = false,
 }) => {
+  const t = useTranslations("punchPass.form");
+  const tErrors = useTranslations("punchErrors");
+  const tc = useTranslations("common");
+  const { formatMoney } = useFormat();
+  const { options: paymentMethodOptions } = usePaymentMethods();
   const isEdit = !!pass;
   const offeredTypes = passTypes.filter((type) => type.is_active);
 
@@ -118,7 +124,7 @@ const PunchPassForm = ({
       notes: data.notes,
     };
     if (values.expires_on && values.expires_on < values.purchased_on) {
-      setError("The expiry date can't be before the purchase date.");
+      setError(t("expiryBeforePurchase"));
       return;
     }
     const { error: saveError } = isEdit
@@ -128,21 +134,25 @@ const PunchPassForm = ({
           student_id: studentId,
           pass_type_id: data.pass_type_id === CUSTOM_TYPE ? null : data.pass_type_id,
         });
-    if (saveError) setError(saveError);
-    else onSaved(isEdit ? "Pass updated." : "Pass sold.");
+    if (saveError) setError(tErrors(saveError));
+    else onSaved(isEdit ? t("updated") : t("sold"));
   };
 
   const typeOptions = [
     ...offeredTypes.map((type) => ({
       value: type.id,
-      label: `${type.name} · ${type.total_entries} entries · ${formatMoney(type.price)}`,
+      label: t("typeOption", {
+        name: type.name,
+        count: type.total_entries,
+        price: formatMoney(type.price),
+      }),
     })),
-    { value: CUSTOM_TYPE, label: "Custom pass" },
+    { value: CUSTOM_TYPE, label: t("custom") },
   ];
 
   const submitButton = (
     <Button type="submit" disabled={isSubmitting}>
-      {isSubmitting ? "Saving..." : isEdit ? "Save" : "Sell pass"}
+      {isSubmitting ? tc("saving") : isEdit ? tc("save") : t("sell")}
     </Button>
   );
 
@@ -150,7 +160,7 @@ const PunchPassForm = ({
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       {!isEdit && (
         <Select
-          label="Pass"
+          label={t("pass")}
           value={typeId}
           onChange={(value) => {
             setValue("pass_type_id", value);
@@ -161,66 +171,66 @@ const PunchPassForm = ({
       )}
       <TextInput
         property="name"
-        label="Name"
-        placeholder="10-class pass"
+        label={t("name")}
+        placeholder={t("namePlaceholder")}
         errors={errors}
         control={control}
-        required="Name is required"
+        required={t("nameRequired")}
       />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <TextInput
           property="total_entries"
-          label="Entries"
+          label={t("entries")}
           type="number"
           step="1"
           min="1"
           errors={errors}
           control={control}
-          required="Entries are required"
+          required={t("entriesRequired")}
           rules={{
             validate: (v) => {
               const n = Number(v);
-              if (!Number.isInteger(n) || n < 1) return "Use a whole number above 0";
+              if (!Number.isInteger(n) || n < 1) return t("wholeNumber");
               if (isEdit && n < (pass.entries?.length ?? 0))
-                return `${pass.entries.length} entries are already used`;
+                return t("alreadyUsed", { count: pass.entries.length });
               return true;
             },
           }}
         />
         <TextInput
           property="price"
-          label="Price"
+          label={t("price")}
           type="number"
           step="0.01"
           min="0"
           prefix="$"
           errors={errors}
           control={control}
-          required="Price is required"
-          rules={{ validate: (v) => Number(v) >= 0 || "Price can't be negative" }}
+          required={t("priceRequired")}
+          rules={{ validate: (v) => Number(v) >= 0 || t("priceNegative") }}
         />
       </div>
       <Select
-        label="Payment Method"
+        label={t("paymentMethod")}
         property="payment_method"
         errors={errors}
         control={control}
-        required="Payment method is required"
-        options={PAYMENT_METHODS.map((m) => ({ value: m, label: m }))}
+        required={t("paymentMethodRequired")}
+        options={paymentMethodOptions}
       />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <DatePicker
-          label="Purchase date"
+          label={t("purchaseDate")}
           value={watch("purchased_on")}
           onChange={onPurchaseDateChange}
         />
         <div>
           <DatePicker
-            label="Expires"
+            label={t("expires")}
             property="expires_on"
             control={control}
             errors={errors}
-            placeholder="No expiry"
+            placeholder={t("noExpiry")}
             endMonth={moment().add(5, "years").toDate()}
           />
           {expiresOn && (
@@ -229,14 +239,14 @@ const PunchPassForm = ({
               onClick={() => setValue("expires_on", null)}
               className="mt-1 text-sm text-brand-dark/60 underline hover:text-brand-dark"
             >
-              Remove expiry
+              {t("removeExpiry")}
             </button>
           )}
         </div>
       </div>
       <TextInput
         property="notes"
-        label="Notes"
+        label={t("notes")}
         rows={2}
         errors={errors}
         control={control}
@@ -250,7 +260,7 @@ const PunchPassForm = ({
       ) : (
         <DialogActions>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            Cancel
+            {tc("cancel")}
           </Button>
           {submitButton}
         </DialogActions>
@@ -263,7 +273,7 @@ const PunchPassForm = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <DialogTitle>{isEdit ? "Edit pass" : "Sell a punch pass"}</DialogTitle>
+        <DialogTitle>{isEdit ? t("editTitle") : t("sellTitle")}</DialogTitle>
         {form}
       </DialogContent>
     </Dialog>

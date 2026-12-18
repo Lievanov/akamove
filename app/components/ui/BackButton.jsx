@@ -1,9 +1,11 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Button } from "./Button";
 
 function BackButton({ routeTo, className }) {
   const router = useRouter();
+  const t = useTranslations("common");
 
   const handleBack = () => {
     if (window.history.length > 1) {
@@ -15,7 +17,7 @@ function BackButton({ routeTo, className }) {
 
   return (
     <Button variant="outline" onClick={handleBack} className={className}>
-      Cancel
+      {t("cancel")}
     </Button>
   );
 }

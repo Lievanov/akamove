@@ -1,8 +1,20 @@
 import moment from "moment";
 import { intlLocaleFor } from "@/lib/market";
-export const formatPhoneNumber = (phone) => {
+// US: (123) 456-7890. Spanish (El Salvador): 7123-4567, or
+// +503 7123-4567 with the country code. Display only: forms store digits.
+export const formatPhoneNumber = (phone, locale = "en") => {
   // Remove any non-digit characters
   const digits = phone?.replace(/\D/g, "");
+
+  if (locale === "es") {
+    if (!digits) return "";
+    const local = digits.length > 8 && digits.startsWith("503") ? digits.slice(3) : digits;
+    const prefix = local === digits ? "" : "+503 ";
+    if (local.length <= 4) return `${prefix}${local}`;
+    // Not a local number (e.g. a foreign one): show every digit, as typed.
+    if (local.length > 8) return `${prefix}${local}`;
+    return `${prefix}${local.slice(0, 4)}-${local.slice(4)}`;
+  }
 
   // Format based on the number of digits
   if (!digits) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getStudentById, updateStudent } from "@/api/student/students";
@@ -11,6 +12,7 @@ import { useRouter } from "next/navigation";
 
 function EditStudent() {
   const router = useRouter();
+  const t = useTranslations("students");
   const { id } = useParams();
   const [loading, setLoading] = useState(true);
   const [alert, setAlert] = useState({ text: "", severity: "" });
@@ -27,13 +29,13 @@ function EditStudent() {
 
   const onSubmit = async (data) => {
     if (await updateStudent(data)) {
-      setAlert({ text: "Student updated.", severity: "success" });
+      setAlert({ text: t("flash.updated"), severity: "success" });
       router.push(
-        `/dashboard/students?text=Student+updated.&severity=success`
+        `/dashboard/students?text=${encodeURIComponent(t("flash.updated"))}&severity=success`
       );
     } else
       setAlert({
-        text: "Couldn't update the student. Check your connection and try again.",
+        text: t("flash.updateFailed"),
         severity: "error",
       });
   };
@@ -50,9 +52,9 @@ function EditStudent() {
         />
       )}
       <PageHeader
-        title={`Update ${student.first_name} ${student.last_name}`}
+        title={t("updateNamed", { name: `${student.first_name} ${student.last_name}` })}
         breadcrumbs={[
-          { label: "Students", href: "/dashboard/students" },
+          { label: t("title"), href: "/dashboard/students" },
           {
             label: `${student.first_name} ${student.last_name}`,
             href: `/dashboard/students/${id}`,

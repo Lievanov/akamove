@@ -46,3 +46,21 @@ test("onboarding is in Spanish", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Crea tu estudio" })).toBeVisible();
   await expect(page.getByLabel("Zona horaria")).toBeVisible();
 });
+
+test("students, a student's page and notes are in Spanish", async ({ page }) => {
+  await loginInSpanish(page, USERS.proAdmin.email);
+  await expect(page).toHaveURL(/\/dashboard/);
+
+  await page.goto(`${SV}/dashboard/students`);
+  await expect(page.getByRole("heading", { name: "Estudiantes" })).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "Teléfono" })).toBeVisible();
+  await expect(page.getByPlaceholder("Busca por nombre o número de teléfono")).toBeVisible();
+
+  await page.getByRole("link", { name: "Ana Lopez" }).first().click();
+  await expect(page.getByRole("heading", { name: "Pase de clases" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Clases por período" })).toBeVisible();
+  await expect(page.getByLabel("Fecha de nacimiento")).toBeVisible();
+
+  await page.goto(`${SV}/dashboard/notes`);
+  await expect(page.getByRole("tab", { name: /Pendientes/ })).toBeVisible();
+});

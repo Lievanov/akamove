@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, useEffect, useState } from "react";
 import { CheckCheck, StickyNote } from "lucide-react";
 import { PageHeader } from "@/app/components/ui/PageHeader";
@@ -24,7 +25,7 @@ import {
   getPendingNotesCount,
   getCompletedNotesCount,
 } from "@/api/notes/notes";
-import { formatDatestamp } from "@/app/components/utils/utils";
+import { useFormat } from "@/app/components/utils/useFormat";
 import { useServerTable } from "@/app/components/utils/useServerTable";
 import { notifyNotesChanged } from "@/app/components/notes/notesEvents";
 import { cn } from "@/app/components/ui/utils/cn";
@@ -46,16 +47,18 @@ const fetchDone = async ({ from, to }) => {
 };
 
 function NotesTable({ notes, onToggle, pendingIds }) {
+  const t = useTranslations("notes");
+  const { formatDatestamp } = useFormat();
   return (
     <Table>
       <TableHeader>
         <TableRow>
           <TableHead className="w-10">
-            <span className="sr-only">Done</span>
+            <span className="sr-only">{t("columns.done")}</span>
           </TableHead>
-          <TableHead>Note</TableHead>
-          <TableHead className="hidden md:table-cell">Added by</TableHead>
-          <TableHead className="hidden sm:table-cell">Added</TableHead>
+          <TableHead>{t("columns.note")}</TableHead>
+          <TableHead className="hidden md:table-cell">{t("columns.addedBy")}</TableHead>
+          <TableHead className="hidden sm:table-cell">{t("columns.added")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -68,7 +71,7 @@ function NotesTable({ notes, onToggle, pendingIds }) {
                 onCheckedChange={(checked) => onToggle(note, checked)}
                 label={
                   <span className="sr-only">
-                    {note.is_completed ? "Mark as pending" : "Mark as done"}
+                    {note.is_completed ? t("markPending") : t("markDone")}
                   </span>
                 }
               />
@@ -93,6 +96,7 @@ function NotesTable({ notes, onToggle, pendingIds }) {
 }
 
 function Notes() {
+  const t = useTranslations("notes");
   const [alert, setAlert] = useState({ text: "", severity: "" });
   const [tab, setTab] = useState("pending");
   const [doneCount, setDoneCount] = useState(null);
@@ -115,7 +119,7 @@ function Notes() {
     });
     if (ok) {
       setAlert({
-        text: value ? "Marked as done." : "Moved back to pending.",
+        text: value ? t("flash.done") : t("flash.pending"),
         severity: "success",
       });
       pending.refresh();
@@ -123,7 +127,7 @@ function Notes() {
       notifyNotesChanged();
     } else {
       setAlert({
-        text: "Couldn't update the note. Check your connection and try again.",
+        text: t("flash.updateFailed"),
         severity: "error",
       });
     }
@@ -131,7 +135,7 @@ function Notes() {
 
   return (
     <>
-      <PageHeader title="Notes" />
+      <PageHeader title={t("title")} />
       <div className="mx-auto mb-8 max-w-5xl px-4 pt-6">
         {alert.text && (
           <Toast
@@ -143,7 +147,7 @@ function Notes() {
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="mb-4">
             <TabsTrigger value="pending">
-              Pending
+              {t("tabs.pending")}
               {pending.status === "ready" && (
                 <span className="rounded-full bg-brand-dark/10 px-2 text-xs">
                   {pending.total}
@@ -151,7 +155,7 @@ function Notes() {
               )}
             </TabsTrigger>
             <TabsTrigger value="done">
-              Done
+              {t("tabs.done")}
               {doneCount !== null && (
                 <span className="rounded-full bg-brand-dark/10 px-2 text-xs">
                   {doneCount}
@@ -167,20 +171,24 @@ function Notes() {
           tab === "pending" ? (
             <EmptyState
               icon={CheckCheck}
-              title="All caught up"
-              description="No pending notes. Use “Add note” in the sidebar to leave one for the team."
+              title={t("empty.pendingTitle")}
+              description={t("empty.pendingDescription")}
             />
           ) : (
             <EmptyState
               icon={StickyNote}
-              title="No finished notes yet"
-              description="Notes you mark as done move here."
+              title={t("empty.doneTitle")}
+              description={t("empty.doneDescription")}
             />
           )
         ) : (
           <ServerTableCard
             table={table}
-            noun={tab === "pending" ? ["pending note", "pending notes"] : ["done note", "done notes"]}
+            noun={
+              tab === "pending"
+                ? [t("noun.pendingOne"), t("noun.pendingMany")]
+                : [t("noun.doneOne"), t("noun.doneMany")]
+            }
           >
             <NotesTable
               notes={table.rows}

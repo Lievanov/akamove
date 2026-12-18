@@ -63,7 +63,11 @@ store a paid-through date, remind them before it ends, and each payment moves it
         El Salvador added), setup steps, tenant RPC errors (`tenantErrors.*`), Supabase
         Auth errors (`useAuthErrorMessage()`). Plan names (Starter, Studio, Pro Studio)
         stay in English as brand names
-  - [ ] Students (+ notes, punch pass card)
+  - [x] Students (+ notes, punch pass card): roster, new/detail/edit, student form,
+        classes by period, punch pass card + sell/entry dialogs, notes page and the
+        add-note dialog. Also: phone numbers in SV format (7123-4567, +503) via
+        `useFormat().formatPhone`, payment method labels via `usePaymentMethods()`
+        (values stay English in the DB), punch pass RPC errors as codes (`punchErrors.*`)
   - [ ] Classes, periods, locations, instructors
   - [ ] Payments (tabs, PaymentForm, enrollments, punch pass sales), private lessons + reports, events
   - [ ] Check-in
