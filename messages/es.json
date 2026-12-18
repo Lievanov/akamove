@@ -662,7 +662,9 @@
     "Cash": "Efectivo",
     "Venmo": "Venmo",
     "Groupon": "Groupon",
-    "Gift Certificate": "Certificado de regalo"
+    "Gift Certificate": "Certificado de regalo",
+    "Bank Transfer": "Transferencia",
+    "Wompi": "Wompi"
   },
   "students": {
     "title": "Estudiantes",

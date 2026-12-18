@@ -37,6 +37,12 @@ store a paid-through date, remind them before it ends, and each payment moves it
 - **Reminders** go out 5 days before the end date. Yearly plans are offered.
 - **DTE** (electronic invoice to Hacienda) is issued to **clients** (studios paying us),
   not to members, for now.
+- **Spanish wording:** punch pass = "Pase de clases", entry = "entrada"; "Check-in" stays in
+  English; tú; plan names stay in English.
+- **Payment methods are per market** (`MARKETS[*].paymentMethods` in `lib/market.js`): US
+  keeps Card, Cash, Venmo, Groupon, Gift Certificate; SV offers Card, Cash, Bank Transfer
+  (Transferencia), Wompi, Gift Certificate. Stored in English like the rest; an older row's
+  method stays selectable when it's edited.
 - **Email provider:** Resend (later phase; not needed for translation).
 - **Order:** translation first, then the billing provider refactor, then Wompi for clients,
   then Wompi for members, then mobile, emails and legal.
@@ -94,6 +100,8 @@ store a paid-through date, remind them before it ends, and each payment moves it
 - [ ] Migration: `tenant.market text not null default 'us' check (market in ('us','sv'))`,
       set at studio creation from the domain it was created on; users can't change it
 - [ ] Studio timezone default per market (`America/El_Salvador` for `sv`)
+- [ ] `usePaymentMethods` picks the market from the page's locale today; switch it to
+      the studio's `tenant.market`
 - [ ] Middleware: redirect a signed-in user to their active studio's market domain
 - [ ] Supabase Auth: Site URL + redirect URLs for both domains; Google OAuth redirect URIs
       for both

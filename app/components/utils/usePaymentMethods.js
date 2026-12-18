@@ -1,18 +1,26 @@
 "use client";
 import { useMemo } from "react";
-import { useTranslations } from "next-intl";
-import { PAYMENT_METHODS } from "@/app/components/form/PaymentForm";
+import { useLocale, useTranslations } from "next-intl";
+import { MARKETS, marketForLocale } from "@/lib/market";
 
-// Payment methods are stored as their English names ("Card", "Cash");
-// these give the label in the page's language. Unknown values (older
-// rows) show as stored.
-export function usePaymentMethods() {
+// The market's payment methods (lib/market.js). They're stored as their
+// English names ("Card", "Cash"); these give the label in the page's
+// language. Unknown values (older rows) show as stored.
+//
+// savedMethod: the method of the payment or pass being edited. If this
+// market doesn't list it (e.g. an old Venmo row), it's added to the
+// options so editing doesn't blank it.
+export function usePaymentMethods(savedMethod) {
   const t = useTranslations("paymentMethods");
+  const locale = useLocale();
   return useMemo(() => {
+    const methods = MARKETS[marketForLocale(locale)].paymentMethods;
     const label = (value) => (value && t.has(value) ? t(value) : value);
+    const values =
+      savedMethod && !methods.includes(savedMethod) ? [...methods, savedMethod] : methods;
     return {
       label,
-      options: PAYMENT_METHODS.map((value) => ({ value, label: label(value) })),
+      options: values.map((value) => ({ value, label: label(value) })),
     };
-  }, [t]);
+  }, [t, locale, savedMethod]);
 }

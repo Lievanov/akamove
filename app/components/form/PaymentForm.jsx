@@ -22,8 +22,8 @@ import { getUpcomingEvents } from "@/api/events/events";
 import { getTimezone, DEFAULT_TIMEZONE } from "@/api/settings/settings";
 import { getTodayInTimezone } from "../utils/utils";
 import EventPaymentFields from "./EventPaymentFields";
+import { usePaymentMethods } from "../utils/usePaymentMethods";
 
-export const PAYMENT_METHODS = ["Card", "Cash", "Venmo", "Groupon", "Gift Certificate"];
 
 const PaymentForm = ({
   onSubmit,
@@ -38,6 +38,7 @@ const PaymentForm = ({
   punchPassPanel = null,
   defaultTab = "classes",
 }) => {
+  const { options: paymentMethodOptions } = usePaymentMethods(payment?.payment_method);
   const [classes, setClasses] = useState([]);
   const [studentClass, setStudentClass] = useState([]);
   const [periods, setPeriods] = useState([]);
@@ -364,7 +365,7 @@ const PaymentForm = ({
               errors={errors}
               control={control}
               required="Payment Method is required"
-              options={PAYMENT_METHODS.map((m) => ({ value: m, label: m }))}
+              options={paymentMethodOptions}
             />
 
             <Checkbox

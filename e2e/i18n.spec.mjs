@@ -97,3 +97,16 @@ test("classes, periods, locations and instructors are in Spanish", async ({ page
   await page.goto(`${SV}/dashboard/instructors/new`);
   await expect(page.getByLabel("Nombre del instructor")).toBeVisible();
 });
+
+test("the SV market offers its own payment methods", async ({ page }) => {
+  await loginInSpanish(page, USERS.proAdmin.email);
+  await expect(page).toHaveURL(/\/dashboard/);
+  await page.goto(`${SV}/dashboard/students`);
+  await page.getByRole("link", { name: "Ben Carter" }).first().click();
+  await page.getByRole("button", { name: /^Vender pase/ }).first().click();
+
+  await page.getByLabel("Método de pago").click();
+  await expect(page.getByRole("option", { name: "Transferencia" })).toBeVisible();
+  await expect(page.getByRole("option", { name: "Wompi" })).toBeVisible();
+  await expect(page.getByRole("option", { name: "Venmo" })).toHaveCount(0);
+});

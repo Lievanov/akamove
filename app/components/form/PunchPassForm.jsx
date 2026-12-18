@@ -40,7 +40,7 @@ const PunchPassForm = ({
   const tErrors = useTranslations("punchErrors");
   const tc = useTranslations("common");
   const { formatMoney } = useFormat();
-  const { options: paymentMethodOptions } = usePaymentMethods();
+  const { options: paymentMethodOptions } = usePaymentMethods(pass?.payment_method);
   const isEdit = !!pass;
   const offeredTypes = passTypes.filter((type) => type.is_active);
 
