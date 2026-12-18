@@ -10,7 +10,7 @@ file to `completed/`.
 ## In progress
 - [006 — Security, abuse limits, privacy & legal compliance](006-security-privacy-compliance.md) — Phase 1 code done 2026-10-13; waiting on migrations 018–022 in the cloud project. Blocks 005
 
-- [003 — Native student apps (iOS / Android)](003-native-student-apps.md) — `mobile/` app: auth, studio directory and public schedules done (waiting on migrations 023–024); release blockers, v1 (punch passes + QR check-in, my classes, payment history, events, join requests) and v2 (push, profile) planned
+- [003 — Native student apps (iOS / Android)](003-native-student-apps.md) — `mobile/` app: auth, studio directory and public schedules done (waiting on migrations 023–024); v1 punch pass balance + QR check-in done (waiting on migrations 025–026); next: my classes, payment history, events, join requests; release blockers and v2 (push, profile) planned
 
 ## Next
 _None._

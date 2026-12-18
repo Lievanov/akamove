@@ -22,6 +22,7 @@ import { canAccess, isInSection } from "@/app/dashboard/access";
 
 const ALL_TABS = [
   { label: "Today",           path: "/dashboard" },
+  { label: "Check-in",        path: "/dashboard/check-in" },
   { label: "Students",        path: "/dashboard/students" },
   { label: "Classes",         path: "/dashboard/classes" },
   { label: "Payments",        path: "/dashboard/payments" },

@@ -11,7 +11,7 @@ const TABLES = ["student", "class", "period", "payment", "location", "instructor
 const ALL_RELATIONS = [
   "cancellation_feedback", "class", "class_type", "deletion_requests", "event_payment", "events",
   "instructors", "location", "notes", "payment", "period", "period_auto_run", "period_location_class",
-  "private_lesson_logs", "private_lessons", "profiles", "punch_pass", "punch_pass_entry",
+  "private_lesson_logs", "private_lessons", "profiles", "punch_checkin", "punch_pass", "punch_pass_entry",
   "punch_pass_type", "settings", "stripe_event", "student", "tenant", "tenant_billing", "tenant_invite",
   "trial_code", "trial_usage", "user_credit_balances", "user_tenant",
   "active_vs_nonactive_students_view", "all_students_by_last_payments_view", "class_period_student_count",

@@ -40,6 +40,8 @@ function RootStack() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.cream } }}>
       <Stack.Protected guard={Boolean(session)}>
         <Stack.Screen name="index" />
+        <Stack.Screen name="passes" options={{ ...headerOptions, title: "Punch passes" }} />
+        <Stack.Screen name="check-in" options={{ ...headerOptions, title: "Check in", presentation: "modal" }} />
       </Stack.Protected>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="sign-in" />

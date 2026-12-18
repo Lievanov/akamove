@@ -22,3 +22,12 @@ export const formatPrice = (amount) =>
 // anything above it (same rule as the dashboard's payment form).
 export const priceLabel = (index, count) =>
   `${index + 1}${index === count - 1 && count > 1 ? "+" : ""} ${index === 0 ? "class" : "classes"}`;
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+// A timestamp in the phone's timezone → "Mon, Oct 12 · 6:02 PM"
+export function formatDateTime(timestamp) {
+  const date = new Date(timestamp);
+  const time = formatTime(`${date.getHours()}:${date.getMinutes()}`);
+  return `${WEEKDAYS[date.getDay()]}, ${MONTHS[date.getMonth()]} ${date.getDate()} · ${time}`;
+}

@@ -18,7 +18,7 @@ The student-only Expo app (backlog 003) — its own `package.json`, run everythi
 
 **Roles:** staff/admin = a `user_tenant` row (the only thing that grants studio access). A student = a `student` row whose `profile_id` (FK to `profiles`) is their profile — staff can be students too, set only by the `link_student_account()` RPC the app calls on every sign-in (confirmed-email match, one record per studio). `profiles.role = 'student'` just labels a mobile-only account so the dashboard sends it away; it grants nothing, and users can't change it (migration 023). Students read only their own `student` rows.
 
-**Public schedules:** every studio's schedule is public (product decision, no opt-in). The app reads it signed in or out through `public_studios(search)` and `public_studio_schedule(studio_id)` (migration 024) — SECURITY DEFINER functions that return only schedule fields. Never loosen table RLS for public data; add fields to those functions instead.
+**Public schedules:** every studio's schedule is public (product decision, no opt-in). The app reads it signed in or out through `public_studios(search)` and `public_studio_schedule(studio_id)` (migration 024) — SECURITY DEFINER functions that return only schedule fields. Never loosen table RLS for public data; add fields to those functions instead. The same goes for a student's own data: `my_punch_passes()` (025) returns their passes without staff-only fields, and QR check-in goes through the `*_punch_checkin` functions (026).
 
 ### Testing
 
@@ -67,6 +67,7 @@ The application manages these main entities (see `api/db.sql`):
 
 ### Dashboard Sections (`app/dashboard/`)
 
+- **Check-in** (`check-in/`) - Front-desk QR scanner (camera, decoded with `jsqr`): reads the code a student shows from their punch pass in the mobile app, shows who it is and their balance, and records the punch on confirm (migration 026, `api/punch_pass/checkin.js`). All roles
 - **Students** (`students/`) - Roster, student detail/edit pages, new-student flow. The detail page holds the punch pass card (sell a pass, record/correct/undo entries)
 - **Classes** (`classes/`) - Class catalog by type with each class's weekly schedule and enrollment count for a period (`?periodId=`, default latest); `classes/[id]` is a class's roster (schedule + students who paid for it). Bulk update flow in `classes/update`
 - **Periods** (`periods/`) - Create/edit periods, per-location schedules, class assignment

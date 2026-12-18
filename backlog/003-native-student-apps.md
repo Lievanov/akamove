@@ -28,13 +28,13 @@ v1 is view-only plus check-in; in-app payments come in a later version.
 - [ ] Tell existing studios their schedules are now public (privacy policy + terms clause is in 006 Phase 4)
 
 ## Stories — v1
-- [ ] **Punch pass balance and history** (→ 001): active passes per studio ("4 of 10 left, expires Nov 30"), past passes, list of punches with date and class. RLS / RPC so a student reads only their own passes and entries
-- [ ] **Punch pass check-in with a QR code** (→ 001, 004): the punch pass card has a "Check in" button that shows a QR code; staff scan it at the door and a punch is recorded through `record_punch` (oldest usable pass first)
-  - [ ] QR holds a short-lived, single-use token (e.g. valid 60 s, refreshed on screen), never the raw student id — a screenshot can't be reused
-  - [ ] RPC for the student to issue the token (only for their own linked student record, only with a usable pass)
-  - [ ] Dashboard scanner page (phone / tablet camera in the browser) for staff: scan → shows student name, pass and remaining entries → confirm → punch; staff pick the class and location (default: the class happening now)
-  - [ ] Clear errors: expired code, already used, no usable pass (`no_active_pass`), student from another studio
-  - [ ] After the punch, the student's app shows the new balance
+- [x] **Punch pass balance and history** (→ 001): active passes per studio ("4 of 10 left, expires Nov 30"), past passes, list of punches with date and class. RLS / RPC so a student reads only their own passes and entries — `my_punch_passes()` (migration 025); home shows the pass in use, Punch passes screen has all passes and punches
+- [x] **Punch pass check-in with a QR code** (→ 001, 004): the punch pass card has a "Check in" button that shows a QR code; staff scan it at the door and a punch is recorded through `record_punch` (oldest usable pass first)
+  - [x] QR holds a short-lived, single-use token (e.g. valid 60 s, refreshed on screen), never the raw student id — a screenshot can't be reused
+  - [x] RPC for the student to issue the token (only for their own linked student record, only with a usable pass)
+  - [x] Dashboard scanner page (phone / tablet camera in the browser) for staff: scan → shows student name, pass and remaining entries → confirm → punch; staff pick the class and location (default: the class happening now)
+  - [x] Clear errors: expired code, already used, no usable pass (`no_active_pass`), student from another studio
+  - [x] After the punch, the student's app shows the new balance
 - [ ] **My classes**: the classes the student paid for this period (from `payment`), highlighted in the studio schedule; a "Next class" card on home (day, time, class, location)
 - [ ] **Payment history (read-only)**: what they paid, when, for which period / classes / events; credit balance
 - [ ] **Events**: upcoming events per studio with advance vs. day-of pricing (public, like schedules)

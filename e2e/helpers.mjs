@@ -44,3 +44,60 @@ export async function latestEmailLink(to, { timeout = 15_000 } = {}) {
   }
   throw new Error(`No email to ${to} within ${timeout}ms`);
 }
+
+// Service-role client (bypasses RLS) for setting up throwaway test data.
+export const adminClient = () =>
+  createClient(SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+
+// A confirmed throwaway user, a studio and a student record — for specs
+// that shouldn't touch the seeded fixtures.
+export async function makeUser(prefix) {
+  const email = uniqueEmail(prefix);
+  const { data, error } = await adminClient().auth.admin.createUser({ email, password: PASSWORD, email_confirm: true });
+  if (error) throw error;
+  return { id: data.user.id, email };
+}
+
+export async function makeStudio(name) {
+  const { data, error } = await adminClient().from("tenant").insert({ name, plan: "studio" }).select("id").single();
+  if (error) throw error;
+  return data.id;
+}
+
+export async function makeStudent(tenantId, email, first_name = "Sam") {
+  const { data, error } = await adminClient()
+    .from("student")
+    .insert({ tenant_id: tenantId, first_name, last_name: "Student", email })
+    .select("id")
+    .single();
+  if (error) throw error;
+  return data.id;
+}
+
+// Writes a Y4M video file that shows `text` as a QR code, for Chromium's
+// fake camera (--use-file-for-fake-video-capture). Chromium loops it.
+export async function writeQrVideo(path, text, { width = 640, height = 480 } = {}) {
+  const { default: QRCode } = await import("qrcode");
+  const { writeFile } = await import("node:fs/promises");
+  const qr = QRCode.create(text, { errorCorrectionLevel: "M" });
+  const modules = qr.modules.size;
+  const scale = Math.floor((Math.min(width, height) * 0.8) / (modules + 8));
+  const size = (modules + 8) * scale;
+  const left = Math.floor((width - size) / 2);
+  const top = Math.floor((height - size) / 2);
+
+  const y = Buffer.alloc(width * height, 235);
+  for (let row = 0; row < modules; row++) {
+    for (let col = 0; col < modules; col++) {
+      if (!qr.modules.get(row, col)) continue;
+      for (let dy = 0; dy < scale; dy++) {
+        const offset = (top + (row + 4) * scale + dy) * width + left + (col + 4) * scale;
+        y.fill(16, offset, offset + scale);
+      }
+    }
+  }
+  const chroma = Buffer.alloc((width / 2) * (height / 2), 128);
+  const header = Buffer.from(`YUV4MPEG2 W${width} H${height} F10:1 Ip A1:1 C420jpeg\n`);
+  const frame = Buffer.concat([Buffer.from("FRAME\n"), y, chroma, chroma]);
+  await writeFile(path, Buffer.concat([header, frame, frame, frame]));
+}

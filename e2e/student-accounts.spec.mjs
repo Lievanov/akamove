@@ -1,36 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { createClient } from "@supabase/supabase-js";
-import { PASSWORD, USERS } from "./fixtures.mjs";
-import { clientAs, uniqueEmail } from "./helpers.mjs";
+import { USERS } from "./fixtures.mjs";
+import { adminClient, clientAs, makeStudent, makeStudio, makeUser } from "./helpers.mjs";
 
 // Mobile-app student accounts (migration 023): link_student_account()
 // labels and links a login, and nobody can relabel or relink by hand.
 // Each test makes its own studio and users with the service role.
-const admin = () =>
-  createClient("http://127.0.0.1:54321", process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
-
-async function makeUser(prefix) {
-  const email = uniqueEmail(prefix);
-  const { data, error } = await admin().auth.admin.createUser({ email, password: PASSWORD, email_confirm: true });
-  if (error) throw error;
-  return { id: data.user.id, email };
-}
-
-async function makeStudio(name) {
-  const { data, error } = await admin().from("tenant").insert({ name, plan: "studio" }).select("id").single();
-  if (error) throw error;
-  return data.id;
-}
-
-async function makeStudent(tenantId, email, first_name = "Sam") {
-  const { data, error } = await admin()
-    .from("student")
-    .insert({ tenant_id: tenantId, first_name, last_name: "Student", email })
-    .select("id")
-    .single();
-  if (error) throw error;
-  return data.id;
-}
+const admin = adminClient;
 
 const roleOf = async (userId) =>
   (await admin().from("profiles").select("role").eq("id", userId).single()).data.role;
