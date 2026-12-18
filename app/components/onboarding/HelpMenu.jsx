@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import * as RadixPopover from "@radix-ui/react-popover";
@@ -10,6 +11,7 @@ import { IconButton } from "@/app/components/ui/IconButton";
 // glossary, or bring back the setup checklist. Renders nothing outside
 // the dashboard.
 function HelpMenu() {
+  const t = useTranslations("help");
   const router = useRouter();
   const onboarding = useOnboarding();
   const [open, setOpen] = useState(false);
@@ -26,17 +28,17 @@ function HelpMenu() {
   const items = [
     pageTour && {
       icon: Route,
-      label: "Show me around this page",
+      label: t("tour"),
       onSelect: () => startTour(pageTour),
     },
     {
       icon: BookOpen,
-      label: "Glossary",
+      label: t("glossary"),
       onSelect: openGlossary,
     },
     setupUnfinished && {
       icon: ListChecks,
-      label: `Studio setup (${setup.completed}/${setup.total})`,
+      label: t("setup", { completed: setup.completed, total: setup.total }),
       onSelect: () => {
         showChecklist();
         router.push("/dashboard");
@@ -47,7 +49,7 @@ function HelpMenu() {
   return (
     <RadixPopover.Root open={open} onOpenChange={setOpen}>
       <RadixPopover.Trigger asChild>
-        <IconButton aria-label="Help" className="text-brand-dark/60 hover:text-brand-dark">
+        <IconButton aria-label={t("label")} className="text-brand-dark/60 hover:text-brand-dark">
           <CircleHelp className="h-5 w-5" />
         </IconButton>
       </RadixPopover.Trigger>

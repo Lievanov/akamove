@@ -13,7 +13,10 @@
     "search": "Search...",
     "select": "Select...",
     "working": "Working…",
-    "invalidEmail": "Please enter a valid email address"
+    "invalidEmail": "Please enter a valid email address",
+    "loading": "Loading…",
+    "gettingReady": "Getting things ready…",
+    "logOut": "Log out"
   },
   "ui": {
     "breadcrumb": "Breadcrumb",
@@ -50,5 +53,597 @@
       "skip": "Skip tour",
       "done": "Got it"
     }
+  },
+  "roles": {
+    "admin": "Admin",
+    "staff": "Staff"
+  },
+  "nav": {
+    "tabs": {
+      "today": "Today",
+      "checkIn": "Check-in",
+      "students": "Students",
+      "classes": "Classes",
+      "payments": "Payments",
+      "events": "Events",
+      "periods": "Periods",
+      "instructors": "Instructors",
+      "privateLessons": "Private Lessons",
+      "locations": "Locations",
+      "settings": "Settings",
+      "notes": "Notes"
+    },
+    "closeMenu": "Close menu",
+    "openMenu": "Open menu",
+    "menu": "Menu",
+    "studio": "STUDIO",
+    "studioLabel": "Studio",
+    "selectStudio": "Select studio…",
+    "location": "LOCATION",
+    "locationLabel": "Location",
+    "selectLocation": "Select location…",
+    "dashboard": "Dashboard",
+    "adminDivider": "Admin",
+    "pending": "pending",
+    "addNote": "Add note",
+    "role": "Role: {role}",
+    "logOut": "Log out"
+  },
+  "trial": {
+    "label": "{daysLeft, plural, =1 {Last day of Pro trial} other {# days left in trial}}",
+    "codeApplied": "Code applied — your trial now ends {date}.",
+    "setupProgress": "Studio setup {completed}/{total}",
+    "title": "Your Pro Studio trial",
+    "body": "You have every Pro Studio feature until <strong>{date}</strong>. After that your studio moves to the free Starter plan — your data stays, but Pro-only features will be limited.",
+    "codePrompt": "Have a code from the aka Move team?",
+    "codePlaceholder": "Enter code",
+    "apply": "Apply",
+    "applying": "Applying…",
+    "plansSoon": "Choose a plan — coming soon",
+    "plansSoonTitle": "Plans & billing are coming soon"
+  },
+  "staffBlocked": {
+    "title": "Ask your studio admin for access",
+    "body": "<strong>{studio}</strong> is on the Starter plan, which only includes admin accounts. To use the dashboard again, ask an admin at your studio to move to the Studio plan or higher.",
+    "yourStudio": "Your studio",
+    "checking": "Checking…",
+    "checkAgain": "My admin upgraded — check again",
+    "goTo": "Go to {studio}",
+    "logOut": "Log out"
+  },
+  "accessDenied": {
+    "pageTitle": "Access restricted",
+    "title": "This page is for studio admins",
+    "description": "Your role doesn't include access to this section. If you need it, ask a studio admin to change your role in Settings → Team.",
+    "back": "Back to dashboard"
+  },
+  "auth": {
+    "home": "aka Move home",
+    "or": "or",
+    "signin": {
+      "title": "Welcome back",
+      "subtitle": "Sign in to your studio.",
+      "submit": "Sign in",
+      "submitting": "Signing in…"
+    },
+    "signup": {
+      "title": "Create your account",
+      "subtitle": "Start running your studio from one place.",
+      "submit": "Create account",
+      "submitting": "Creating account…"
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "subtitle": "We'll email you a link to choose a new one.",
+      "submit": "Send reset link",
+      "submitting": "Sending…"
+    },
+    "errors": {
+      "emailNotConfirmed": "Confirm your email before signing in — check your inbox for the link.",
+      "invalidCredentials": "That email and password don't match. If you signed up with Google, use “Continue with Google”.",
+      "accountExists": "An account with this email already exists. Sign in instead, or use “Continue with Google” if that's how you joined."
+    },
+    "supabaseErrors": {
+      "same_password": "Choose a password different from your current one.",
+      "weak_password": "That password is too weak. Try a longer one.",
+      "over_email_send_rate_limit": "Too many emails sent. Wait a few minutes and try again.",
+      "over_request_rate_limit": "Too many attempts. Wait a few minutes and try again.",
+      "email_address_invalid": "That email address isn't valid.",
+      "signup_disabled": "New sign-ups are turned off right now.",
+      "fallback": "{message}"
+    },
+    "checkEmail": {
+      "title": "Check your email",
+      "signup": "We sent a confirmation link to {email}. Open it to finish creating your account.",
+      "forgot": "If an account exists for {email}, a password reset link is on its way."
+    },
+    "backToSignIn": "Back to sign in",
+    "haveAccount": "Already have an account?",
+    "newHere": "New to aka Move?",
+    "createAccountLink": "Create an account",
+    "google": "Continue with Google",
+    "forgotLink": "Forgot password?",
+    "fields": {
+      "name": "Your name",
+      "nameRequired": "Enter your name",
+      "email": "Email",
+      "emailRequired": "Enter your email",
+      "password": "Password",
+      "passwordRequired": "Enter your password",
+      "passwordMin": "Use at least {min} characters"
+    },
+    "resend": {
+      "sent": "Sent — check your inbox (and spam folder).",
+      "prompt": "Didn't get it?",
+      "sending": "Sending…",
+      "action": "Resend confirmation email",
+      "error": "Couldn't send — try again in a minute."
+    },
+    "reset": {
+      "expiredTitle": "This link has expired",
+      "expiredBody": "Reset links work once and expire after an hour. Request a new one from the sign-in page.",
+      "title": "Choose a new password",
+      "newPassword": "New password",
+      "newPasswordRequired": "Enter a new password",
+      "confirm": "Confirm new password",
+      "confirmRequired": "Re-enter the new password",
+      "mismatch": "Passwords don't match",
+      "save": "Save password",
+      "saving": "Saving…"
+    }
+  },
+  "pricing": {
+    "price": {
+      "free": "Free",
+      "letsTalk": "Let's talk"
+    },
+    "cadence": {
+      "forever": "forever",
+      "perMonth": "/month"
+    },
+    "intervalSuffix": {
+      "month": "/month",
+      "year": "/year"
+    },
+    "perInterval": "{price}/{interval, select, year {year} other {month}}",
+    "caps": {
+      "starter": "Up to 25 students",
+      "studio": "Up to 100 monthly active students",
+      "proStudio": "Up to 500 monthly active students",
+      "seriousBusiness": "500+ monthly active students"
+    },
+    "features": {
+      "students": "Students",
+      "payments": "Payments",
+      "classes": "Classes",
+      "everythingInStarter": "Everything in Starter",
+      "periods": "Periods",
+      "autoPeriods": "Automatic monthly periods",
+      "reporting": "Reporting",
+      "roles": "Roles",
+      "everythingInStudio": "Everything in Studio",
+      "notes": "Notes",
+      "privateLessons": "Private Lessons",
+      "locations": "Locations",
+      "instructors": "Instructors",
+      "events": "Events",
+      "everythingInProStudio": "Everything in Pro Studio",
+      "builtAround": "Built around your studio"
+    },
+    "toggle": {
+      "label": "Billing period",
+      "month": "Monthly",
+      "year": "Yearly",
+      "save": "Save {percent}%"
+    }
+  },
+  "timezones": {
+    "indianapolis": "Eastern - Indiana (Indianapolis)",
+    "newYork": "Eastern (New York)",
+    "chicago": "Central (Chicago)",
+    "denver": "Mountain (Denver)",
+    "phoenix": "Mountain - No DST (Phoenix)",
+    "losAngeles": "Pacific (Los Angeles)",
+    "anchorage": "Alaska (Anchorage)",
+    "honolulu": "Hawaii (Honolulu)",
+    "elSalvador": "Central America (El Salvador)"
+  },
+  "onboarding": {
+    "notReady": "Not ready yet? Back to home",
+    "title": "Create your studio",
+    "subtitle": "You're not part of a studio yet. Set one up to get started.",
+    "staffLink": "I'm a staff member joining an existing studio",
+    "studioName": "Studio Name",
+    "studioNameRequired": "Studio name is required",
+    "studioNamePlaceholder": "Downtown Dance Studio",
+    "whereTitle": "Where do you teach?",
+    "whereHint": "Gets your studio ready for its first class schedule. You can change both later.",
+    "timezone": "Timezone",
+    "timezoneRequired": "Timezone is required",
+    "timezoneHint": "Decides when an event's day-of price applies.",
+    "firstLocation": "First location",
+    "firstLocationPlaceholder": "Main Studio",
+    "locationNameRequired": "Give this location a name",
+    "address": "Address",
+    "addressPlaceholder": "123 Main St, Indianapolis, IN 46201",
+    "addressRequired": "Address is required for a location",
+    "locationHint": "Optional — each location gets its own class schedule. You can add more, or skip this for now, from the dashboard.",
+    "trial": {
+      "free": "Free for {days} days",
+      "title": "Try Pro Studio, on us",
+      "body": "Every feature aka Move has, for up to 500 monthly active students. After {days} days you'll move to the free Starter plan — or pick a plan whenever you're ready.",
+      "noCard": "No credit card required",
+      "nothingToCancel": "Nothing to cancel",
+      "codeLabel": "Trial code",
+      "codePlaceholder": "Code from the aka Move team",
+      "codePrompt": "Have a code from the aka Move team?"
+    },
+    "pickPlan": "Already know what you need? Pick a plan",
+    "plan": "Plan",
+    "planRequired": "Plan is required",
+    "trialUsed": "You've already used your free trial.",
+    "planHint": "Starter is free. For Studio or Pro Studio you'll enter payment details on the next step, on Stripe's secure checkout.",
+    "submit": {
+      "openingCheckout": "Opening checkout…",
+      "creating": "Creating…",
+      "startTrial": "Start my free trial",
+      "continueToPayment": "Continue to payment",
+      "create": "Create Studio"
+    },
+    "staffDialog": {
+      "title": "Ask your studio's admin to invite you",
+      "body": "Staff accounts are added by an existing admin, not created here — that keeps your studio's roster under their control.",
+      "steps": "Ask your admin to open <strong>Settings → Manage Team</strong> in aka Move and invite <strong>{email}</strong>. Once they do, just log in again with that same email and you'll land straight in their studio.",
+      "yourEmail": "the email you signed in with",
+      "ok": "Got it"
+    }
+  },
+  "weekdays": {
+    "one": {
+      "Monday": "Monday",
+      "Tuesday": "Tuesday",
+      "Wednesday": "Wednesday",
+      "Thursday": "Thursday",
+      "Friday": "Friday",
+      "Saturday": "Saturday",
+      "Sunday": "Sunday"
+    },
+    "many": {
+      "Monday": "Mondays",
+      "Tuesday": "Tuesdays",
+      "Wednesday": "Wednesdays",
+      "Thursday": "Thursdays",
+      "Friday": "Fridays",
+      "Saturday": "Saturdays",
+      "Sunday": "Sundays"
+    }
+  },
+  "home": {
+    "title": "Today",
+    "titleWithDate": "Today · {date}",
+    "viewAll": "View all",
+    "loadError": "Couldn't load this.",
+    "tryAgain": "Try again",
+    "todaysClasses": {
+      "title": "Today's classes",
+      "subtitle": "{scope, select, location_period {{day} at {where} · {period}} location {{day} at {where}} period {{day} · {period}} other {{day}}}",
+      "enrolled": "{count} enrolled",
+      "addFirstPeriod": "Add your first period",
+      "noneScheduled": "No classes are scheduled yet. Classes show up here once a period has a weekly schedule.",
+      "addNextPeriod": "Add the next period",
+      "noPeriodRunning": "No period is running today. {period} ran {start} – {end}.",
+      "noClassesToday": "{scope, select, location {No classes on {days} at {where}.} other {No classes on {days}.}}",
+      "periodReport": "Period report",
+      "allClasses": "All classes"
+    },
+    "recentPayments": {
+      "title": "Recent payments",
+      "empty": "No payments yet. Record one from a student's row in Students."
+    },
+    "pendingNotes": {
+      "title": "Pending notes",
+      "waiting": "{count} waiting",
+      "open": "Open notes",
+      "empty": "All caught up — no pending notes."
+    },
+    "upcomingEvents": {
+      "title": "Upcoming events",
+      "add": "Add an event",
+      "empty": "No upcoming events.",
+      "recordPayment": "Record payment"
+    },
+    "lessonsLow": {
+      "title": "Private lessons running low",
+      "subtitle": "Students to remind about a new block",
+      "empty": "Every active block has at least 2 lessons left.",
+      "unnamed": "Unnamed student",
+      "with": "with {instructor}",
+      "left": "{count, plural, =0 {None left} other {# left}}"
+    },
+    "students": {
+      "title": "Students",
+      "subtitle": "Active means enrolled in the current period",
+      "onRoster": "<n>{count}</n> on the roster"
+    }
+  },
+  "tours": {
+    "staffWelcome": {
+      "s1": {
+        "title": "Welcome to aka Move",
+        "body": "Here's a quick look at where things live. You can replay this any time from the ? button at the top of each page."
+      },
+      "s2": {
+        "title": "Students",
+        "body": "Look up students, add new ones and see which classes they're in."
+      },
+      "s3": {
+        "title": "Payments",
+        "body": "Record what students pay for a period or event, and look up their payment history."
+      },
+      "s4": {
+        "title": "Events",
+        "body": "Workshops and socials. Take event payments here — the day-of price applies automatically on the day."
+      },
+      "s5": {
+        "title": "Notes",
+        "body": "Notes left about students. The badge counts the ones still pending."
+      },
+      "s6": {
+        "title": "Add a note from anywhere",
+        "body": "Jot down something about a student without leaving the page you're on."
+      }
+    },
+    "settings": {
+      "s1": {
+        "title": "Default prices",
+        "body": "The price options students can pay for a period (e.g. 1 class, 2 classes, unlimited). Every new period starts with these — you can still change them per period."
+      },
+      "s2": {
+        "title": "Private lesson studio fee",
+        "body": "What the studio keeps from each private lesson. It's taken out of the instructor's pay in the private lesson reports."
+      },
+      "s3": {
+        "title": "Timezone",
+        "body": "Decides what counts as “the day of” an event, so the day-of price kicks in at the right time."
+      },
+      "s4": {
+        "title": "Your team",
+        "body": "Invite staff and other admins. Staff can manage students, payments and events; admins can also change periods, locations and settings."
+      }
+    },
+    "locations": {
+      "s1": {
+        "title": "Locations",
+        "body": "Each studio space you teach in is a location. When you build a period, you set a separate weekly schedule for every active location."
+      },
+      "s2": {
+        "title": "Add a location",
+        "body": "Give it a name and address. Capacity and notes are optional."
+      },
+      "s3": {
+        "title": "Active or inactive",
+        "body": "Inactive locations stop appearing in new period schedules, but their past schedules and history are kept."
+      },
+      "s4": {
+        "title": "Location picker",
+        "body": "Switch which location the dashboard is showing."
+      }
+    },
+    "classes": {
+      "s1": {
+        "title": "How classes work",
+        "body": "A class type is a track, like Salsa. Its classes are the levels in order: Salsa 1 → Salsa 2 → Salsa 3. Periods schedule these classes at your locations."
+      },
+      "s2": {
+        "title": "Create and order classes",
+        "body": "Add class types and their levels here, and drag levels into order."
+      },
+      "s3": {
+        "title": "Schedule and rosters",
+        "body": "When and where each class meets this period, and how many students paid for it. Open a class to see its students. Who paid for what is under Payments → Enrollments."
+      }
+    },
+    "classesUpdate": {
+      "s1": {
+        "title": "1. Create a class type",
+        "body": "Start with the track, e.g. “Salsa” or “Bachata”."
+      },
+      "s2": {
+        "title": "2. Pick it to add levels",
+        "body": "Choose a class type to see its levels and add new ones, like Salsa level 1."
+      },
+      "s3": {
+        "title": "3. Order matters",
+        "body": "Drag levels into order, then click Save — new levels aren't kept until you do. When you create a new period, each scheduled class moves up to the next level in this list."
+      }
+    },
+    "periods": {
+      "s1": {
+        "title": "Periods",
+        "body": "A period is one session of classes, like “May 2026”. Students pay per period, and each period has its own prices and weekly schedule."
+      },
+      "s2": {
+        "title": "Start a new period",
+        "body": "Set the dates and prices, then add classes to each location's schedule. After your first one, the previous schedule is copied over for you."
+      },
+      "s3": {
+        "title": "Reporting",
+        "body": "Revenue and enrollment for the period, class by class."
+      }
+    },
+    "periodForm": {
+      "s1": {
+        "title": "Name and dates",
+        "body": "Name it after the session, like “May 2026”."
+      },
+      "s2": {
+        "title": "Prices",
+        "body": "Filled in from your default prices in Settings. Change them here just for this period."
+      },
+      "s3": {
+        "title": "Weekly schedule",
+        "body": "One tab per active location. Add a class for each day and time it runs at that location."
+      }
+    },
+    "students": {
+      "s1": {
+        "title": "Add a student",
+        "body": "Create a student record with their contact details."
+      },
+      "s2": {
+        "title": "Find anyone fast",
+        "body": "Search by name or phone number."
+      },
+      "s3": {
+        "title": "Student list",
+        "body": "Open a student to see their details and the classes they're in."
+      }
+    },
+    "payments": {
+      "s1": {
+        "title": "Find a payment",
+        "body": "Search by student name, phone number or payment method."
+      },
+      "s2": {
+        "title": "Payment history",
+        "body": "Every payment students have made. From here you can open a student's full payment history or edit a payment."
+      }
+    },
+    "events": {
+      "s1": {
+        "title": "Create an event",
+        "body": "Workshops, socials and other one-offs. Each has an advance price and a day-of price."
+      },
+      "s2": {
+        "title": "Find an event",
+        "body": "Search by event name."
+      },
+      "s3": {
+        "title": "Take payments",
+        "body": "Use an event's payment button to record who paid. The day-of price applies automatically on the day of the event."
+      }
+    }
+  },
+  "setup": {
+    "title": "Get your studio ready",
+    "subtitle": "Each step builds on the one before — your first period needs prices, a location and classes to schedule.",
+    "show": "Show",
+    "hide": "Hide",
+    "close": "Close setup checklist",
+    "closeHint": "Close — reopen it any time from the ? menu",
+    "progressLabel": "Setup progress",
+    "progress": "{completed} of {total} done",
+    "steps": {
+      "settings": {
+        "title": "Set your default class prices",
+        "description": "The price options students can pay for a period. Every new period starts with them.",
+        "action": "Open Settings"
+      },
+      "locations": {
+        "title": "Add your first location",
+        "description": "The studio space(s) where you teach. Each period gets its own schedule per location.",
+        "action": "Add location"
+      },
+      "classes": {
+        "title": "Create your classes and levels",
+        "description": "Make a class type (e.g. Salsa) and its levels in order: Salsa 1, Salsa 2, and so on.",
+        "action": "Set up classes"
+      },
+      "periods": {
+        "title": "Create your first period",
+        "description": "A period is one session of classes, like “May 2026”. Set its dates and build the weekly schedule.",
+        "action": "Create period"
+      },
+      "team": {
+        "title": "Invite your team",
+        "description": "Optional — add staff who take payments and check in students.",
+        "action": "Invite team"
+      }
+    }
+  },
+  "help": {
+    "label": "Help",
+    "tour": "Show me around this page",
+    "glossary": "Glossary",
+    "setup": "Studio setup ({completed}/{total})"
+  },
+  "glossary": {
+    "title": "Glossary",
+    "description": "The words aka Move uses, in plain language.",
+    "setup": {
+      "heading": "Setting up your studio",
+      "period": {
+        "term": "Period",
+        "definition": "One session of classes with a start and end date, like “May 2026”. Students pay per period, and each period has its own prices and weekly schedule."
+      },
+      "location": {
+        "term": "Location",
+        "definition": "A studio space where you teach. Each period has a separate schedule for every active location. Inactive locations keep their history but stop showing up in new schedules."
+      },
+      "classType": {
+        "term": "Class type",
+        "definition": "A track of classes, like Salsa or Bachata. It holds that track's levels in order."
+      },
+      "classLevel": {
+        "term": "Class (level)",
+        "definition": "One step in a class type, like Salsa 2. Its position in the class type decides what comes next."
+      },
+      "schedule": {
+        "term": "Schedule",
+        "definition": "Which classes run at each location during a period, and on which day and time. A new period copies the last period's schedule and moves each class up one level, so students continue where they left off."
+      },
+      "defaultPrices": {
+        "term": "Default prices",
+        "definition": "The price options set in Settings. They fill in every new period automatically, and can be changed per period."
+      }
+    },
+    "daily": {
+      "heading": "Day to day",
+      "payment": {
+        "term": "Payment",
+        "definition": "What a student paid for a period and the classes it covers. Event payments are recorded on the event itself."
+      },
+      "credit": {
+        "term": "Credit",
+        "definition": "Money kept on a student's account to put toward future payments. Added and applied from the payment form."
+      },
+      "event": {
+        "term": "Event",
+        "definition": "A one-off workshop or social. It has an advance price and a day-of price; the day-of price applies on the date of the event, in the studio's timezone."
+      },
+      "privateLesson": {
+        "term": "Private lesson",
+        "definition": "A one-on-one lesson with an instructor, separate from period classes. The studio fee from Settings is taken out of the instructor's pay in the private lesson reports."
+      },
+      "notes": {
+        "term": "Notes",
+        "definition": "Notes about a student, visible to the whole team. Notes not yet marked complete are counted in the sidebar."
+      }
+    },
+    "team": {
+      "heading": "Your team",
+      "admin": {
+        "term": "Admin",
+        "definition": "Can do everything, including periods, locations, instructors, private lessons, settings and inviting the team."
+      },
+      "staff": {
+        "term": "Staff",
+        "definition": "Manages students, classes, payments, events and notes day to day, but can't change the studio setup."
+      }
+    }
+  },
+  "tenantErrors": {
+    "trial_already_used": "You've already used your free trial — pick a plan to continue.",
+    "invalid_trial_code": "That code isn't valid or has expired.",
+    "trial_code_already_applied": "A code has already been applied to this studio.",
+    "trial_code_too_short": "That code wouldn't extend your trial past today.",
+    "no_trial": "This studio isn't on a trial.",
+    "not_a_downgrade": "That plan isn't lower than your current one. Upgrades open once online billing is live.",
+    "invalid_plan": "That plan doesn't exist.",
+    "has_subscription": "Your plan is billed through Stripe, so changes apply at the end of your billing period. Use the plan cards to switch.",
+    "not_tenant_admin": "Only studio admins can change the plan.",
+    "create_failed": "Failed to create your studio, please try again.",
+    "redeem_failed": "Couldn't apply that code, please try again.",
+    "change_plan_failed": "Couldn't change your plan. Check your connection and try again."
   }
 }

@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -24,13 +25,8 @@ import SettingsTabs from "@/app/components/membership/SettingsTabs";
 import IntervalToggle from "@/app/components/membership/IntervalToggle";
 import UpgradeDialog from "@/app/components/membership/UpgradeDialog";
 import CancelMembershipDialog from "@/app/components/membership/CancelMembershipDialog";
-import {
-  PLANS,
-  getPlan,
-  featuresLost,
-  pricePerInterval,
-  toDate,
-} from "@/app/components/membership/plans";
+import { toDate } from "@/app/components/membership/plans";
+import { usePlans } from "@/app/components/membership/usePlans";
 import { hasLiveSubscription, planChangeKind } from "@/lib/billing/catalog.mjs";
 import { formatDate } from "@/app/components/utils/utils";
 import { cn } from "@/app/components/ui/utils/cn";
@@ -106,6 +102,8 @@ function PlanCard({ plan, interval, current, badge, action }) {
 }
 
 function Membership() {
+  const { plans: PLANS, getPlan, featuresLost, pricePerInterval } = usePlans();
+  const tErrors = useTranslations("tenantErrors");
   const router = useRouter();
   const { activeTenant, refreshTenants } = useActiveTenant();
   const tenantId = activeTenant?.id;
@@ -259,7 +257,7 @@ function Membership() {
     const target = downgradeTarget;
     if (!subscribed) {
       const { tenant, error } = await downgradeTenantPlan(tenantId, target.value);
-      if (!tenant) return toast(error, "error");
+      if (!tenant) return toast(tErrors(error), "error");
       await refreshAll();
       return toast(`Your studio is now on ${target.name}.`);
     }

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { PageHeader } from "@/app/components/ui/PageHeader";
 import { useActiveTenant } from "@/app/context/TenantContext";
 import SetupChecklist from "../components/onboarding/SetupChecklist";
@@ -20,6 +21,8 @@ import { CardRowsSkeleton, HomeCard } from "../components/home/HomeCard";
 // Dashboard home: what's happening at the studio today, for admins and
 // staff alike. Admins also get setup progress and money/roster signals.
 function Dashboard() {
+  const t = useTranslations("home");
+  const locale = useLocale();
   const { activeTenant } = useActiveTenant();
   const isAdmin = activeTenant?.role === "admin";
   const [today, setToday] = useState(null);
@@ -33,7 +36,7 @@ function Dashboard() {
   useEffect(() => {
     let active = true;
     (async () => {
-      const day = await getStudioToday();
+      const day = await getStudioToday(locale);
       const [periodInfo, locs] = await Promise.all([
         getCurrentPeriod(day.date),
         getAllLocations(),
@@ -46,11 +49,11 @@ function Dashboard() {
     return () => {
       active = false;
     };
-  }, [activeTenant?.id]);
+  }, [activeTenant?.id, locale]);
 
   return (
     <>
-      <PageHeader title={today ? `Today · ${today.label}` : "Today"} />
+      <PageHeader title={today ? t("titleWithDate", { date: today.label }) : t("title")} />
       <div className="mx-auto max-w-6xl px-4 py-6">
         {isAdmin && <SetupChecklist />}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -63,7 +66,7 @@ function Dashboard() {
                 isAdmin={isAdmin}
               />
             ) : (
-              <HomeCard title="Today's classes">
+              <HomeCard title={t("todaysClasses.title")}>
                 <CardRowsSkeleton rows={4} />
               </HomeCard>
             )}

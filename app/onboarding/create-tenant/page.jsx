@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useForm, Controller } from "react-hook-form";
+import { useTranslations } from "next-intl";
 import { Check, LogOut, Sparkles } from "lucide-react";
 import supabase, { getUser } from "@/lib/supabase/client";
 import {
@@ -10,12 +11,12 @@ import {
   createTenantAndBecomeAdmin,
   hasUsedTrial,
 } from "@/api/tenant/tenant";
-import { saveTimezone, guessTimezone, TIMEZONE_OPTIONS } from "@/api/settings/settings";
+import { saveTimezone, guessTimezone } from "@/api/settings/settings";
+import { useTimezoneOptions } from "@/app/components/utils/useTimezoneOptions";
 import { createLocation } from "@/api/location/location";
 import { startCheckout } from "@/api/billing/billing";
-import { PLANS } from "@/app/components/membership/plans";
 import IntervalToggle from "@/app/components/membership/IntervalToggle";
-import { pricingTiers } from "@/app/components/landing/sectionsData";
+import { usePlans, usePricingTiers } from "@/app/components/membership/usePlans";
 import LoadingScreen from "@/app/components/LoadingScreen";
 import { Toast } from "@/app/components/ui/Toast";
 import { Button } from "@/app/components/ui/Button";
@@ -30,25 +31,29 @@ import {
 } from "@/app/components/ui/Dialog";
 import { cn } from "@/app/components/ui/utils/cn";
 
-// Self-serve signup only offers the three plans a studio can pick
-// itself — "Serious Business" is a sales-contact tier. PLANS is built from
-// the marketing page's pricingTiers and the billing catalog, so prices
-// and copy match the public site and Stripe.
-const SIGNUP_PLANS = PLANS;
-
 // Keep in sync with v_trial_days in create_tenant_and_admin (migration 011).
 const TRIAL_DAYS = 14;
 
-// The trial is Pro Studio, so list every feature it unlocks outright
-// instead of Pro's "Everything in Studio" shorthand.
-const TRIAL_TIER = pricingTiers.find((tier) => tier.name === "Pro Studio");
-const TRIAL_FEATURES = pricingTiers
-  .slice(0, pricingTiers.indexOf(TRIAL_TIER) + 1)
-  .flatMap((tier) => tier.features)
-  .filter((feature) => !feature.startsWith("Everything in"));
-
 function CreateTenant() {
   const router = useRouter();
+  const t = useTranslations("onboarding");
+  const tErrors = useTranslations("tenantErrors");
+  const tPricing = useTranslations("pricing");
+  const timezoneOptions = useTimezoneOptions();
+  // Self-serve signup only offers the three plans a studio can pick
+  // itself — "Serious Business" is a sales-contact tier. The plans are
+  // built from the marketing page's pricing tiers and the billing
+  // catalog, so prices and copy match the public site and Stripe.
+  const { plans: SIGNUP_PLANS, intervalPrice } = usePlans();
+  const pricingTiers = usePricingTiers();
+  // The trial is Pro Studio, so list every feature it unlocks outright
+  // instead of Pro's "Everything in Studio" shorthand.
+  const trialTierIndex = pricingTiers.findIndex((tier) => tier.id === "proStudio");
+  const TRIAL_TIER = pricingTiers[trialTierIndex];
+  const TRIAL_FEATURES = pricingTiers
+    .slice(0, trialTierIndex + 1)
+    .flatMap((tier) => tier.featureKeys.map((key, i) => ({ key, label: tier.features[i] })))
+    .filter((feature) => !feature.key.startsWith("everythingIn"));
   const [checkingAccess, setCheckingAccess] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [alert, setAlert] = useState({ text: "", severity: "" });
@@ -124,7 +129,7 @@ function CreateTenant() {
 
     if (!tenant) {
       setSubmitting(false);
-      setAlert({ text: error, severity: "error" });
+      setAlert({ text: tErrors(error), severity: "error" });
       return;
     }
 
@@ -175,7 +180,7 @@ function CreateTenant() {
     <div className="flex min-h-screen flex-col">
       <header className="flex items-center justify-between border-b border-brand-dark/10 bg-white px-4 py-3 sm:px-6">
         <div className="flex items-center gap-2">
-          <Image src="/images/am_logo.png" width={28} height={28} alt="aka Move Logo" />
+          <Image src="/images/am_logo.png" width={28} height={28} alt="aka Move" />
           <span className="text-sm font-semibold text-brand-dark">aka Move</span>
         </div>
         <button
@@ -184,7 +189,7 @@ function CreateTenant() {
           className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm text-brand-dark/60 hover:bg-brand-dark/5 hover:text-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
         >
           <LogOut className="h-4 w-4" />
-          Not ready yet? Back to home
+          {t("notReady")}
         </button>
       </header>
 
@@ -199,10 +204,10 @@ function CreateTenant() {
         )}
         <div className="w-full rounded-lg border border-brand-dark/10 bg-white p-6 shadow-sm md:p-8">
           <h1 className="text-center text-2xl font-semibold text-brand-dark">
-            Create your studio
+            {t("title")}
           </h1>
           <p className="mt-2 text-center text-sm text-brand-dark/60">
-            You&apos;re not part of a studio yet. Set one up to get started.
+            {t("subtitle")}
           </p>
           <p className="mt-3 text-center text-sm">
             <button
@@ -210,76 +215,74 @@ function CreateTenant() {
               onClick={() => setStaffDialogOpen(true)}
               className="rounded font-medium text-brand-pink-deep underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink focus-visible:ring-offset-2"
             >
-              I&apos;m a staff member joining an existing studio
+              {t("staffLink")}
             </button>
           </p>
           <form onSubmit={handleSubmit(onSubmit)} className="mt-6">
             <div className="border-t border-brand-dark/10 pt-6">
               <TextInput
                 property="name"
-                label="Studio Name"
+                label={t("studioName")}
                 errors={errors}
                 control={control}
-                required="Studio name is required"
-                placeholder="Downtown Dance Studio"
+                required={t("studioNameRequired")}
+                placeholder={t("studioNamePlaceholder")}
               />
             </div>
 
             <div className="mt-6 space-y-4">
               <div>
                 <h2 className="text-sm font-semibold text-brand-dark">
-                  Where do you teach?
+                  {t("whereTitle")}
                 </h2>
                 <p className="mt-0.5 text-xs text-brand-dark/50">
-                  Gets your studio ready for its first class schedule. You can
-                  change both later.
+                  {t("whereHint")}
                 </p>
               </div>
               <div className="max-w-sm">
                 <Select
                   property="timezone"
-                  label="Timezone"
+                  label={t("timezone")}
                   control={control}
                   errors={errors}
-                  required="Timezone is required"
-                  options={TIMEZONE_OPTIONS}
+                  required={t("timezoneRequired")}
+                  options={timezoneOptions}
                 />
                 <p className="mt-1 text-xs text-brand-dark/50">
-                  Decides when an event&apos;s day-of price applies.
+                  {t("timezoneHint")}
                 </p>
               </div>
               <div>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <TextInput
                     property="locationName"
-                    label="First location"
+                    label={t("firstLocation")}
                     errors={errors}
                     control={control}
-                    placeholder="Main Studio"
+                    placeholder={t("firstLocationPlaceholder")}
                     rules={{
                       validate: (value, values) =>
                         !!value.trim() ||
                         !values.locationAddress.trim() ||
-                        "Give this location a name",
+                        t("locationNameRequired"),
                     }}
                   />
                   <TextInput
                     property="locationAddress"
-                    label="Address"
+                    label={t("address")}
                     errors={errors}
                     control={control}
-                    placeholder="123 Main St, Indianapolis, IN 46201"
+                    placeholder={t("addressPlaceholder")}
                     rules={{
                       validate: (value, values) =>
                         !!value.trim() ||
                         !values.locationName.trim() ||
-                        "Address is required for a location",
+                        t("addressRequired"),
                     }}
                   />
                 </div>
                 <p className="mt-1 text-xs text-brand-dark/50">
-                  Optional — each location gets its own class schedule. You
-                  can add more, or skip this for now, from the dashboard.
+                  {t("locationHint")}
                 </p>
               </div>
             </div>
@@ -290,19 +293,17 @@ function CreateTenant() {
                   <div className="rounded-lg border-2 border-brand-pink bg-brand-cream/40 p-5">
                     <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-brand-pink-deep">
                       <Sparkles className="h-3.5 w-3.5" />
-                      Free for {TRIAL_DAYS} days
+                      {t("trial.free", { days: TRIAL_DAYS })}
                     </p>
                     <h2 className="mt-1 text-lg font-semibold text-brand-dark">
-                      Try Pro Studio, on us
+                      {t("trial.title")}
                     </h2>
                     <p className="mt-1 text-sm text-brand-dark/70">
-                      Every feature aka Move has, for up to 500 monthly active
-                      students. After {TRIAL_DAYS} days you&apos;ll move to the free
-                      Starter plan — or pick a plan whenever you&apos;re ready.
+                      {t("trial.body", { days: TRIAL_DAYS })}
                     </p>
 
                     <div className="mt-3 flex flex-wrap gap-2">
-                      {["No credit card required", TRIAL_TIER.cap, "Nothing to cancel"].map(
+                      {[t("trial.noCard"), TRIAL_TIER.cap, t("trial.nothingToCancel")].map(
                         (pill) => (
                           <span
                             key={pill}
@@ -317,14 +318,14 @@ function CreateTenant() {
                     <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-3">
                       {TRIAL_FEATURES.map((feature) => (
                         <li
-                          key={feature}
+                          key={feature.key}
                           className="flex items-start gap-1.5 text-sm text-brand-dark/80"
                         >
                           <Check
                             className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-pink-deep"
                             strokeWidth={2.5}
                           />
-                          <span>{feature}</span>
+                          <span>{feature.label}</span>
                         </li>
                       ))}
                     </ul>
@@ -333,10 +334,10 @@ function CreateTenant() {
                       {showCodeInput ? (
                         <TextInput
                           property="trialCode"
-                          label="Trial code"
+                          label={t("trial.codeLabel")}
                           errors={errors}
                           control={control}
-                          placeholder="Code from the aka Move team"
+                          placeholder={t("trial.codePlaceholder")}
                           parse={(value) => value.toUpperCase()}
                         />
                       ) : (
@@ -345,7 +346,7 @@ function CreateTenant() {
                           onClick={() => setShowCodeInput(true)}
                           className="rounded text-sm font-medium text-brand-pink-deep underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
                         >
-                          Have a code from the aka Move team?
+                          {t("trial.codePrompt")}
                         </button>
                       )}
                     </div>
@@ -355,7 +356,7 @@ function CreateTenant() {
                 <Switch
                   property="pickPlan"
                   control={control}
-                  label="Already know what you need? Pick a plan"
+                  label={t("pickPlan")}
                   className={startingTrial ? "mt-4" : ""}
                 />
               </div>
@@ -364,12 +365,11 @@ function CreateTenant() {
             {!startingTrial && (
               <div className="mt-6">
                 <span className="mb-1 block text-sm font-medium text-brand-dark">
-                  Plan*
+                  {t("plan")}*
                 </span>
                 <p className="mb-3 text-xs text-brand-dark/50">
-                  {trialUsed && "You've already used your free trial. "}
-                  Starter is free. For Studio or Pro Studio you&apos;ll enter payment
-                  details on the next step, on Stripe&apos;s secure checkout.
+                  {trialUsed && `${t("trialUsed")} `}
+                  {t("planHint")}
                 </p>
                 <IntervalToggle
                   value={interval}
@@ -379,11 +379,11 @@ function CreateTenant() {
                 <Controller
                   name="plan"
                   control={control}
-                  rules={{ required: "Plan is required" }}
+                  rules={{ required: t("planRequired") }}
                   render={({ field }) => (
                     <div
                       role="radiogroup"
-                      aria-label="Plan"
+                      aria-label={t("plan")}
                       className="grid grid-cols-1 gap-3 sm:grid-cols-3"
                     >
                       {SIGNUP_PLANS.map((plan) => {
@@ -421,17 +421,17 @@ function CreateTenant() {
                               <span className="text-xl font-semibold text-brand-dark">
                                 {plan.monthlyPrice == null
                                   ? plan.priceLabel
-                                  : `$${(interval === "year" ? plan.yearlyPrice : plan.monthlyPrice).toLocaleString("en-US")}`}
+                                  : intervalPrice(plan, interval)}
                               </span>
                               <span className="text-xs text-brand-dark/50">
-                                {plan.monthlyPrice == null ? plan.cadence : `/${interval}`}
+                                {plan.monthlyPrice == null ? plan.cadence : tPricing(`intervalSuffix.${interval}`)}
                               </span>
                             </p>
                             <p className="mt-0.5 text-xs text-brand-dark/50">{plan.cap}</p>
                             <ul className="mt-3 space-y-1.5">
-                              {plan.features.map((feature) => (
+                              {plan.features.map((feature, i) => (
                                 <li
-                                  key={feature}
+                                  key={plan.featureKeys[i]}
                                   className="flex items-start gap-1.5 text-xs text-brand-dark/70"
                                 >
                                   <Check
@@ -458,13 +458,13 @@ function CreateTenant() {
               <Button type="submit" disabled={submitting}>
                 {submitting
                   ? payingNow
-                    ? "Opening checkout…"
-                    : "Creating…"
+                    ? t("submit.openingCheckout")
+                    : t("submit.creating")
                   : startingTrial
-                    ? "Start my free trial"
+                    ? t("submit.startTrial")
                     : payingNow
-                      ? "Continue to payment"
-                      : "Create Studio"}
+                      ? t("submit.continueToPayment")
+                      : t("submit.create")}
               </Button>
             </div>
           </form>
@@ -473,27 +473,16 @@ function CreateTenant() {
 
       <Dialog open={staffDialogOpen} onOpenChange={setStaffDialogOpen}>
         <DialogContent>
-          <DialogTitle>Ask your studio&apos;s admin to invite you</DialogTitle>
-          <p className="text-sm text-brand-dark/70">
-            Staff accounts are added by an existing admin, not created here —
-            that keeps your studio&apos;s roster under their control.
-          </p>
+          <DialogTitle>{t("staffDialog.title")}</DialogTitle>
+          <p className="text-sm text-brand-dark/70">{t("staffDialog.body")}</p>
           <p className="mt-3 text-sm text-brand-dark/70">
-            Ask your admin to open{" "}
-            <span className="font-medium text-brand-dark">
-              Settings → Manage Team
-            </span>{" "}
-            in aka Move and invite{" "}
-            {userEmail ? (
-              <span className="font-medium text-brand-dark">{userEmail}</span>
-            ) : (
-              "the email you signed in with"
-            )}
-            . Once they do, just log in again with that same email and
-            you&apos;ll land straight in their studio.
+            {t.rich("staffDialog.steps", {
+              email: userEmail || t("staffDialog.yourEmail"),
+              strong: (chunks) => <span className="font-medium text-brand-dark">{chunks}</span>,
+            })}
           </p>
           <DialogActions>
-            <Button onClick={() => setStaffDialogOpen(false)}>Got it</Button>
+            <Button onClick={() => setStaffDialogOpen(false)}>{t("staffDialog.ok")}</Button>
           </DialogActions>
         </DialogContent>
       </Dialog>

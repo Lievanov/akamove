@@ -56,7 +56,13 @@ store a paid-through date, remind them before it ends, and each payment moves it
 - [x] Translate the UI kit (`app/components/ui/`): DatePicker, Pagination, Combobox empty
       states, Dialog close labels, Toast/Alert defaults
 - [ ] Extract strings, one section per commit (each one can ship on its own):
-  - [ ] Shell: `DashboardNavbar`, layout, login, onboarding, home
+  - [x] Shell: `DashboardNavbar`, login, reset password, onboarding, home, access pages,
+        trial badge, setup checklist, help menu, glossary and every page tour. Shared
+        pieces moved to message keys on the way: pricing tiers/plans (`usePlans()`,
+        also used by the landing page and Membership), timezones (`useTimezoneOptions()`,
+        El Salvador added), setup steps, tenant RPC errors (`tenantErrors.*`), Supabase
+        Auth errors (`useAuthErrorMessage()`). Plan names (Starter, Studio, Pro Studio)
+        stay in English as brand names
   - [ ] Students (+ notes, punch pass card)
   - [ ] Classes, periods, locations, instructors
   - [ ] Payments (tabs, PaymentForm, enrollments, punch pass sales), private lessons + reports, events
@@ -64,7 +70,7 @@ store a paid-through date, remind them before it ends, and each payment moves it
   - [ ] Settings + Membership (plan names, cancel dialog, cancellation-survey reasons)
   - [ ] Charts (axis labels, legends)
   - [ ] Public pages: landing/pricing (`app/components/landing/`), delete-account
-- [ ] Server-side messages: route-handler errors and form validation messages
+- [ ] Server-side messages (data layer started: `api/tenant` returns error codes): route-handler errors and form validation messages
       (react-hook-form rules) come from message keys, not hardcoded English
 - [ ] Database values stay in English (`'pro studio'`, cancellation reasons, statuses);
       only their labels are translated

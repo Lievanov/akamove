@@ -20,15 +20,18 @@ export const PERIOD_CLASSES_OPTIONS = [
 // IANA timezone used to decide "day-of" event pricing and other date logic.
 export const DEFAULT_TIMEZONE = "America/Indiana/Indianapolis";
 
+// `key` names the label in messages (timezones.<key>); components get
+// translated options from useTimezoneOptions().
 export const TIMEZONE_OPTIONS = [
-  { value: "America/Indiana/Indianapolis", label: "Eastern - Indiana (Indianapolis)" },
-  { value: "America/New_York", label: "Eastern (New York)" },
-  { value: "America/Chicago", label: "Central (Chicago)" },
-  { value: "America/Denver", label: "Mountain (Denver)" },
-  { value: "America/Phoenix", label: "Mountain - No DST (Phoenix)" },
-  { value: "America/Los_Angeles", label: "Pacific (Los Angeles)" },
-  { value: "America/Anchorage", label: "Alaska (Anchorage)" },
-  { value: "Pacific/Honolulu", label: "Hawaii (Honolulu)" },
+  { value: "America/Indiana/Indianapolis", key: "indianapolis" },
+  { value: "America/New_York", key: "newYork" },
+  { value: "America/Chicago", key: "chicago" },
+  { value: "America/Denver", key: "denver" },
+  { value: "America/Phoenix", key: "phoenix" },
+  { value: "America/Los_Angeles", key: "losAngeles" },
+  { value: "America/Anchorage", key: "anchorage" },
+  { value: "Pacific/Honolulu", key: "honolulu" },
+  { value: "America/El_Salvador", key: "elSalvador" },
 ];
 
 // The browser's timezone when it's one we offer, so onboarding can

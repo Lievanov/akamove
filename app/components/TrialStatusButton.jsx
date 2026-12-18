@@ -1,7 +1,7 @@
 "use client";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
-import moment from "moment";
 import { ChevronRight, Sparkles } from "lucide-react";
 import { useActiveTenant } from "@/app/context/TenantContext";
 import { useOnboarding } from "@/app/context/OnboardingContext";
@@ -16,6 +16,7 @@ import {
   DialogActions,
 } from "@/app/components/ui/Dialog";
 import { cn } from "@/app/components/ui/utils/cn";
+import { useFormat } from "@/app/components/utils/useFormat";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -25,6 +26,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // unfinished it also shows setup progress, linking to the checklist —
 // a studio that's set up during its trial is one that sees the value.
 const TrialStatusButton = () => {
+  const t = useTranslations("trial");
+  const tErrors = useTranslations("tenantErrors");
+  const { formatLongDate } = useFormat();
   const { activeTenant, refreshTenants } = useActiveTenant();
   const setup = useOnboarding()?.setup;
   const [open, setOpen] = useState(false);
@@ -45,7 +49,7 @@ const TrialStatusButton = () => {
     Math.ceil((activeTenant.trialEndsAt.getTime() - Date.now()) / DAY_MS)
   );
   const endingSoon = daysLeft <= 3;
-  const label = daysLeft === 1 ? "Last day of Pro trial" : `${daysLeft} days left in trial`;
+  const label = t("label", { daysLeft });
   const setupUnfinished = setup && !setup.dismissed && setup.completed < setup.total;
 
   const handleRedeem = async () => {
@@ -55,13 +59,13 @@ const TrialStatusButton = () => {
     setRedeeming(false);
 
     if (!tenant) {
-      setMessage({ text: error, severity: "error" });
+      setMessage({ text: tErrors(error), severity: "error" });
       return;
     }
 
     setCode("");
     setMessage({
-      text: `Code applied — your trial now ends ${moment(tenant.trial_ends_at).format("MMM D, YYYY")}.`,
+      text: t("codeApplied", { date: formatLongDate(tenant.trial_ends_at) }),
       severity: "success",
     });
     refreshTenants({ silent: true });
@@ -94,7 +98,7 @@ const TrialStatusButton = () => {
             className="mt-2 block w-full rounded-md px-3 py-1.5 text-left hover:bg-brand-dark/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
           >
             <span className="flex items-center justify-between text-xs font-medium text-brand-dark/70">
-              Studio setup {setup.completed}/{setup.total}
+              {t("setupProgress", { completed: setup.completed, total: setup.total })}
               <ChevronRight className="h-3.5 w-3.5" />
             </span>
             <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-brand-dark/10">
@@ -109,14 +113,14 @@ const TrialStatusButton = () => {
 
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent>
-          <DialogTitle>Your Pro Studio trial</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <p className="text-sm text-brand-dark/70">
-            You have every Pro Studio feature until{" "}
-            <span className="font-medium text-brand-dark">
-              {moment(activeTenant.trialEndsAt).format("MMM D, YYYY")}
-            </span>
-            . After that your studio moves to the free Starter plan — your data
-            stays, but Pro-only features will be limited.
+            {t.rich("body", {
+              date: formatLongDate(activeTenant.trialEndsAt),
+              strong: (chunks) => (
+                <span className="font-medium text-brand-dark">{chunks}</span>
+              ),
+            })}
           </p>
 
           {!activeTenant.trialCode && (
@@ -125,7 +129,7 @@ const TrialStatusButton = () => {
                 htmlFor="trial-code"
                 className="mb-1 block text-sm font-medium text-brand-dark"
               >
-                Have a code from the aka Move team?
+                {t("codePrompt")}
               </label>
               <div className="flex gap-2">
                 <Input
@@ -133,14 +137,14 @@ const TrialStatusButton = () => {
                   value={code}
                   onChange={(e) => setCode(e.target.value.toUpperCase())}
                   onKeyDown={(e) => e.key === "Enter" && handleRedeem()}
-                  placeholder="Enter code"
+                  placeholder={t("codePlaceholder")}
                 />
                 <Button
                   variant="outline"
                   onClick={handleRedeem}
                   disabled={redeeming || !code.trim()}
                 >
-                  {redeeming ? "Applying…" : "Apply"}
+                  {redeeming ? t("applying") : t("apply")}
                 </Button>
               </div>
             </div>
@@ -154,8 +158,8 @@ const TrialStatusButton = () => {
 
           <DialogActions>
             {/* Stripe checkout goes here. */}
-            <Button disabled title="Plans & billing are coming soon">
-              Choose a plan — coming soon
+            <Button disabled title={t("plansSoonTitle")}>
+              {t("plansSoon")}
             </Button>
           </DialogActions>
         </DialogContent>

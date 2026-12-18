@@ -1,7 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { useLocale } from "next-intl";
-import { formatDate, formatDatestamp, formatMoney, formatTime } from "./utils";
+import { formatDate, formatDatestamp, formatLongDate, formatMoney, formatTime } from "./utils";
 
 // The shared formatters, bound to the page's locale (backlog 007):
 //   const { formatDate, formatMoney } = useFormat();
@@ -13,6 +13,7 @@ export function useFormat() {
       locale,
       formatDate: (date) => formatDate(date, locale),
       formatDatestamp: (date) => formatDatestamp(date, locale),
+      formatLongDate: (date) => formatLongDate(date, locale),
       formatMoney: (value) => formatMoney(value, locale),
       formatTime: (time) => formatTime(time, locale),
     }),

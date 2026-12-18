@@ -124,42 +124,40 @@ export const greenRoom = {
 // Stripe always agree.
 export { YEARLY_DISCOUNT };
 
+// Plan names stay in English in every language (they're the brand's
+// plan names); prices, caps and features are message keys, read through
+// usePricingTiers() / usePlans() (app/components/membership/usePlans.js).
+// A feature key starting with "everythingIn" is the "Everything in X"
+// line, not a feature of its own.
 export const pricingTiers = [
   {
+    id: "starter",
     name: "Starter",
-    price: "Free",
+    price: "free",
     cadence: "forever",
-    cap: "Up to 25 students",
     tone: "outline",
-    features: ["Students", "Payments", "Classes"],
+    features: ["students", "payments", "classes"],
   },
   {
+    id: "studio",
     name: "Studio",
     monthlyPrice: planPrice("studio"),
-    cap: "Up to 100 monthly active students",
     tone: "solid",
-    features: ["Everything in Starter", "Periods", "Automatic monthly periods", "Reporting", "Roles"],
+    features: ["everythingInStarter", "periods", "autoPeriods", "reporting", "roles"],
   },
   {
+    id: "proStudio",
     name: "Pro Studio",
     monthlyPrice: planPrice("pro studio"),
-    cap: "Up to 500 monthly active students",
     tone: "outline",
-    features: [
-      "Everything in Studio",
-      "Notes",
-      "Private Lessons",
-      "Locations",
-      "Instructors",
-      "Events",
-    ],
+    features: ["everythingInStudio", "notes", "privateLessons", "locations", "instructors", "events"],
   },
   {
+    id: "seriousBusiness",
     name: "Serious Business",
-    price: "Let's talk",
+    price: "letsTalk",
     cadence: "",
-    cap: "500+ monthly active students",
     tone: "outline",
-    features: ["Everything in Pro Studio", "Built around your studio"],
+    features: ["everythingInProStudio", "builtAround"],
   },
 ];

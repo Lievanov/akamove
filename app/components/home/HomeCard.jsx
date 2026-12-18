@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -6,7 +7,8 @@ import { cn } from "@/app/components/ui/utils/cn";
 
 // Shell for each block on the dashboard home: a titled white card with an
 // optional "View all" style link in the header.
-function HomeCard({ title, subtitle, href, linkLabel = "View all", className, children }) {
+function HomeCard({ title, subtitle, href, linkLabel, className, children }) {
+  const t = useTranslations("home");
   const titleId = useId();
   return (
     <section
@@ -27,7 +29,7 @@ function HomeCard({ title, subtitle, href, linkLabel = "View all", className, ch
             href={href}
             className="inline-flex shrink-0 items-center gap-1 rounded text-xs font-medium text-brand-pink-deep hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
           >
-            {linkLabel}
+            {linkLabel ?? t("viewAll")}
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </Link>
         )}
@@ -48,15 +50,16 @@ function CardEmpty({ children, action }) {
 }
 
 function CardError({ onRetry }) {
+  const t = useTranslations("home");
   return (
     <p className="py-4 text-center text-sm text-danger">
-      Couldn&apos;t load this.{" "}
+      {t("loadError")}{" "}
       <button
         type="button"
         onClick={onRetry}
         className="font-semibold underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
       >
-        Try again
+        {t("tryAgain")}
       </button>
     </p>
   );

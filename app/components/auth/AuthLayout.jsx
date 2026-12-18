@@ -1,12 +1,14 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 // Centered card shell shared by /login and /reset-password.
 function AuthLayout({ title, subtitle, children, footer }) {
+  const t = useTranslations("auth");
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-brand-cream/40 px-4 py-12">
-      <Link href="/" aria-label="aka Move home" className="mb-6">
+      <Link href="/" aria-label={t("home")} className="mb-6">
         <Image src="/images/am_logo.png" width={48} height={48} alt="aka Move" priority />
       </Link>
       <div className="w-full max-w-sm rounded-lg border border-brand-dark/10 bg-white p-6 shadow-sm sm:p-8">
@@ -31,10 +33,11 @@ function GoogleIcon() {
 }
 
 function OrDivider() {
+  const t = useTranslations("auth");
   return (
     <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-wide text-brand-dark/40">
       <span className="h-px flex-1 bg-brand-dark/10" />
-      or
+      {t("or")}
       <span className="h-px flex-1 bg-brand-dark/10" />
     </div>
   );

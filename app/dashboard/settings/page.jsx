@@ -9,7 +9,6 @@ import {
   getTimezone,
   saveTimezone,
   DEFAULT_TIMEZONE,
-  TIMEZONE_OPTIONS,
   getPeriodClassesMode,
   savePeriodClassesMode,
   DEFAULT_PERIOD_CLASSES,
@@ -21,6 +20,7 @@ import {
   PERIOD_AUTO_CREATE_DAY_OPTIONS,
   PERIOD_NAME_FORMAT_OPTIONS,
 } from "@/api/settings/settings";
+import { useTimezoneOptions } from "@/app/components/utils/useTimezoneOptions";
 import Loading from "@/app/components/Loading";
 import { PageHeader } from "@/app/components/ui/PageHeader";
 import { Toast } from "@/app/components/ui/Toast";
@@ -44,6 +44,7 @@ function Settings() {
   const [prices, setPrices] = useState([]);
   const [studioFee, setStudioFee] = useState("");
   const [timezone, setTimezone] = useState(DEFAULT_TIMEZONE);
+  const timezoneOptions = useTimezoneOptions();
   const [periodClassesMode, setPeriodClassesMode] = useState(DEFAULT_PERIOD_CLASSES);
   const [autoCreate, setAutoCreate] = useState(DEFAULT_PERIOD_AUTO_CREATE);
   const { activeTenant } = useActiveTenant() ?? {};
@@ -257,7 +258,7 @@ function Settings() {
               <Select
                 value={timezone}
                 onChange={setTimezone}
-                options={TIMEZONE_OPTIONS}
+                options={timezoneOptions}
               />
             </div>
           </div>

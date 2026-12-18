@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -13,6 +14,7 @@ import { Button } from "@/app/components/ui/Button";
 // dashboard. Offers a re-check (after the admin upgrades), a switch to
 // another studio they can still use, and logging out.
 function StaffAccessBlocked() {
+  const t = useTranslations("staffBlocked");
   const router = useRouter();
   const { activeTenant, availableTenants, setActiveTenant, refreshTenants } =
     useActiveTenant();
@@ -40,15 +42,15 @@ function StaffAccessBlocked() {
           <Lock className="h-5 w-5" aria-hidden="true" />
         </div>
         <h1 className="text-xl font-semibold text-brand-dark">
-          Ask your studio admin for access
+          {t("title")}
         </h1>
         <p className="mt-2 text-sm text-brand-dark/70">
-          <strong className="font-semibold text-brand-dark">
-            {activeTenant?.name ?? "Your studio"}
-          </strong>{" "}
-          is on the Starter plan, which only includes admin accounts. To use
-          the dashboard again, ask an admin at your studio to move to the
-          Studio plan or higher.
+          {t.rich("body", {
+            studio: activeTenant?.name ?? t("yourStudio"),
+            strong: (chunks) => (
+              <strong className="font-semibold text-brand-dark">{chunks}</strong>
+            ),
+          })}
         </p>
 
         <div className="mt-6 flex flex-col gap-2">
@@ -57,7 +59,7 @@ function StaffAccessBlocked() {
               className={`h-4 w-4 ${checking ? "motion-safe:animate-spin" : ""}`}
               aria-hidden="true"
             />
-            {checking ? "Checking…" : "My admin upgraded — check again"}
+            {checking ? t("checking") : t("checkAgain")}
           </Button>
           {otherStudios.map((studio) => (
             <Button
@@ -65,12 +67,12 @@ function StaffAccessBlocked() {
               variant="outline"
               onClick={() => setActiveTenant(studio)}
             >
-              Go to {studio.name}
+              {t("goTo", { studio: studio.name })}
             </Button>
           ))}
           <Button variant="ghost" onClick={handleLogout}>
             <LogOut className="h-4 w-4" aria-hidden="true" />
-            Log out
+            {t("logOut")}
           </Button>
         </div>
 

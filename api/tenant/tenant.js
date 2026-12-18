@@ -15,21 +15,23 @@ const withEffectiveTrial = (tenant) => {
   };
 };
 
-// RPCs raise these as bare messages; map them to copy users can act on.
-const TRIAL_ERROR_MESSAGES = {
-  trial_already_used: "You've already used your free trial — pick a plan to continue.",
-  invalid_trial_code: "That code isn't valid or has expired.",
-  trial_code_already_applied: "A code has already been applied to this studio.",
-  trial_code_too_short: "That code wouldn't extend your trial past today.",
-  no_trial: "This studio isn't on a trial.",
-  not_a_downgrade: "That plan isn't lower than your current one. Upgrades open once online billing is live.",
-  invalid_plan: "That plan doesn't exist.",
-  has_subscription: "Your plan is billed through Stripe, so changes apply at the end of your billing period. Use the plan cards to switch.",
-  not_tenant_admin: "Only studio admins can change the plan.",
-};
+// RPCs raise these as bare messages. The helpers below return them as
+// `error` codes (or a fallback code); components show them with
+// useTranslations("tenantErrors"), so the text is in the page's language.
+const TRIAL_ERROR_CODES = [
+  "trial_already_used",
+  "invalid_trial_code",
+  "trial_code_already_applied",
+  "trial_code_too_short",
+  "no_trial",
+  "not_a_downgrade",
+  "invalid_plan",
+  "has_subscription",
+  "not_tenant_admin",
+];
 
 const trialErrorMessage = (error, fallback) =>
-  TRIAL_ERROR_MESSAGES[error?.message] ?? fallback;
+  TRIAL_ERROR_CODES.includes(error?.message) ? error.message : fallback;
 
 export const getUserTenants = async (userId) => {
   if (!userId) return [];
@@ -75,7 +77,7 @@ export const createTenantAndBecomeAdmin = async (
     console.error("Error creating tenant", error);
     return {
       tenant: null,
-      error: trialErrorMessage(error, "Failed to create your studio, please try again."),
+      error: trialErrorMessage(error, "create_failed"),
     };
   }
 };
@@ -108,7 +110,7 @@ export const redeemTrialCode = async (tenantId, code) => {
     console.error("Error redeeming trial code", error);
     return {
       tenant: null,
-      error: trialErrorMessage(error, "Couldn't apply that code, please try again."),
+      error: trialErrorMessage(error, "redeem_failed"),
     };
   }
 };
@@ -127,10 +129,7 @@ export const downgradeTenantPlan = async (tenantId, plan) => {
     console.error("Error changing plan", error);
     return {
       tenant: null,
-      error: trialErrorMessage(
-        error,
-        "Couldn't change your plan. Check your connection and try again."
-      ),
+      error: trialErrorMessage(error, "change_plan_failed"),
     };
   }
 };

@@ -2,6 +2,7 @@
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { LogOut, FilePlus2, MapPin, Building2, Menu, X } from "lucide-react";
@@ -21,21 +22,23 @@ import { useMediaQuery } from "@/app/components/utils/useMediaQuery";
 import { canAccess, isInSection } from "@/app/dashboard/access";
 
 const ALL_TABS = [
-  { label: "Today",           path: "/dashboard" },
-  { label: "Check-in",        path: "/dashboard/check-in" },
-  { label: "Students",        path: "/dashboard/students" },
-  { label: "Classes",         path: "/dashboard/classes" },
-  { label: "Payments",        path: "/dashboard/payments" },
-  { label: "Events",          path: "/dashboard/events" },
-  { label: "Periods",         path: "/dashboard/periods",          dividerBefore: true },
-  { label: "Instructors",     path: "/dashboard/instructors" },
-  { label: "Private Lessons", path: "/dashboard/private-lessons" },
-  { label: "Locations",       path: "/dashboard/locations" },
-  { label: "Settings",        path: "/dashboard/settings" },
-  { label: "Notes",           path: "/dashboard/notes",            badgeKey: "pendingNotes" },
+  { key: "today", path: "/dashboard" },
+  { key: "checkIn", path: "/dashboard/check-in" },
+  { key: "students", path: "/dashboard/students" },
+  { key: "classes", path: "/dashboard/classes" },
+  { key: "payments", path: "/dashboard/payments" },
+  { key: "events", path: "/dashboard/events" },
+  { key: "periods", path: "/dashboard/periods",          dividerBefore: true },
+  { key: "instructors", path: "/dashboard/instructors" },
+  { key: "privateLessons", path: "/dashboard/private-lessons" },
+  { key: "locations", path: "/dashboard/locations" },
+  { key: "settings", path: "/dashboard/settings" },
+  { key: "notes", path: "/dashboard/notes",            badgeKey: "pendingNotes" },
 ];
 
 const DashboardNavbar = () => {
+  const t = useTranslations("nav");
+  const tRoles = useTranslations("roles");
   const router = useRouter();
   const pathname = usePathname();
 
@@ -123,7 +126,7 @@ const DashboardNavbar = () => {
         <Image src="/images/am_logo.png" width={28} height={28} alt="aka Move" />
         <span className="flex-1 text-sm font-semibold text-brand-dark">aka Move</span>
         {!isDesktop && (
-          <RadixDialog.Close aria-label="Close menu" className={cn(iconButtonClass, "-mr-2")}>
+          <RadixDialog.Close aria-label={t("closeMenu")} className={cn(iconButtonClass, "-mr-2")}>
             <X className="h-5 w-5" />
           </RadixDialog.Close>
         )}
@@ -137,14 +140,14 @@ const DashboardNavbar = () => {
           <div className="mb-1.5 flex items-center gap-1">
             <Building2 className="h-3.5 w-3.5 text-brand-dark/50" />
             <span className="text-xs font-semibold tracking-wide text-brand-dark/50">
-              STUDIO
+              {t("studio")}
             </span>
           </div>
           <Select
-            aria-label="Studio"
+            aria-label={t("studioLabel")}
             value={activeTenant?.id ?? ""}
             onChange={handleTenantChange}
-            placeholder="Select studio…"
+            placeholder={t("selectStudio")}
             options={availableTenants.map((t) => ({ value: t.id, label: t.name }))}
           />
         </div>
@@ -156,24 +159,24 @@ const DashboardNavbar = () => {
           <div className="mb-1.5 flex items-center gap-1">
             <MapPin className="h-3.5 w-3.5 text-brand-dark/50" />
             <span className="text-xs font-semibold tracking-wide text-brand-dark/50">
-              LOCATION
+              {t("location")}
             </span>
           </div>
           <Select
-            aria-label="Location"
+            aria-label={t("locationLabel")}
             value={selectedLocation?.id ?? ""}
             onChange={(value) => {
               const loc = locations.find((l) => l.id === value) ?? null;
               setSelectedLocation(loc);
             }}
-            placeholder="Select location…"
+            placeholder={t("selectLocation")}
             options={locations.map((loc) => ({ value: loc.id, label: loc.name }))}
           />
         </div>
       )}
 
       {/* Nav items */}
-      <nav aria-label="Dashboard" className="flex-1 overflow-y-auto pt-2">
+      <nav aria-label={t("dashboard")} className="flex-1 overflow-y-auto pt-2">
         {visibleTabs.map((tab) => {
           const count = tab.badgeKey ? badges[tab.badgeKey] : 0;
           const isActive = isInSection(pathname, tab.path);
@@ -183,7 +186,7 @@ const DashboardNavbar = () => {
               {tab.dividerBefore && (
                 <div className="my-2 flex items-center gap-2 px-3">
                   <hr className="flex-1 border-brand-dark/10" />
-                  <span className="text-xs text-brand-dark/40">Admin</span>
+                  <span className="text-xs text-brand-dark/40">{t("adminDivider")}</span>
                   <hr className="flex-1 border-brand-dark/10" />
                 </div>
               )}
@@ -198,13 +201,13 @@ const DashboardNavbar = () => {
                     : "text-brand-dark hover:bg-brand-dark/5"
                 )}
               >
-                <span>{tab.label}</span>
+                <span>{t(`tabs.${tab.key}`)}</span>
                 {count > 0 && (
                   <Chip
                     label={
                       <>
                         {count}
-                        <span className="sr-only"> pending</span>
+                        <span className="sr-only"> {t("pending")}</span>
                       </>
                     }
                     tone={isActive ? null : "accent"}
@@ -231,7 +234,7 @@ const DashboardNavbar = () => {
               className="flex w-full items-center gap-2 rounded-md border border-brand-dark/15 px-3 py-2 text-sm font-medium touch:py-3 text-brand-dark hover:bg-brand-dark/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
             >
               <FilePlus2 className="h-4 w-4 text-brand-pink-deep" />
-              Add note
+              {t("addNote")}
             </button>
           </div>
         </>
@@ -240,7 +243,9 @@ const DashboardNavbar = () => {
       {/* Footer */}
       <div className="border-t border-brand-dark/10 p-3">
         {role && (
-          <p className="mb-1 text-xs capitalize text-brand-dark/50">Role: {role}</p>
+          <p className="mb-1 text-xs text-brand-dark/50">
+            {t("role", { role: tRoles.has(role) ? tRoles(role) : role })}
+          </p>
         )}
         <button
           type="button"
@@ -248,7 +253,7 @@ const DashboardNavbar = () => {
           className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-brand-dark/70 touch:py-3 hover:bg-brand-dark/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
         >
           <LogOut className="h-4 w-4" />
-          Log out
+          {t("logOut")}
         </button>
       </div>
     </>
@@ -275,7 +280,7 @@ const DashboardNavbar = () => {
     <RadixDialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
       <div className="flex h-14 shrink-0 items-center gap-2 border-b border-brand-dark/10 bg-white px-2">
         <RadixDialog.Trigger
-          aria-label="Open menu"
+          aria-label={t("openMenu")}
           className={cn(iconButtonClass, "h-11 w-11")}
         >
           <Menu className="h-5 w-5" />
@@ -300,7 +305,7 @@ const DashboardNavbar = () => {
           aria-describedby={undefined}
           className="fixed inset-y-0 left-0 z-50 flex w-[min(18rem,85vw)] flex-col bg-white shadow-xl focus:outline-none"
         >
-          <RadixDialog.Title className="sr-only">Menu</RadixDialog.Title>
+          <RadixDialog.Title className="sr-only">{t("menu")}</RadixDialog.Title>
           {panel}
         </RadixDialog.Content>
       </RadixDialog.Portal>

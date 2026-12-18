@@ -1,10 +1,11 @@
 "use client";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { getTodaysClasses } from "@/api/dashboard/today";
 import { useSelectedLocation } from "@/app/context/LocationContext";
 import { buttonVariants } from "@/app/components/ui/Button";
 import { categoryDotFor } from "@/app/components/ui/ClassChips";
-import { formatDate, formatTime } from "@/app/components/utils/utils";
+import { useFormat } from "@/app/components/utils/useFormat";
 import { cn } from "@/app/components/ui/utils/cn";
 import {
   HomeCard,
@@ -15,6 +16,8 @@ import {
 } from "./HomeCard";
 
 function ClassRow({ item, periodId }) {
+  const t = useTranslations("home.todaysClasses");
+  const { formatTime } = useFormat();
   return (
     <li className="flex items-center gap-4 py-2.5">
       <span className="w-20 shrink-0 text-sm font-medium tabular-nums text-brand-dark">
@@ -34,7 +37,7 @@ function ClassRow({ item, periodId }) {
         <span className="truncate">{item.label}</span>
       </Link>
       <span className="shrink-0 text-sm tabular-nums text-brand-dark/70">
-        {item.enrolled} enrolled
+        {t("enrolled", { count: item.enrolled })}
       </span>
     </li>
   );
@@ -43,6 +46,9 @@ function ClassRow({ item, periodId }) {
 // Today's classes at the location picked in the sidebar — or at every
 // location, grouped, when none is picked.
 function TodaysClasses({ today, current, locations, isAdmin }) {
+  const t = useTranslations("home.todaysClasses");
+  const tDays = useTranslations("weekdays");
+  const { formatDate } = useFormat();
   const { selectedLocation } = useSelectedLocation();
   const period = current?.period;
   const { status, data, retry } = useCardData(
@@ -56,10 +62,11 @@ function TodaysClasses({ today, current, locations, isAdmin }) {
   const classes = (data ?? []).filter(
     (c) => !selectedLocation || c.locationId === selectedLocation.id
   );
-  const where = selectedLocation ? ` at ${selectedLocation.name}` : "";
-  const subtitle = period
-    ? `${today.weekday}${where} · ${period.name}`
-    : `${today.weekday}${where}`;
+  const day = tDays(`one.${today.weekday}`);
+  const where = selectedLocation?.name ?? "";
+  // ICU can't branch on an empty string, so say which parts are present.
+  const scope = [where && "location", period && "period"].filter(Boolean).join("_") || "none";
+  const subtitle = t("subtitle", { scope, day, where, period: period?.name ?? "" });
 
   let body;
   if (!period) {
@@ -71,13 +78,12 @@ function TodaysClasses({ today, current, locations, isAdmin }) {
               href="/dashboard/periods/new"
               className={buttonVariants({ size: "sm" })}
             >
-              Add your first period
+              {t("addFirstPeriod")}
             </Link>
           )
         }
       >
-        No classes are scheduled yet. Classes show up here once a period has
-        a weekly schedule.
+        {t("noneScheduled")}
       </CardEmpty>
     );
   } else if (!current.isRunning) {
@@ -89,13 +95,16 @@ function TodaysClasses({ today, current, locations, isAdmin }) {
               href="/dashboard/periods/new"
               className={buttonVariants({ size: "sm", variant: "outline" })}
             >
-              Add the next period
+              {t("addNextPeriod")}
             </Link>
           )
         }
       >
-        No period is running today. {period.name} ran{" "}
-        {formatDate(period.start_date)} – {formatDate(period.end_date)}.
+        {t("noPeriodRunning", {
+          period: period.name,
+          start: formatDate(period.start_date),
+          end: formatDate(period.end_date),
+        })}
       </CardEmpty>
     );
   } else if (status === "loading") {
@@ -103,7 +112,15 @@ function TodaysClasses({ today, current, locations, isAdmin }) {
   } else if (status === "error") {
     body = <CardError onRetry={retry} />;
   } else if (classes.length === 0) {
-    body = <CardEmpty>No classes on {today.weekday}s{where}.</CardEmpty>;
+    body = (
+      <CardEmpty>
+        {t("noClassesToday", {
+          scope: where ? "location" : "none",
+          days: tDays(`many.${today.weekday}`),
+          where,
+        })}
+      </CardEmpty>
+    );
   } else if (selectedLocation || locations.length <= 1) {
     body = (
       <ul className="-my-2.5 divide-y divide-brand-dark/5">
@@ -139,10 +156,10 @@ function TodaysClasses({ today, current, locations, isAdmin }) {
 
   return (
     <HomeCard
-      title="Today's classes"
+      title={t("title")}
       subtitle={subtitle}
       href={isAdmin && period ? `/dashboard/periods/${period.id}/report` : "/dashboard/classes"}
-      linkLabel={isAdmin && period ? "Period report" : "All classes"}
+      linkLabel={isAdmin && period ? t("periodReport") : t("allClasses")}
     >
       {body}
     </HomeCard>

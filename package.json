@@ -47,6 +47,7 @@
     "uuid": "^11.0.5"
   },
   "devDependencies": {
+    "@formatjs/icu-messageformat-parser": "^3.5.23",
     "@playwright/test": "^1.64.0",
     "autoprefixer": "^10.6.1",
     "eslint": "^8",

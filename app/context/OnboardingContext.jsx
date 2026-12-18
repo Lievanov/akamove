@@ -1,5 +1,6 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { getUser } from "@/lib/supabase/client";
 import { getToursSeen, saveToursSeen } from "@/api/profiles/profiles";
@@ -104,6 +105,19 @@ export function OnboardingProvider({ children }) {
     saveToursSeen(userId, next);
   };
 
+  // Step text comes from messages (tours.<messageKey>.<key>), so tours
+  // show in the page's language. Memoized: Tour restarts when steps change.
+  const tTours = useTranslations("tours");
+  const tourSteps = useMemo(
+    () =>
+      (activeTour?.steps ?? []).map((step) => ({
+        ...step,
+        title: tTours(`${activeTour.messageKey}.${step.key}.title`),
+        body: tTours(`${activeTour.messageKey}.${step.key}.body`),
+      })),
+    [activeTour, tTours]
+  );
+
   const endTour = () => {
     if (activeTour) markTourSeen(activeTour.id);
     setActiveTour(null);
@@ -128,7 +142,7 @@ export function OnboardingProvider({ children }) {
       }}
     >
       {children}
-      <Tour open={!!activeTour} steps={activeTour?.steps ?? []} onClose={endTour} />
+      <Tour open={!!activeTour} steps={tourSteps} onClose={endTour} />
       <GlossaryDrawer open={glossaryOpen} onOpenChange={setGlossaryOpen} />
     </OnboardingContext.Provider>
   );

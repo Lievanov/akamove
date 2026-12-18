@@ -84,6 +84,18 @@ export const formatTime = (time, locale = "en") => {
   return date.toLocaleTimeString(intlLocaleFor(locale), { hour: "numeric", minute: "2-digit" });
 };
 
+// "Jan 5, 2026" / "5 ene 2026": a date in prose (trial end, renewal).
+export const formatLongDate = (date, locale = "en") => {
+  if (!date) return "—";
+  const m = date instanceof Date ? moment(date) : moment(date, "YYYY-MM-DD'T'HH:mm:ss.SSSSSSZ");
+  if (!m.isValid()) return "—";
+  return new Intl.DateTimeFormat(intlLocaleFor(locale), {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(m.toDate());
+};
+
 export const formatDatestamp = (date, locale = "en") => {
   return moment(date).format(DATESTAMP_FORMATS[locale] ?? DATESTAMP_FORMATS.en);
 };

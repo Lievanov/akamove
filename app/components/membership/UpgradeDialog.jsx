@@ -4,7 +4,8 @@ import { Dialog, DialogContent, DialogTitle, DialogActions } from "@/app/compone
 import { Button, buttonVariants } from "@/app/components/ui/Button";
 import { Alert } from "@/app/components/ui/Alert";
 import { changePlan, previewPlanChange, resumeMembership } from "@/api/billing/billing";
-import { formatCents, pricePerInterval } from "./plans";
+import { formatCents } from "./plans";
+import { usePlans } from "./usePlans";
 
 // Confirm an upgrade for a subscribed studio. Asks Stripe for the exact
 // amount first (prorated, tax included) and charges exactly that. A
@@ -14,6 +15,7 @@ import { formatCents, pricePerInterval } from "./plans";
 // pendingChange: the studio has a cancel or downgrade scheduled; the
 // upgrade undoes it first (resume), and the dialog says so.
 function UpgradeDialog({ open, onOpenChange, tenantId, plan, interval, pendingChange, onDone }) {
+  const { pricePerInterval } = usePlans();
   const [preview, setPreview] = useState(null);
   const [loadError, setLoadError] = useState("");
   const [working, setWorking] = useState(false);

@@ -4,12 +4,17 @@ import { getTimezone } from "@/api/settings/settings";
 import { getLatestPeriod, classByPeriodPerStudentCount } from "@/api/period/period";
 import { getScheduleByPeriod } from "@/api/period/period_location_class";
 import { getAllClasses } from "@/api/class/class";
+import { intlLocaleFor } from "@/lib/market";
 
 // Data for the dashboard home ("today at the studio"). "Today" is always
 // the studio's day (Settings → timezone), not the browser's.
 
-export const getStudioToday = async () => {
+// `weekday` is the English day name ("Monday"), the same value the
+// schedule's day_of_week holds; `label` ("Monday, March 3" / "lunes, 3 de
+// marzo") is for display, in `locale`.
+export const getStudioToday = async (locale = "en") => {
   const timeZone = await getTimezone();
+  const displayLocale = intlLocaleFor(locale);
   const now = new Date();
   try {
     const date = new Intl.DateTimeFormat("en-CA", {
@@ -22,7 +27,7 @@ export const getStudioToday = async () => {
       timeZone,
       weekday: "long",
     }).format(now);
-    const label = new Intl.DateTimeFormat("en-US", {
+    const label = new Intl.DateTimeFormat(displayLocale, {
       timeZone,
       weekday: "long",
       month: "long",
@@ -34,7 +39,7 @@ export const getStudioToday = async () => {
     return {
       date,
       weekday: now.toLocaleDateString("en-US", { weekday: "long" }),
-      label: now.toLocaleDateString("en-US", {
+      label: now.toLocaleDateString(displayLocale, {
         weekday: "long",
         month: "long",
         day: "numeric",

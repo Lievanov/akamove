@@ -8,45 +8,28 @@ import { getInvites } from "@/api/tenant/invite";
 // a period's pricing comes from Settings, its schedule is built per
 // location, and each schedule slot picks a class. Every step is checked
 // against real data, so it ticks itself off however the admin got there.
+// Each step's title, description and button text are in messages
+// (setup.steps.<id>), shown by SetupChecklist.
 export const SETUP_STEPS = [
   {
     id: "settings",
-    title: "Set your default class prices",
-    description:
-      "The price options students can pay for a period. Every new period starts with them.",
     href: "/dashboard/settings",
-    action: "Open Settings",
   },
   {
     id: "locations",
-    title: "Add your first location",
-    description:
-      "The studio space(s) where you teach. Each period gets its own schedule per location.",
     href: "/dashboard/locations/new",
-    action: "Add location",
   },
   {
     id: "classes",
-    title: "Create your classes and levels",
-    description:
-      "Make a class type (e.g. Salsa) and its levels in order: Salsa 1, Salsa 2, and so on.",
     href: "/dashboard/classes/update",
-    action: "Set up classes",
   },
   {
     id: "periods",
-    title: "Create your first period",
-    description:
-      "A period is one session of classes, like “May 2026”. Set its dates and build the weekly schedule.",
     href: "/dashboard/periods/new",
-    action: "Create period",
   },
   {
     id: "team",
-    title: "Invite your team",
-    description: "Optional — add staff who take payments and check in students.",
     href: "/dashboard/settings/team",
-    action: "Invite team",
     optional: true,
   },
 ];

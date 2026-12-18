@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import Link from "next/link";
 import { getPayments } from "@/api/payment/payment";
@@ -10,11 +11,7 @@ import { NOTES_CHANGED_EVENT } from "@/app/components/notes/notesEvents";
 import ActiveInactiveStudents from "@/app/components/charts/ActiveInactiveStudents";
 import { Chip } from "@/app/components/ui/Chip";
 import { rowLinkClass } from "@/app/components/ui/ServerTableCard";
-import {
-  formatDate,
-  formatDatestamp,
-  formatMoney,
-} from "@/app/components/utils/utils";
+import { useFormat } from "@/app/components/utils/useFormat";
 import {
   HomeCard,
   CardEmpty,
@@ -27,16 +24,18 @@ const smallLinkClass =
   "rounded text-xs font-medium text-brand-pink-deep hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink";
 
 function RecentPayments() {
+  const t = useTranslations("home.recentPayments");
+  const { formatDate, formatMoney } = useFormat();
   const { status, data, retry } = useCardData(() => getPayments(0, 4, ""));
   return (
-    <HomeCard title="Recent payments" href="/dashboard/payments">
+    <HomeCard title={t("title")} href="/dashboard/payments">
       {status === "loading" ? (
         <CardRowsSkeleton rows={4} />
       ) : status === "error" ? (
         <CardError onRetry={retry} />
       ) : data.length === 0 ? (
         <CardEmpty>
-          No payments yet. Record one from a student&apos;s row in Students.
+          {t("empty")}
         </CardEmpty>
       ) : (
         <ul className="-my-2.5 divide-y divide-brand-dark/5">
@@ -67,6 +66,8 @@ function RecentPayments() {
 }
 
 function PendingNotes() {
+  const t = useTranslations("home.pendingNotes");
+  const { formatDatestamp } = useFormat();
   const { status, data, retry } = useCardData(async () => {
     const [notes, count] = await Promise.all([
       getNotes(0, 2),
@@ -84,17 +85,17 @@ function PendingNotes() {
   const count = data?.count ?? 0;
   return (
     <HomeCard
-      title="Pending notes"
-      subtitle={status === "ready" && count > 0 ? `${count} waiting` : undefined}
+      title={t("title")}
+      subtitle={status === "ready" && count > 0 ? t("waiting", { count }) : undefined}
       href="/dashboard/notes"
-      linkLabel="Open notes"
+      linkLabel={t("open")}
     >
       {status === "loading" ? (
         <CardRowsSkeleton rows={2} />
       ) : status === "error" ? (
         <CardError onRetry={retry} />
       ) : data.notes.length === 0 ? (
-        <CardEmpty>All caught up — no pending notes.</CardEmpty>
+        <CardEmpty>{t("empty")}</CardEmpty>
       ) : (
         <ul className="-my-2 divide-y divide-brand-dark/5">
           {data.notes.map((note) => (
@@ -113,12 +114,14 @@ function PendingNotes() {
 }
 
 function UpcomingEvents({ isAdmin }) {
+  const t = useTranslations("home.upcomingEvents");
+  const { formatDate } = useFormat();
   const { status, data, retry } = useCardData(async () => {
     const events = await getUpcomingEvents();
     return events === undefined ? undefined : events.slice(0, 3);
   });
   return (
-    <HomeCard title="Upcoming events" href="/dashboard/events">
+    <HomeCard title={t("title")} href="/dashboard/events">
       {status === "loading" ? (
         <CardRowsSkeleton rows={2} />
       ) : status === "error" ? (
@@ -128,12 +131,12 @@ function UpcomingEvents({ isAdmin }) {
           action={
             isAdmin && (
               <Link href="/dashboard/events/new" className={smallLinkClass}>
-                Add an event
+                {t("add")}
               </Link>
             )
           }
         >
-          No upcoming events.
+          {t("empty")}
         </CardEmpty>
       ) : (
         <ul className="-my-2 divide-y divide-brand-dark/5">
@@ -154,7 +157,7 @@ function UpcomingEvents({ isAdmin }) {
                 href={`/dashboard/events/${event.id}/payment`}
                 className={smallLinkClass}
               >
-                Record payment
+                {t("recordPayment")}
               </Link>
             </li>
           ))}
@@ -165,12 +168,13 @@ function UpcomingEvents({ isAdmin }) {
 }
 
 function PrivateLessonsRunningLow() {
+  const t = useTranslations("home.lessonsLow");
   const { status, data, retry } = useCardData(getPrivateLessonsRunningLow);
   const shown = (data ?? []).slice(0, 4);
   return (
     <HomeCard
-      title="Private lessons running low"
-      subtitle="Students to remind about a new block"
+      title={t("title")}
+      subtitle={t("subtitle")}
       href="/dashboard/private-lessons"
     >
       {status === "loading" ? (
@@ -178,7 +182,7 @@ function PrivateLessonsRunningLow() {
       ) : status === "error" ? (
         <CardError onRetry={retry} />
       ) : shown.length === 0 ? (
-        <CardEmpty>Every active block has at least 2 lessons left.</CardEmpty>
+        <CardEmpty>{t("empty")}</CardEmpty>
       ) : (
         <ul className="-my-2 divide-y divide-brand-dark/5">
           {shown.map((row) => (
@@ -189,16 +193,16 @@ function PrivateLessonsRunningLow() {
                   className={`${rowLinkClass} text-sm`}
                 >
                   {[row.first_name, row.last_name].filter(Boolean).join(" ") ||
-                    "Unnamed student"}
+                    t("unnamed")}
                 </Link>
                 {row.instructor_name && (
                   <p className="text-xs text-brand-dark/60">
-                    with {row.instructor_name}
+                    {t("with", { instructor: row.instructor_name })}
                   </p>
                 )}
               </div>
               <Chip
-                label={row.remaining === 0 ? "None left" : "1 left"}
+                label={t("left", { count: row.remaining })}
                 tone={row.remaining === 0 ? "danger" : "warning"}
                 className="px-2 py-0.5"
               />
@@ -211,11 +215,12 @@ function PrivateLessonsRunningLow() {
 }
 
 function StudentsThisPeriod() {
+  const t = useTranslations("home.students");
   const { status, data, retry } = useCardData(getStudentCount);
   return (
     <HomeCard
-      title="Students"
-      subtitle="Active means enrolled in the current period"
+      title={t("title")}
+      subtitle={t("subtitle")}
       href="/dashboard/students"
     >
       {status === "error" ? (
@@ -223,10 +228,14 @@ function StudentsThisPeriod() {
       ) : (
         <>
           <p className="mb-3 text-sm text-brand-dark/70">
-            <span className="text-2xl font-semibold tabular-nums text-brand-dark">
-              {status === "ready" ? data ?? 0 : "—"}
-            </span>{" "}
-            on the roster
+            {t.rich("onRoster", {
+              count: status === "ready" ? data ?? 0 : "—",
+              n: (chunks) => (
+                <span className="text-2xl font-semibold tabular-nums text-brand-dark">
+                  {chunks}
+                </span>
+              ),
+            })}
           </p>
           <ActiveInactiveStudents />
         </>

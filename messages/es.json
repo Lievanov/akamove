@@ -13,7 +13,10 @@
     "search": "Buscar...",
     "select": "Seleccionar...",
     "working": "Procesando…",
-    "invalidEmail": "Ingresa un correo electrónico válido"
+    "invalidEmail": "Ingresa un correo electrónico válido",
+    "loading": "Cargando…",
+    "gettingReady": "Preparando todo…",
+    "logOut": "Cerrar sesión"
   },
   "ui": {
     "breadcrumb": "Ruta de navegación",
@@ -50,5 +53,597 @@
       "skip": "Saltar recorrido",
       "done": "Entendido"
     }
+  },
+  "roles": {
+    "admin": "Administrador",
+    "staff": "Personal"
+  },
+  "nav": {
+    "tabs": {
+      "today": "Hoy",
+      "checkIn": "Registro de entrada",
+      "students": "Estudiantes",
+      "classes": "Clases",
+      "payments": "Pagos",
+      "events": "Eventos",
+      "periods": "Períodos",
+      "instructors": "Instructores",
+      "privateLessons": "Clases privadas",
+      "locations": "Sedes",
+      "settings": "Configuración",
+      "notes": "Notas"
+    },
+    "closeMenu": "Cerrar menú",
+    "openMenu": "Abrir menú",
+    "menu": "Menú",
+    "studio": "ESTUDIO",
+    "studioLabel": "Estudio",
+    "selectStudio": "Selecciona un estudio…",
+    "location": "SEDE",
+    "locationLabel": "Sede",
+    "selectLocation": "Selecciona una sede…",
+    "dashboard": "Panel",
+    "adminDivider": "Administración",
+    "pending": "pendientes",
+    "addNote": "Agregar nota",
+    "role": "Rol: {role}",
+    "logOut": "Cerrar sesión"
+  },
+  "trial": {
+    "label": "{daysLeft, plural, =1 {Último día de prueba Pro} other {Quedan # días de prueba}}",
+    "codeApplied": "Código aplicado: tu prueba ahora termina el {date}.",
+    "setupProgress": "Configuración del estudio {completed}/{total}",
+    "title": "Tu prueba de Pro Studio",
+    "body": "Tienes todas las funciones de Pro Studio hasta el <strong>{date}</strong>. Después, tu estudio pasa al plan gratuito Starter: tus datos se conservan, pero las funciones exclusivas de Pro quedarán limitadas.",
+    "codePrompt": "¿Tienes un código del equipo de aka Move?",
+    "codePlaceholder": "Ingresa el código",
+    "apply": "Aplicar",
+    "applying": "Aplicando…",
+    "plansSoon": "Elige un plan: próximamente",
+    "plansSoonTitle": "Los planes y la facturación llegarán pronto"
+  },
+  "staffBlocked": {
+    "title": "Pide acceso al administrador de tu estudio",
+    "body": "<strong>{studio}</strong> está en el plan Starter, que solo incluye cuentas de administrador. Para volver a usar el panel, pide a un administrador de tu estudio que cambie al plan Studio o superior.",
+    "yourStudio": "Tu estudio",
+    "checking": "Verificando…",
+    "checkAgain": "Mi administrador ya cambió de plan: verificar de nuevo",
+    "goTo": "Ir a {studio}",
+    "logOut": "Cerrar sesión"
+  },
+  "accessDenied": {
+    "pageTitle": "Acceso restringido",
+    "title": "Esta página es para administradores del estudio",
+    "description": "Tu rol no incluye acceso a esta sección. Si lo necesitas, pide a un administrador que cambie tu rol en Configuración → Equipo.",
+    "back": "Volver al panel"
+  },
+  "auth": {
+    "home": "Inicio de aka Move",
+    "or": "o",
+    "signin": {
+      "title": "Bienvenido de nuevo",
+      "subtitle": "Inicia sesión en tu estudio.",
+      "submit": "Iniciar sesión",
+      "submitting": "Iniciando sesión…"
+    },
+    "signup": {
+      "title": "Crea tu cuenta",
+      "subtitle": "Administra tu estudio desde un solo lugar.",
+      "submit": "Crear cuenta",
+      "submitting": "Creando cuenta…"
+    },
+    "forgot": {
+      "title": "Restablece tu contraseña",
+      "subtitle": "Te enviaremos un enlace por correo para elegir una nueva.",
+      "submit": "Enviar enlace",
+      "submitting": "Enviando…"
+    },
+    "errors": {
+      "emailNotConfirmed": "Confirma tu correo antes de iniciar sesión: revisa tu bandeja de entrada.",
+      "invalidCredentials": "El correo y la contraseña no coinciden. Si te registraste con Google, usa “Continuar con Google”.",
+      "accountExists": "Ya existe una cuenta con este correo. Inicia sesión, o usa “Continuar con Google” si así te registraste."
+    },
+    "supabaseErrors": {
+      "same_password": "Elige una contraseña distinta a la actual.",
+      "weak_password": "Esa contraseña es muy débil. Prueba una más larga.",
+      "over_email_send_rate_limit": "Se enviaron demasiados correos. Espera unos minutos e inténtalo de nuevo.",
+      "over_request_rate_limit": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+      "email_address_invalid": "Ese correo electrónico no es válido.",
+      "signup_disabled": "Los registros nuevos están desactivados por ahora.",
+      "fallback": "Algo salió mal: {message}"
+    },
+    "checkEmail": {
+      "title": "Revisa tu correo",
+      "signup": "Enviamos un enlace de confirmación a {email}. Ábrelo para terminar de crear tu cuenta.",
+      "forgot": "Si existe una cuenta para {email}, te llegará un enlace para restablecer la contraseña."
+    },
+    "backToSignIn": "Volver a iniciar sesión",
+    "haveAccount": "¿Ya tienes una cuenta?",
+    "newHere": "¿Nuevo en aka Move?",
+    "createAccountLink": "Crea una cuenta",
+    "google": "Continuar con Google",
+    "forgotLink": "¿Olvidaste tu contraseña?",
+    "fields": {
+      "name": "Tu nombre",
+      "nameRequired": "Ingresa tu nombre",
+      "email": "Correo electrónico",
+      "emailRequired": "Ingresa tu correo",
+      "password": "Contraseña",
+      "passwordRequired": "Ingresa tu contraseña",
+      "passwordMin": "Usa al menos {min} caracteres"
+    },
+    "resend": {
+      "sent": "Enviado: revisa tu bandeja de entrada (y la carpeta de spam).",
+      "prompt": "¿No te llegó?",
+      "sending": "Enviando…",
+      "action": "Reenviar correo de confirmación",
+      "error": "No se pudo enviar. Inténtalo de nuevo en un minuto."
+    },
+    "reset": {
+      "expiredTitle": "Este enlace expiró",
+      "expiredBody": "Los enlaces de restablecimiento funcionan una sola vez y expiran en una hora. Solicita uno nuevo desde la página de inicio de sesión.",
+      "title": "Elige una nueva contraseña",
+      "newPassword": "Nueva contraseña",
+      "newPasswordRequired": "Ingresa una nueva contraseña",
+      "confirm": "Confirma la nueva contraseña",
+      "confirmRequired": "Vuelve a ingresar la nueva contraseña",
+      "mismatch": "Las contraseñas no coinciden",
+      "save": "Guardar contraseña",
+      "saving": "Guardando…"
+    }
+  },
+  "pricing": {
+    "price": {
+      "free": "Gratis",
+      "letsTalk": "Hablemos"
+    },
+    "cadence": {
+      "forever": "para siempre",
+      "perMonth": "/mes"
+    },
+    "intervalSuffix": {
+      "month": "/mes",
+      "year": "/año"
+    },
+    "perInterval": "{price}/{interval, select, year {año} other {mes}}",
+    "caps": {
+      "starter": "Hasta 25 estudiantes",
+      "studio": "Hasta 100 estudiantes activos al mes",
+      "proStudio": "Hasta 500 estudiantes activos al mes",
+      "seriousBusiness": "Más de 500 estudiantes activos al mes"
+    },
+    "features": {
+      "students": "Estudiantes",
+      "payments": "Pagos",
+      "classes": "Clases",
+      "everythingInStarter": "Todo lo de Starter",
+      "periods": "Períodos",
+      "autoPeriods": "Períodos mensuales automáticos",
+      "reporting": "Reportes",
+      "roles": "Roles",
+      "everythingInStudio": "Todo lo de Studio",
+      "notes": "Notas",
+      "privateLessons": "Clases privadas",
+      "locations": "Sedes",
+      "instructors": "Instructores",
+      "events": "Eventos",
+      "everythingInProStudio": "Todo lo de Pro Studio",
+      "builtAround": "Hecho a la medida de tu estudio"
+    },
+    "toggle": {
+      "label": "Periodo de facturación",
+      "month": "Mensual",
+      "year": "Anual",
+      "save": "Ahorra {percent}%"
+    }
+  },
+  "timezones": {
+    "indianapolis": "Este - Indiana (Indianápolis)",
+    "newYork": "Este (Nueva York)",
+    "chicago": "Centro (Chicago)",
+    "denver": "Montaña (Denver)",
+    "phoenix": "Montaña - sin horario de verano (Phoenix)",
+    "losAngeles": "Pacífico (Los Ángeles)",
+    "anchorage": "Alaska (Anchorage)",
+    "honolulu": "Hawái (Honolulu)",
+    "elSalvador": "Centroamérica (El Salvador)"
+  },
+  "onboarding": {
+    "notReady": "¿Aún no estás listo? Volver al inicio",
+    "title": "Crea tu estudio",
+    "subtitle": "Todavía no perteneces a ningún estudio. Crea uno para empezar.",
+    "staffLink": "Soy parte del personal y me uno a un estudio existente",
+    "studioName": "Nombre del estudio",
+    "studioNameRequired": "El nombre del estudio es obligatorio",
+    "studioNamePlaceholder": "Estudio de Baile Centro",
+    "whereTitle": "¿Dónde das clases?",
+    "whereHint": "Prepara tu estudio para su primer horario de clases. Puedes cambiar ambos después.",
+    "timezone": "Zona horaria",
+    "timezoneRequired": "La zona horaria es obligatoria",
+    "timezoneHint": "Define cuándo aplica el precio del día de un evento.",
+    "firstLocation": "Primera sede",
+    "firstLocationPlaceholder": "Estudio principal",
+    "locationNameRequired": "Ponle un nombre a esta sede",
+    "address": "Dirección",
+    "addressPlaceholder": "Calle Principal 123, San Salvador",
+    "addressRequired": "La dirección es obligatoria para una sede",
+    "locationHint": "Opcional: cada sede tiene su propio horario de clases. Puedes agregar más, u omitir esto por ahora, desde el panel.",
+    "trial": {
+      "free": "Gratis por {days} días",
+      "title": "Prueba Pro Studio, invita la casa",
+      "body": "Todas las funciones de aka Move, para hasta 500 estudiantes activos al mes. Después de {days} días pasarás al plan gratuito Starter, o elige un plan cuando estés listo.",
+      "noCard": "Sin tarjeta de crédito",
+      "nothingToCancel": "Nada que cancelar",
+      "codeLabel": "Código de prueba",
+      "codePlaceholder": "Código del equipo de aka Move",
+      "codePrompt": "¿Tienes un código del equipo de aka Move?"
+    },
+    "pickPlan": "¿Ya sabes lo que necesitas? Elige un plan",
+    "plan": "Plan",
+    "planRequired": "El plan es obligatorio",
+    "trialUsed": "Ya usaste tu prueba gratuita.",
+    "planHint": "Starter es gratis. Para Studio o Pro Studio ingresarás los datos de pago en el siguiente paso, en el pago seguro de Stripe.",
+    "submit": {
+      "openingCheckout": "Abriendo el pago…",
+      "creating": "Creando…",
+      "startTrial": "Comenzar mi prueba gratuita",
+      "continueToPayment": "Continuar al pago",
+      "create": "Crear estudio"
+    },
+    "staffDialog": {
+      "title": "Pide al administrador de tu estudio que te invite",
+      "body": "Las cuentas del personal las agrega un administrador existente, no se crean aquí: así la lista del estudio queda bajo su control.",
+      "steps": "Pide a tu administrador que abra <strong>Configuración → Equipo</strong> en aka Move e invite a <strong>{email}</strong>. Cuando lo haga, vuelve a iniciar sesión con ese mismo correo y entrarás directo a su estudio.",
+      "yourEmail": "el correo con el que iniciaste sesión",
+      "ok": "Entendido"
+    }
+  },
+  "weekdays": {
+    "one": {
+      "Monday": "lunes",
+      "Tuesday": "martes",
+      "Wednesday": "miércoles",
+      "Thursday": "jueves",
+      "Friday": "viernes",
+      "Saturday": "sábado",
+      "Sunday": "domingo"
+    },
+    "many": {
+      "Monday": "lunes",
+      "Tuesday": "martes",
+      "Wednesday": "miércoles",
+      "Thursday": "jueves",
+      "Friday": "viernes",
+      "Saturday": "sábados",
+      "Sunday": "domingos"
+    }
+  },
+  "home": {
+    "title": "Hoy",
+    "titleWithDate": "Hoy · {date}",
+    "viewAll": "Ver todo",
+    "loadError": "No se pudo cargar.",
+    "tryAgain": "Intentar de nuevo",
+    "todaysClasses": {
+      "title": "Clases de hoy",
+      "subtitle": "{scope, select, location_period {{day} en {where} · {period}} location {{day} en {where}} period {{day} · {period}} other {{day}}}",
+      "enrolled": "{count, plural, one {# inscrito} other {# inscritos}}",
+      "addFirstPeriod": "Agrega tu primer período",
+      "noneScheduled": "Aún no hay clases programadas. Aparecerán aquí cuando un período tenga un horario semanal.",
+      "addNextPeriod": "Agrega el siguiente período",
+      "noPeriodRunning": "Hoy no hay ningún período activo. {period} fue del {start} al {end}.",
+      "noClassesToday": "{scope, select, location {No hay clases los {days} en {where}.} other {No hay clases los {days}.}}",
+      "periodReport": "Reporte del período",
+      "allClasses": "Todas las clases"
+    },
+    "recentPayments": {
+      "title": "Pagos recientes",
+      "empty": "Aún no hay pagos. Registra uno desde la fila de un estudiante en Estudiantes."
+    },
+    "pendingNotes": {
+      "title": "Notas pendientes",
+      "waiting": "{count, plural, one {# pendiente} other {# pendientes}}",
+      "open": "Abrir notas",
+      "empty": "Todo al día: no hay notas pendientes."
+    },
+    "upcomingEvents": {
+      "title": "Próximos eventos",
+      "add": "Agregar un evento",
+      "empty": "No hay eventos próximos.",
+      "recordPayment": "Registrar pago"
+    },
+    "lessonsLow": {
+      "title": "Clases privadas por agotarse",
+      "subtitle": "Estudiantes a quienes recordar comprar un nuevo bloque",
+      "empty": "Todos los bloques activos tienen al menos 2 clases restantes.",
+      "unnamed": "Estudiante sin nombre",
+      "with": "con {instructor}",
+      "left": "{count, plural, =0 {Ninguna restante} one {# restante} other {# restantes}}"
+    },
+    "students": {
+      "title": "Estudiantes",
+      "subtitle": "Activo significa inscrito en el período actual",
+      "onRoster": "<n>{count}</n> en la lista"
+    }
+  },
+  "tours": {
+    "staffWelcome": {
+      "s1": {
+        "title": "Bienvenido a aka Move",
+        "body": "Un vistazo rápido a dónde está cada cosa. Puedes repetir este recorrido cuando quieras desde el botón ? en la parte superior de cada página."
+      },
+      "s2": {
+        "title": "Estudiantes",
+        "body": "Busca estudiantes, agrega nuevos y mira en qué clases están."
+      },
+      "s3": {
+        "title": "Pagos",
+        "body": "Registra lo que pagan los estudiantes por un período o evento, y consulta su historial de pagos."
+      },
+      "s4": {
+        "title": "Eventos",
+        "body": "Talleres y sociales. Registra aquí los pagos de eventos: el precio del día aplica automáticamente ese día."
+      },
+      "s5": {
+        "title": "Notas",
+        "body": "Notas sobre estudiantes. La insignia cuenta las que siguen pendientes."
+      },
+      "s6": {
+        "title": "Agrega una nota desde cualquier lugar",
+        "body": "Anota algo sobre un estudiante sin salir de la página en la que estás."
+      }
+    },
+    "settings": {
+      "s1": {
+        "title": "Precios predeterminados",
+        "body": "Las opciones de precio que los estudiantes pueden pagar por un período (p. ej., 1 clase, 2 clases, ilimitado). Cada período nuevo empieza con estos precios, y aún puedes cambiarlos por período."
+      },
+      "s2": {
+        "title": "Comisión del estudio por clase privada",
+        "body": "Lo que el estudio se queda de cada clase privada. Se descuenta del pago del instructor en los reportes de clases privadas."
+      },
+      "s3": {
+        "title": "Zona horaria",
+        "body": "Define qué cuenta como “el día” de un evento, para que el precio del día aplique en el momento correcto."
+      },
+      "s4": {
+        "title": "Tu equipo",
+        "body": "Invita a personal y a otros administradores. El personal puede gestionar estudiantes, pagos y eventos; los administradores también pueden cambiar períodos, sedes y configuración."
+      }
+    },
+    "locations": {
+      "s1": {
+        "title": "Sedes",
+        "body": "Cada espacio donde das clases es una sede. Al crear un período, defines un horario semanal distinto para cada sede activa."
+      },
+      "s2": {
+        "title": "Agrega una sede",
+        "body": "Dale un nombre y una dirección. La capacidad y las notas son opcionales."
+      },
+      "s3": {
+        "title": "Activa o inactiva",
+        "body": "Las sedes inactivas dejan de aparecer en los horarios de períodos nuevos, pero se conservan sus horarios e historial anteriores."
+      },
+      "s4": {
+        "title": "Selector de sede",
+        "body": "Cambia la sede que muestra el panel."
+      }
+    },
+    "classes": {
+      "s1": {
+        "title": "Cómo funcionan las clases",
+        "body": "Un tipo de clase es una línea, como Salsa. Sus clases son los niveles en orden: Salsa 1 → Salsa 2 → Salsa 3. Los períodos programan estas clases en tus sedes."
+      },
+      "s2": {
+        "title": "Crea y ordena clases",
+        "body": "Agrega aquí tipos de clase y sus niveles, y arrastra los niveles para ordenarlos."
+      },
+      "s3": {
+        "title": "Horario y listas",
+        "body": "Cuándo y dónde se da cada clase en este período, y cuántos estudiantes pagaron por ella. Abre una clase para ver sus estudiantes. Quién pagó qué está en Pagos → Inscripciones."
+      }
+    },
+    "classesUpdate": {
+      "s1": {
+        "title": "1. Crea un tipo de clase",
+        "body": "Empieza con la línea, p. ej., “Salsa” o “Bachata”."
+      },
+      "s2": {
+        "title": "2. Elígelo para agregar niveles",
+        "body": "Elige un tipo de clase para ver sus niveles y agregar nuevos, como Salsa nivel 1."
+      },
+      "s3": {
+        "title": "3. El orden importa",
+        "body": "Arrastra los niveles para ordenarlos y haz clic en Guardar: los niveles nuevos no se guardan hasta que lo hagas. Al crear un período nuevo, cada clase programada sube al siguiente nivel de esta lista."
+      }
+    },
+    "periods": {
+      "s1": {
+        "title": "Períodos",
+        "body": "Un período es un ciclo de clases, como “Mayo 2026”. Los estudiantes pagan por período, y cada período tiene sus propios precios y horario semanal."
+      },
+      "s2": {
+        "title": "Empieza un período nuevo",
+        "body": "Define las fechas y los precios, y luego agrega clases al horario de cada sede. Después del primero, el horario anterior se copia automáticamente."
+      },
+      "s3": {
+        "title": "Reportes",
+        "body": "Ingresos e inscripciones del período, clase por clase."
+      }
+    },
+    "periodForm": {
+      "s1": {
+        "title": "Nombre y fechas",
+        "body": "Nómbralo según el ciclo, como “Mayo 2026”."
+      },
+      "s2": {
+        "title": "Precios",
+        "body": "Se llenan con tus precios predeterminados de Configuración. Cámbialos aquí solo para este período."
+      },
+      "s3": {
+        "title": "Horario semanal",
+        "body": "Una pestaña por cada sede activa. Agrega una clase por cada día y hora en que se da en esa sede."
+      }
+    },
+    "students": {
+      "s1": {
+        "title": "Agrega un estudiante",
+        "body": "Crea el registro de un estudiante con sus datos de contacto."
+      },
+      "s2": {
+        "title": "Encuentra a cualquiera rápido",
+        "body": "Busca por nombre o número de teléfono."
+      },
+      "s3": {
+        "title": "Lista de estudiantes",
+        "body": "Abre un estudiante para ver sus datos y las clases en las que está."
+      }
+    },
+    "payments": {
+      "s1": {
+        "title": "Encuentra un pago",
+        "body": "Busca por nombre del estudiante, número de teléfono o método de pago."
+      },
+      "s2": {
+        "title": "Historial de pagos",
+        "body": "Todos los pagos que han hecho los estudiantes. Desde aquí puedes abrir el historial completo de un estudiante o editar un pago."
+      }
+    },
+    "events": {
+      "s1": {
+        "title": "Crea un evento",
+        "body": "Talleres, sociales y otras actividades únicas. Cada uno tiene un precio anticipado y un precio del día."
+      },
+      "s2": {
+        "title": "Encuentra un evento",
+        "body": "Busca por nombre del evento."
+      },
+      "s3": {
+        "title": "Registra pagos",
+        "body": "Usa el botón de pago de un evento para registrar quién pagó. El precio del día aplica automáticamente el día del evento."
+      }
+    }
+  },
+  "setup": {
+    "title": "Prepara tu estudio",
+    "subtitle": "Cada paso se apoya en el anterior: tu primer período necesita precios, una sede y clases para programar.",
+    "show": "Mostrar",
+    "hide": "Ocultar",
+    "close": "Cerrar la lista de configuración",
+    "closeHint": "Cerrar: puedes volver a abrirla desde el menú ?",
+    "progressLabel": "Progreso de la configuración",
+    "progress": "{completed} de {total} listos",
+    "steps": {
+      "settings": {
+        "title": "Define tus precios de clases predeterminados",
+        "description": "Las opciones de precio que los estudiantes pueden pagar por un período. Cada período nuevo empieza con ellas.",
+        "action": "Abrir Configuración"
+      },
+      "locations": {
+        "title": "Agrega tu primera sede",
+        "description": "Los espacios donde das clases. Cada período tiene su propio horario por sede.",
+        "action": "Agregar sede"
+      },
+      "classes": {
+        "title": "Crea tus clases y niveles",
+        "description": "Crea un tipo de clase (p. ej., Salsa) y sus niveles en orden: Salsa 1, Salsa 2, etc.",
+        "action": "Configurar clases"
+      },
+      "periods": {
+        "title": "Crea tu primer período",
+        "description": "Un período es un ciclo de clases, como “Mayo 2026”. Define sus fechas y arma el horario semanal.",
+        "action": "Crear período"
+      },
+      "team": {
+        "title": "Invita a tu equipo",
+        "description": "Opcional: agrega personal que reciba pagos y registre la entrada de los estudiantes.",
+        "action": "Invitar al equipo"
+      }
+    }
+  },
+  "help": {
+    "label": "Ayuda",
+    "tour": "Muéstrame esta página",
+    "glossary": "Glosario",
+    "setup": "Configuración del estudio ({completed}/{total})"
+  },
+  "glossary": {
+    "title": "Glosario",
+    "description": "Las palabras que usa aka Move, en lenguaje sencillo.",
+    "setup": {
+      "heading": "Configurar tu estudio",
+      "period": {
+        "term": "Período",
+        "definition": "Un ciclo de clases con fecha de inicio y fin, como “Mayo 2026”. Los estudiantes pagan por período, y cada período tiene sus propios precios y horario semanal."
+      },
+      "location": {
+        "term": "Sede",
+        "definition": "Un espacio donde das clases. Cada período tiene un horario distinto para cada sede activa. Las sedes inactivas conservan su historial pero dejan de aparecer en horarios nuevos."
+      },
+      "classType": {
+        "term": "Tipo de clase",
+        "definition": "Una línea de clases, como Salsa o Bachata. Contiene los niveles de esa línea en orden."
+      },
+      "classLevel": {
+        "term": "Clase (nivel)",
+        "definition": "Un paso dentro de un tipo de clase, como Salsa 2. Su posición en el tipo de clase define cuál sigue."
+      },
+      "schedule": {
+        "term": "Horario",
+        "definition": "Qué clases se dan en cada sede durante un período, y en qué día y hora. Un período nuevo copia el horario del anterior y sube cada clase un nivel, para que los estudiantes continúen donde quedaron."
+      },
+      "defaultPrices": {
+        "term": "Precios predeterminados",
+        "definition": "Las opciones de precio definidas en Configuración. Se llenan automáticamente en cada período nuevo y se pueden cambiar por período."
+      }
+    },
+    "daily": {
+      "heading": "El día a día",
+      "payment": {
+        "term": "Pago",
+        "definition": "Lo que un estudiante pagó por un período y las clases que cubre. Los pagos de eventos se registran en el evento."
+      },
+      "credit": {
+        "term": "Crédito",
+        "definition": "Dinero guardado en la cuenta de un estudiante para usarlo en pagos futuros. Se agrega y se aplica desde el formulario de pago."
+      },
+      "event": {
+        "term": "Evento",
+        "definition": "Un taller o social único. Tiene un precio anticipado y un precio del día; el precio del día aplica en la fecha del evento, según la zona horaria del estudio."
+      },
+      "privateLesson": {
+        "term": "Clase privada",
+        "definition": "Una clase individual con un instructor, aparte de las clases del período. La comisión del estudio de Configuración se descuenta del pago del instructor en los reportes de clases privadas."
+      },
+      "notes": {
+        "term": "Notas",
+        "definition": "Notas sobre un estudiante, visibles para todo el equipo. Las notas que aún no se marcan como completadas se cuentan en la barra lateral."
+      }
+    },
+    "team": {
+      "heading": "Tu equipo",
+      "admin": {
+        "term": "Administrador",
+        "definition": "Puede hacer todo, incluso períodos, sedes, instructores, clases privadas, configuración e invitar al equipo."
+      },
+      "staff": {
+        "term": "Personal",
+        "definition": "Gestiona estudiantes, clases, pagos, eventos y notas en el día a día, pero no puede cambiar la configuración del estudio."
+      }
+    }
+  },
+  "tenantErrors": {
+    "trial_already_used": "Ya usaste tu prueba gratuita: elige un plan para continuar.",
+    "invalid_trial_code": "Ese código no es válido o ya expiró.",
+    "trial_code_already_applied": "Ya se aplicó un código a este estudio.",
+    "trial_code_too_short": "Ese código no extendería tu prueba más allá de hoy.",
+    "no_trial": "Este estudio no está en período de prueba.",
+    "not_a_downgrade": "Ese plan no es inferior a tu plan actual. Los cambios a un plan superior se habilitarán cuando la facturación en línea esté activa.",
+    "invalid_plan": "Ese plan no existe.",
+    "has_subscription": "Tu plan se factura a través de Stripe, así que los cambios aplican al final de tu período de facturación. Usa las tarjetas de planes para cambiar.",
+    "not_tenant_admin": "Solo los administradores del estudio pueden cambiar el plan.",
+    "create_failed": "No se pudo crear tu estudio. Inténtalo de nuevo.",
+    "redeem_failed": "No se pudo aplicar ese código. Inténtalo de nuevo.",
+    "change_plan_failed": "No se pudo cambiar tu plan. Revisa tu conexión e inténtalo de nuevo."
   }
 }

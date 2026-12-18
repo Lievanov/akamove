@@ -3,12 +3,14 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { useTranslations } from "next-intl";
 import supabase from "@/lib/supabase/client";
 import TextInput from "@/app/components/ui/TextInput";
 import { Button } from "@/app/components/ui/Button";
 import { Alert } from "@/app/components/ui/Alert";
 import LoadingScreen from "@/app/components/LoadingScreen";
 import { AuthLayout } from "@/app/components/auth/AuthLayout";
+import { useAuthErrorMessage } from "@/app/components/auth/useAuthErrorMessage";
 
 const MIN_PASSWORD_LENGTH = 8;
 
@@ -18,6 +20,8 @@ const MIN_PASSWORD_LENGTH = 8;
 // password.
 function ResetPasswordPage() {
   const router = useRouter();
+  const t = useTranslations("auth");
+  const authErrorMessage = useAuthErrorMessage();
   const [status, setStatus] = useState("checking"); // checking | ready | invalid
   const [error, setError] = useState(null);
 
@@ -55,11 +59,7 @@ function ResetPasswordPage() {
     setError(null);
     const { error } = await supabase.auth.updateUser({ password });
     if (error) {
-      setError(
-        error.code === "same_password"
-          ? "Choose a password different from your current one."
-          : error.message
-      );
+      setError(authErrorMessage(error));
       return;
     }
     router.replace("/dashboard");
@@ -70,47 +70,47 @@ function ResetPasswordPage() {
   if (status === "invalid") {
     return (
       <AuthLayout
-        title="This link has expired"
-        subtitle="Reset links work once and expire after an hour. Request a new one from the sign-in page."
+        title={t("reset.expiredTitle")}
+        subtitle={t("reset.expiredBody")}
       >
         <Button className="w-full" onClick={() => router.push("/login")}>
-          Back to sign in
+          {t("backToSignIn")}
         </Button>
       </AuthLayout>
     );
   }
 
   return (
-    <AuthLayout title="Choose a new password">
+    <AuthLayout title={t("reset.title")}>
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         <TextInput
           property="password"
-          label="New password"
+          label={t("reset.newPassword")}
           type="password"
           control={control}
           errors={errors}
-          required="Enter a new password"
+          required={t("reset.newPasswordRequired")}
           rules={{
             minLength: {
               value: MIN_PASSWORD_LENGTH,
-              message: `Use at least ${MIN_PASSWORD_LENGTH} characters`,
+              message: t("fields.passwordMin", { min: MIN_PASSWORD_LENGTH }),
             },
           }}
         />
         <TextInput
           property="confirm"
-          label="Confirm new password"
+          label={t("reset.confirm")}
           type="password"
           control={control}
           errors={errors}
-          required="Re-enter the new password"
+          required={t("reset.confirmRequired")}
           rules={{
-            validate: (value) => value === watch("password") || "Passwords don't match",
+            validate: (value) => value === watch("password") || t("reset.mismatch"),
           }}
         />
         {error && <Alert severity="error">{error}</Alert>}
         <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? "Saving…" : "Save password"}
+          {isSubmitting ? t("reset.saving") : t("reset.save")}
         </Button>
       </form>
     </AuthLayout>

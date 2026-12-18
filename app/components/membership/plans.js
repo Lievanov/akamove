@@ -20,12 +20,13 @@ export const PLANS = pricingTiers
     return {
       value,
       rank: index + 1,
+      tierId: tier.id,
       name: tier.name,
-      priceLabel: tier.price ?? `$${tier.monthlyPrice}`,
-      cadence: tier.price ? tier.cadence : "/month",
       monthlyPrice: planPrice(value, "month"),
       yearlyPrice: planPrice(value, "year"),
-      cap: tier.cap,
+      // Message keys; usePlans() turns them into text.
+      price: tier.price,
+      cadence: tier.cadence,
       features: tier.features,
       ...LIMITS[value],
     };
@@ -33,21 +34,16 @@ export const PLANS = pricingTiers
 
 export const getPlan = (value) => PLANS.find((plan) => plan.value === value) ?? PLANS[0];
 
-// Feature names a lower plan drops, compared with the current one.
+// Feature keys a lower plan drops, compared with the current one.
 // Tiers list "Everything in X" plus their additions, so walk the ranks in
-// between and collect each tier's own additions.
-export const featuresLost = (fromValue, toValue) => {
+// between and collect each tier's own additions. usePlans() has a
+// version that returns the feature names.
+export const featureKeysLost = (fromValue, toValue) => {
   const from = getPlan(fromValue);
   const to = getPlan(toValue);
   return PLANS.filter((plan) => plan.rank > to.rank && plan.rank <= from.rank)
     .flatMap((plan) => plan.features)
-    .filter((feature) => !feature.startsWith("Everything in"));
-};
-
-// "$75/month", "$765/year" — the price of a paid plan for one interval.
-export const pricePerInterval = (plan, interval) => {
-  const amount = interval === "year" ? plan.yearlyPrice : plan.monthlyPrice;
-  return amount == null ? plan.priceLabel : `$${amount.toLocaleString("en-US")}/${interval}`;
+    .filter((feature) => !feature.startsWith("everythingIn"));
 };
 
 // Stripe amounts are in cents.

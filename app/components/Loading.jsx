@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 // Placeholder shown while a page or section loads. Shaped like what's
 // coming, so the layout doesn't jump when data arrives.
 // variant: "page" (header + table, default), "form-page" (header + form),
@@ -44,6 +45,7 @@ function FormFields({ fields = 5 }) {
 }
 
 function Loading({ variant = "page" }) {
+  const t = useTranslations("common");
   let content;
   if (variant === "table") content = <TableRows />;
   else if (variant === "form-page")
@@ -81,7 +83,7 @@ function Loading({ variant = "page" }) {
 
   return (
     <div role="status" aria-live="polite" className="skeleton-delay">
-      <span className="sr-only">Loading…</span>
+      <span className="sr-only">{t("loading")}</span>
       {content}
     </div>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Check, ChevronDown, ChevronUp, X } from "lucide-react";
 import { useOnboarding } from "@/app/context/OnboardingContext";
@@ -13,6 +14,7 @@ import { cn } from "@/app/components/ui/utils/cn";
 // "Hide" folds it down to the header and progress bar; the X closes it
 // for the whole studio, and only the ? menu brings it back.
 function SetupChecklist() {
+  const t = useTranslations("setup");
   const onboarding = useOnboarding();
   const setup = onboarding?.setup;
 
@@ -34,12 +36,11 @@ function SetupChecklist() {
               id="setup-checklist-title"
               className="text-lg font-semibold text-brand-dark"
             >
-              Get your studio ready
+              {t("title")}
             </h2>
             {!collapsed && (
               <p className="mt-0.5 text-sm text-brand-dark/60">
-                Each step builds on the one before — your first period needs
-                prices, a location and classes to schedule.
+                {t("subtitle")}
               </p>
             )}
           </div>
@@ -54,17 +55,17 @@ function SetupChecklist() {
             >
               {collapsed ? (
                 <>
-                  Show <ChevronDown className="h-4 w-4" />
+                  {t("show")} <ChevronDown className="h-4 w-4" />
                 </>
               ) : (
                 <>
-                  Hide <ChevronUp className="h-4 w-4" />
+                  {t("hide")} <ChevronUp className="h-4 w-4" />
                 </>
               )}
             </Button>
             <IconButton
-              aria-label="Close setup checklist"
-              title="Close — reopen it any time from the ? menu"
+              aria-label={t("close")}
+              title={t("closeHint")}
               className="text-brand-dark/60 hover:text-brand-dark"
               onClick={() => onboarding.setChecklistDismissed(true)}
             >
@@ -78,7 +79,7 @@ function SetupChecklist() {
             aria-valuenow={setup.completed}
             aria-valuemin={0}
             aria-valuemax={setup.total}
-            aria-label="Setup progress"
+            aria-label={t("progressLabel")}
             className="h-2 flex-1 overflow-hidden rounded-full bg-white"
           >
             <div
@@ -87,7 +88,7 @@ function SetupChecklist() {
             />
           </div>
           <span className="shrink-0 text-sm font-medium text-brand-dark">
-            {setup.completed} of {setup.total} done
+            {t("progress", { completed: setup.completed, total: setup.total })}
           </span>
         </div>
       </div>
@@ -123,10 +124,12 @@ function SetupChecklist() {
                       step.done ? "text-brand-dark/50 line-through" : "text-brand-dark"
                     )}
                   >
-                    {step.title}
+                    {t(`steps.${step.id}.title`)}
                   </p>
                   {!step.done && (
-                    <p className="mt-0.5 text-sm text-brand-dark/60">{step.description}</p>
+                    <p className="mt-0.5 text-sm text-brand-dark/60">
+                      {t(`steps.${step.id}.description`)}
+                    </p>
                   )}
                 </div>
                 {!step.done && (
@@ -140,7 +143,7 @@ function SetupChecklist() {
                       "shrink-0"
                     )}
                   >
-                    {step.action}
+                    {t(`steps.${step.id}.action`)}
                   </Link>
                 )}
               </li>

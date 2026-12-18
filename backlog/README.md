@@ -8,7 +8,7 @@ file to `completed/`.
 **Statuses:** `idea` → `next` → `in-progress` → `done`
 
 ## In progress
-- [007 — El Salvador market: Spanish + Wompi SV](007-spanish-and-wompi.md) — phase 1: next-intl, host → language, formatters and UI kit done; next: dashboard sections one by one
+- [007 — El Salvador market: Spanish + Wompi SV](007-spanish-and-wompi.md) — phase 1: next-intl, host → language, formatters, UI kit and dashboard shell done; next: Students, then the other sections one by one
 
 - [006 — Security, abuse limits, privacy & legal compliance](006-security-privacy-compliance.md) — Phase 1 code done 2026-10-13; waiting on migrations 018–022 in the cloud project. Blocks 005
 

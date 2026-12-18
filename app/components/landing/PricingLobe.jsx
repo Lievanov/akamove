@@ -2,10 +2,12 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/app/components/ui/Button";
-import { pricingTiers, YEARLY_DISCOUNT } from "./sectionsData";
+import { YEARLY_DISCOUNT } from "./sectionsData";
+import { usePricingTiers } from "@/app/components/membership/usePlans";
 import { LobeDivider } from "./LobeDivider";
 
 function PricingLobe({ onStartFree, divider }) {
+  const pricingTiers = usePricingTiers();
   const [billing, setBilling] = useState("monthly");
   const isYearly = billing === "yearly";
 
@@ -63,7 +65,7 @@ function PricingLobe({ onStartFree, divider }) {
             const isSolid = tier.tone === "solid";
             const hasMonthlyPrice = typeof tier.monthlyPrice === "number";
 
-            let priceLabel = tier.price;
+            let priceLabel = tier.priceLabel;
             let cadenceLabel = tier.cadence;
             let annualNote = null;
 
@@ -76,11 +78,11 @@ function PricingLobe({ onStartFree, divider }) {
                   tier.monthlyPrice * 12 * (1 - YEARLY_DISCOUNT)
                 );
                 priceLabel = `$${yearlyMonthlyEquivalent}`;
-                cadenceLabel = "/month";
+                cadenceLabel = tier.cadence;
                 annualNote = `$${annualTotal} billed yearly`;
               } else {
                 priceLabel = `$${tier.monthlyPrice}`;
-                cadenceLabel = "/month";
+                cadenceLabel = tier.cadence;
               }
             }
 
