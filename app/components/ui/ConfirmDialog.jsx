@@ -47,7 +47,7 @@ function ConfirmDialog({
             onClick={() => onOpenChange(false)}
             disabled={working}
           >
-            Cancel
+            {t("cancel")}
           </Button>
           <Button
             onClick={handleConfirm}

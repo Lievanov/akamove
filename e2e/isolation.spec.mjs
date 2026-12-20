@@ -13,7 +13,7 @@ const ALL_RELATIONS = [
   "instructors", "location", "notes", "payment", "period", "period_auto_run", "period_location_class",
   "private_lesson_logs", "private_lessons", "profiles", "punch_checkin", "punch_pass", "punch_pass_entry",
   "punch_pass_type", "settings", "stripe_event", "student", "tenant", "tenant_billing", "tenant_invite",
-  "trial_code", "trial_usage", "user_credit_balances", "user_tenant",
+  "trial_code", "trial_usage", "user_credit_balances", "user_tenant", "wompi_billing", "wompi_payment",
   "active_vs_nonactive_students_view", "all_students_by_last_payments_view", "class_period_student_count",
   "classes_by_student_view", "filtered_payment_view", "payment_by_student_view", "private_lessons_view",
   "student_count_by_period_id", "students_by_last_payments_view", "student_credit_balance",

@@ -39,7 +39,7 @@ export const getUserTenants = async (userId) => {
     const { data, error } = await supabase
       .from("user_tenant")
       .select(
-        "role, tenant:tenant_id(id, name, plan, trial_status, trial_ends_at, trial_code, billing_exempt)"
+        "role, tenant:tenant_id(id, name, plan, market, trial_status, trial_ends_at, trial_code, billing_exempt)"
       )
       .eq("user_id", userId);
     if (error) throw error;
@@ -50,6 +50,7 @@ export const getUserTenants = async (userId) => {
         name: row.tenant.name,
         ...withEffectiveTrial(row.tenant),
         billingExempt: !!row.tenant.billing_exempt,
+        market: row.tenant.market ?? "us",
         role: row.role,
       }));
   } catch (error) {
@@ -62,7 +63,7 @@ export const getUserTenants = async (userId) => {
 // signups can fail for reasons the user can fix (bad code, trial used).
 export const createTenantAndBecomeAdmin = async (
   name,
-  { plan = "starter", trial = false, trialCode = null } = {}
+  { plan = "starter", trial = false, trialCode = null, market = "us" } = {}
 ) => {
   try {
     const { data, error } = await supabase.rpc("create_tenant_and_admin", {
@@ -70,6 +71,7 @@ export const createTenantAndBecomeAdmin = async (
       p_plan: plan,
       p_trial: trial,
       p_trial_code: trialCode || null,
+      p_market: market,
     });
     if (error) throw error;
     return { tenant: data, error: null };

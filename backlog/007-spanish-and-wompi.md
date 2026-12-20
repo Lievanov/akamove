@@ -104,8 +104,9 @@ store a paid-through date, remind them before it ends, and each payment moves it
       `useTranslations`
 
 ## Phase 2: Market on the studio
-- [ ] Migration: `tenant.market text not null default 'us' check (market in ('us','sv'))`,
+- [x] Migration: `tenant.market text not null default 'us' check (market in ('us','sv'))`,
       set at studio creation from the domain it was created on; users can't change it
+      (done in 027 with phase 4)
 - [ ] Studio timezone default per market (`America/El_Salvador` for `sv`)
 - [ ] `usePaymentMethods` picks the market from the page's locale today; switch it to
       the studio's `tenant.market`
@@ -130,26 +131,42 @@ store a paid-through date, remind them before it ends, and each payment moves it
 - [ ] `npm run billing:scenarios` still passes for Stripe
 
 ## Phase 4: Wompi for clients (studios → aka Move)
-- [ ] Our Wompi credentials in env (`WOMPI_*`), server-only
-- [ ] Checkout: create a Wompi payment link for plan + interval (month/year), with
-      our reference (tenant id + billing period) to match the webhook
-- [ ] Wompi webhook route: verify the signature, record in `payment_event`, then move
-      `paid_through` forward 1 or 12 months **from the current `paid_through`** (early
-      renewals lose no days)
-- [ ] Upgrades: switch the plan now and store the prorated difference as a pending
-      "test period" amount added to the next renewal link
-- [ ] Downgrades/cancel: stored as scheduled, applied at the next renewal
-- [ ] Daily job (pg_cron, or the existing reconcile cron) for each Wompi studio:
-  - [ ] T−5 days: reminder with a fresh payment link (in-app banner now, email once Resend is in)
-  - [ ] T (end date): reminder
-  - [ ] T+1…T+10: grace, full access, daily/periodic reminder
-  - [ ] T+10: **read-only** (RLS/guards block writes for the studio; banner explains and links to pay)
-  - [ ] T+10+1 month: see open questions
-- [ ] Membership tab for Wompi: "paid through" date, renew-now button, yearly as the default choice
-- [ ] Yearly plans via Wompi (one 12-month link)
+Built alongside Stripe rather than after the phase 3 refactor: its own tables and
+`app/api/billing/wompi/*` routes, and `billingRoute` refuses the other market's
+provider. Stripe code is unchanged. Migration `027_wompi_billing.sql`.
+- [x] Our Wompi credentials in env (`WOMPI_CLIENT_ID`, `WOMPI_CLIENT_SECRET`), server-only
+      (`lib/wompi/client.js`). `WOMPI_FAKE=1` for tests
+- [x] Checkout: a Wompi payment link for plan + interval (month/year); the reference is
+      our `wompi_payment.id`. One successful payment per link; an open link for the
+      same thing is reused; links close when the plan changes
+- [x] Wompi webhook route: verify `wompi_hash` (HMAC-SHA256 of the raw body), then
+      `apply_wompi_payment` moves `paid_through` forward 1 or 12 months **from the
+      current `paid_through`** while active or in grace (from today once read-only).
+      Idempotent per transaction; short payments are refused and logged.
+      The return page also confirms (signed redirect + transaction lookup) if the
+      webhook is late
+- [x] Upgrades: switch the plan now and store the prorated difference as the "test
+      period" amount added to the next renewal link
+- [x] Downgrades, monthly↔yearly and cancel: stored as scheduled, applied at the next renewal
+      (cancel: Starter at `paid_through`, no grace)
+- [ ] Daily job and reminders:
+  - [x] States computed from `paid_through` (no job needed): T−5 banner with a renew
+        link, grace T…T+10 (full access, banner), T+10 **read-only** (trigger on every
+        studio-data table, also inside RPCs), banner for staff too
+  - [x] T+10+1 month: Starter (`sweep_wompi_billing`, nightly in `/api/billing/reconcile`).
+        Data is kept (default chosen; see open questions)
+  - [ ] Email reminders at T−5, T and during grace (needs Resend)
+- [x] Membership tab for Wompi: "paid through" date, renew buttons (month / year with
+      amounts), yearly as the default choice, payment history
+- [x] Yearly plans via Wompi (one 12-month link)
 - [ ] DTE for clients: billing details (NIT/NRC, business name, address) collected at
-      checkout; issue a DTE per payment through a provider
-- [ ] Billing scenarios script for the Wompi path (simulated webhooks)
+      checkout; issue a DTE per payment through a provider (provider not chosen yet)
+- [x] Simulated webhooks in `e2e/wompi-billing.spec.mjs` (pay, retry, bad signature,
+      short payment, upgrade + test period, early renewal, downgrade, late webhook,
+      grace → read-only → Starter)
+- [ ] Try against a Wompi business in "desarrollo": link creation fields, the webhook
+      payload casing, the `wompi_hash` header surviving the proxy, and the
+      `/TransaccionCompra/{id}` response fields (`lib/wompi/client.js` reads both casings)
 
 ## Phase 5: Wompi for members (students → studio)
 - [ ] Studio Wompi settings: credentials stored **encrypted** (Supabase Vault), in a
@@ -172,6 +189,10 @@ store a paid-through date, remind them before it ends, and each payment moves it
 
 ## Open questions
 - After the read-only month: drop to Starter, lock completely, or schedule data deletion?
+  (Built as: Starter, data kept. Easy to change in `sweep_wompi_billing`.)
+- Wompi also has recurring links (`EnlacePagoRecurrente`: fixed amount, charged on a day
+  of the month after the customer subscribes). Not used: they can't carry the test-period
+  difference or switch plans. Worth a look for members (phase 5)
 - Mobile app language: follow the device, or the market of the student's studio? (A student
   could belong to studios in both markets.)
 - Member payments on the English side: will US studios get Stripe Connect for this, or is

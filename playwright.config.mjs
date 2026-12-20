@@ -11,6 +11,13 @@ const testEnv = Object.fromEntries(
     .map((line) => [line.slice(0, line.indexOf("=")), line.slice(line.indexOf("=") + 1)])
 );
 
+// Wompi in fake mode (no calls to Wompi); the secret only signs the
+// webhooks e2e/wompi-billing.spec.mjs plays. Defaults, in case .env.test
+// (not in git) predates them.
+testEnv.WOMPI_FAKE ??= "1";
+testEnv.WOMPI_CLIENT_ID ??= "test-app";
+testEnv.WOMPI_CLIENT_SECRET ??= "test-wompi-secret";
+
 // The specs (e.g. isolation.spec) read the same keys.
 for (const [k, v] of Object.entries(testEnv)) process.env[k] ??= v;
 

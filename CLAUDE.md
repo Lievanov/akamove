@@ -60,6 +60,7 @@ The application manages these main entities (see `api/db.sql`):
 - `credit` - Student account credits (applied via the Payment form's credit fields)
 - `notes` - Free-form notes attached to students
 - `profiles` - Auth-linked user profiles (Google OAuth, push tokens); keyed on `id` matching `auth.users.id`, linked to `student` by email
+- `tenant.market` - `'us'` (English, pays aka Move through Stripe: `tenant_billing`) or `'sv'` (Spanish, prepays through Wompi payment links: `wompi_billing` + `wompi_payment`, routes in `app/api/billing/wompi/`, `lib/wompi/`). Fixed at creation. An unpaid sv studio gets 10 days of grace, then a read-only month (a trigger blocks writes, inside RPCs too), then Starter
 - `settings` - Generic key/value store (default class prices, private-lesson studio fee, studio timezone)
 - `deletion_requests` - Log of account-deletion requests (Play Store compliance)
 

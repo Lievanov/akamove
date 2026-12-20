@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
 import DashboardNavbar from "../components/DashboardNavbar";
 import Loading from "../components/Loading";
@@ -10,9 +11,11 @@ import { LocationProvider } from "../context/LocationContext";
 import { TenantProvider, useActiveTenant } from "../context/TenantContext";
 import { OnboardingProvider } from "../context/OnboardingContext";
 import StaffAccessBlocked from "../components/StaffAccessBlocked";
+import BillingNotice from "../components/membership/BillingNotice";
 import { canAccess, planAllowsRole } from "./access";
 
 function LayoutContent({ children }) {
+  const tc = useTranslations("common");
   const pathname = usePathname();
   const router = useRouter();
   // Who the user is (signed in, not a student) is checked once per visit.
@@ -82,7 +85,7 @@ function LayoutContent({ children }) {
           href="#main-content"
           className="sr-only z-[80] rounded-md bg-white px-4 py-2 text-sm font-medium text-brand-dark shadow-lg focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
         >
-          Skip to content
+          {tc("skipToContent")}
         </a>
         <div className="flex h-dvh flex-col overflow-hidden lg:flex-row">
           <DashboardNavbar />
@@ -91,6 +94,7 @@ function LayoutContent({ children }) {
             tabIndex={-1}
             className="min-h-0 flex-1 overflow-y-auto bg-brand-cream/30 focus:outline-none"
           >
+            <BillingNotice />
             {allowed ? children : <Loading />}
           </main>
         </div>

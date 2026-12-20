@@ -17,7 +17,8 @@
     "loading": "Cargando…",
     "gettingReady": "Preparando todo…",
     "logOut": "Cerrar sesión",
-    "saving": "Guardando…"
+    "saving": "Guardando…",
+    "skipToContent": "Saltar al contenido"
   },
   "ui": {
     "breadcrumb": "Ruta de navegación",
@@ -1732,6 +1733,69 @@
     "exempt": "Tu plan lo administra el equipo de aka Move. Contáctanos para cambiarlo.",
     "alreadySubscribed": "Tu estudio ya tiene una suscripción. Cambia de plan desde las tarjetas de planes.",
     "activating": "Tu pago se procesó: tu plan se está activando. Recarga en un momento.",
-    "noBillingYet": "Tu estudio aún no tiene la facturación configurada."
+    "noBillingYet": "Tu estudio aún no tiene la facturación configurada.",
+    "useWompi": "Este estudio paga con Wompi.",
+    "useStripe": "Este estudio paga con Stripe.",
+    "payFirst": "Primero paga tu renovación y luego cambia de plan.",
+    "invalidReturn": "No pudimos verificar ese pago. Si se procesó, aparecerá en unos minutos."
+  },
+  "wompi": {
+    "productName": "aka Move {plan}: {interval, select, year {1 año} other {1 mes}}",
+    "productDescription": "Membresía de {studio}",
+    "confirming": "Confirmando tu pago con Wompi…",
+    "toast": {
+      "paid": "Pago recibido. ¡Gracias!",
+      "pending": "Aún no recibimos la confirmación del pago. Recarga esta página en unos minutos.",
+      "scheduled": "Cambiarás a {plan} cuando renueves, el {date}.",
+      "undone": "Se deshizo tu cambio programado."
+    },
+    "badge": {
+      "from": "Desde el {date}"
+    },
+    "card": {
+      "pay": "Pagar {plan}",
+      "payNote": "{amount} por adelantado con Wompi por {interval, select, year {un año} other {un mes}}.",
+      "keep": "Mantener {interval, select, year {anual} other {mensual}}",
+      "undo": "Deshacer el cambio",
+      "switchInterval": "Cambiar a {interval, select, year {anual} other {mensual}}",
+      "upgradeNote": "Aplica hoy; la diferencia se suma a tu próxima renovación.",
+      "atRenewal": "Aplica con tu próxima renovación, el {date}."
+    },
+    "renewalLine": "Tu próxima renovación, el {date}: {amount} por {plan} ({interval, select, year {1 año} other {1 mes}}).",
+    "renew": "Renovar {interval, select, year {1 año} other {1 mes}} · {amount}",
+    "changeDialog": {
+      "upgradeTitle": "¿Mejorar a {plan}?",
+      "upgradeBody": "Cambias a {plan} hoy. La diferencia por el resto de tu período pagado, {amount}, es tu período de prueba: se suma a tu próxima renovación.",
+      "upgradeFree": "Cambias a {plan} hoy, sin costo extra por este período.",
+      "scheduledTitle": "¿Cambiar el {date}?",
+      "scheduledBody": "Mantienes {plan} hasta el {date}; el cambio aplica cuando renueves."
+    },
+    "status": {
+      "none": "Elige un plan abajo. Pagas por adelantado con Wompi, por mes o por año.",
+      "paidThrough": "Pagado hasta el {date}.",
+      "dueSoon": "{days, plural, =0 {Tu plan vence hoy} one {Tu plan vence mañana} other {Tu plan vence en # días}}, el {date}. Renueva ahora para que nada se detenga.",
+      "grace": "Tu plan venció el {date}. Paga antes del {readOnly} para que todo siga funcionando; después el estudio queda en solo lectura.",
+      "readOnly": "Tu estudio está en solo lectura desde el {date}: puedes ver todo pero no hacer cambios. Paga para reactivarlo. El {starter} pasa a Starter.",
+      "scheduled": "Desde tu próxima renovación, el {date}: {plan} ({price}).",
+      "testPeriod": "Período de prueba: {amount} de tu mejora de plan se suman a tu próxima renovación."
+    },
+    "footnote": "Los precios están en dólares estadounidenses. Pagas por adelantado con Wompi y tu tarjeta se queda en Wompi, nunca con nosotros. Si renuevas antes, el tiempo se suma a lo que ya pagaste. Las mejoras de plan aplican de inmediato y su diferencia se suma a tu próxima renovación; bajar de plan o cambiar entre mensual y anual aplica cuando renuevas. Si una renovación no se paga tienes 10 días de gracia, luego el estudio queda en solo lectura por un mes y después pasa a Starter. Tus datos nunca se eliminan.",
+    "history": {
+      "title": "Pagos",
+      "date": "Fecha",
+      "plan": "Plan",
+      "amount": "Monto",
+      "paidThrough": "Pagado hasta",
+      "includesTestPeriod": "Incluye {amount} de período de prueba",
+      "planLine": "{plan} · {interval, select, year {anual} other {mensual}}"
+    },
+    "notice": {
+      "dueSoon": "{days, plural, =0 {Tu plan de aka Move vence hoy} one {Tu plan de aka Move vence mañana} other {Tu plan de aka Move vence en # días}}, el {date}.",
+      "grace": "Tu plan de aka Move venció el {date}. Paga antes del {readOnly} o el estudio quedará en solo lectura.",
+      "readOnly": "El estudio está en solo lectura: puedes ver todo pero no hacer cambios. El {starter} pasa a Starter.",
+      "askAdmin": "Pídele a un administrador que pague.",
+      "renew": "Renovar",
+      "payNow": "Pagar ahora"
+    }
   }
 }

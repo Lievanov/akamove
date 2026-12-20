@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useForm, Controller } from "react-hook-form";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Check, LogOut, Sparkles } from "lucide-react";
 import supabase, { getUser } from "@/lib/supabase/client";
 import {
@@ -14,7 +14,8 @@ import {
 import { saveTimezone, guessTimezone } from "@/api/settings/settings";
 import { useTimezoneOptions } from "@/app/components/utils/useTimezoneOptions";
 import { createLocation } from "@/api/location/location";
-import { startCheckout } from "@/api/billing/billing";
+import { startCheckout, wompiPay } from "@/api/billing/billing";
+import { marketForLocale } from "@/lib/market";
 import IntervalToggle from "@/app/components/membership/IntervalToggle";
 import { usePlans, usePricingTiers } from "@/app/components/membership/usePlans";
 import LoadingScreen from "@/app/components/LoadingScreen";
@@ -37,6 +38,8 @@ const TRIAL_DAYS = 14;
 function CreateTenant() {
   const router = useRouter();
   const t = useTranslations("onboarding");
+  // The domain the studio signs up on sets its market for good (backlog 007).
+  const market = marketForLocale(useLocale());
   const tErrors = useTranslations("tenantErrors");
   const tPricing = useTranslations("pricing");
   const timezoneOptions = useTimezoneOptions();
@@ -61,7 +64,8 @@ function CreateTenant() {
   const [staffDialogOpen, setStaffDialogOpen] = useState(false);
   const [trialUsed, setTrialUsed] = useState(false);
   const [showCodeInput, setShowCodeInput] = useState(false);
-  const [interval, setBillingInterval] = useState("month");
+  // sv studios prepay through Wompi: yearly is the default there.
+  const [interval, setBillingInterval] = useState(market === "sv" ? "year" : "month");
 
   const {
     control,
@@ -123,8 +127,8 @@ function CreateTenant() {
     const { tenant, error } = await createTenantAndBecomeAdmin(
       data.name,
       startingTrial
-        ? { trial: true, trialCode: showCodeInput ? data.trialCode : null }
-        : { plan: "starter" }
+        ? { trial: true, trialCode: showCodeInput ? data.trialCode : null, market }
+        : { plan: "starter", market }
     );
 
     if (!tenant) {
@@ -153,7 +157,10 @@ function CreateTenant() {
     ]);
 
     if (payingNow) {
-      const { data: checkout } = await startCheckout(tenant.id, data.plan, interval);
+      const { data: checkout } =
+        market === "sv"
+          ? await wompiPay(tenant.id, data.plan, interval)
+          : await startCheckout(tenant.id, data.plan, interval);
       if (checkout?.url) {
         window.location.assign(checkout.url);
         return;

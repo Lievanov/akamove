@@ -7,7 +7,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-// Nightly safety net for anything a lost or failed webhook left out of
+// Nightly: moves lapsed Wompi studios to Starter; then the safety net
+// for anything a lost or failed Stripe webhook left out of
 // sync: re-syncs every live subscription from Stripe, and picks up
 // checkouts that were paid but whose webhook never landed.
 //
@@ -19,7 +20,17 @@ export async function GET(request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const results = { synced: 0, recoveredCheckouts: 0, failed: [] };
+  const results = { synced: 0, recoveredCheckouts: 0, failed: [], wompiToStarter: 0 };
+
+  // Wompi (sv) studios past their read-only month, or cancelled and past
+  // paid_through, move to Starter.
+  const { data: swept, error: sweepError } = await supabaseAdmin.rpc("sweep_wompi_billing");
+  if (sweepError) {
+    console.error("[billing] reconcile: Wompi sweep failed", sweepError);
+    results.failed.push({ wompiSweep: sweepError.message });
+  } else {
+    results.wompiToStarter = swept;
+  }
 
   const { data: rows, error } = await supabaseAdmin
     .from("tenant_billing")

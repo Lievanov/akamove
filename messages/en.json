@@ -17,7 +17,8 @@
     "loading": "Loading…",
     "gettingReady": "Getting things ready…",
     "logOut": "Log out",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "skipToContent": "Skip to content"
   },
   "ui": {
     "breadcrumb": "Breadcrumb",
@@ -1732,6 +1733,69 @@
     "exempt": "Your plan is managed by the aka Move team. Contact us to change it.",
     "alreadySubscribed": "Your studio already has a subscription. Change plans from the plan cards.",
     "activating": "Your payment went through — your plan is activating. Refresh in a moment.",
-    "noBillingYet": "Your studio doesn't have billing set up yet."
+    "noBillingYet": "Your studio doesn't have billing set up yet.",
+    "useWompi": "This studio pays through Wompi.",
+    "useStripe": "This studio pays through Stripe.",
+    "payFirst": "Pay your renewal first, then change plans.",
+    "invalidReturn": "We couldn't check that payment. If it went through, it will show up in a few minutes."
+  },
+  "wompi": {
+    "productName": "aka Move {plan}: {interval, select, year {1 year} other {1 month}}",
+    "productDescription": "Membership for {studio}",
+    "confirming": "Confirming your payment with Wompi…",
+    "toast": {
+      "paid": "Payment received. Thank you!",
+      "pending": "We haven't received the payment confirmation yet. Refresh this page in a few minutes.",
+      "scheduled": "You'll switch to {plan} when you renew on {date}.",
+      "undone": "Your scheduled change was undone."
+    },
+    "badge": {
+      "from": "From {date}"
+    },
+    "card": {
+      "pay": "Pay for {plan}",
+      "payNote": "{amount} upfront with Wompi for {interval, select, year {a year} other {a month}}.",
+      "keep": "Keep {interval, select, year {yearly} other {monthly}}",
+      "undo": "Undo this change",
+      "switchInterval": "Switch to {interval, select, year {yearly} other {monthly}}",
+      "upgradeNote": "Applies today; the difference is added to your next renewal.",
+      "atRenewal": "Applies with your next renewal, on {date}."
+    },
+    "renewalLine": "Your next renewal, due {date}: {amount} for {plan} ({interval, select, year {1 year} other {1 month}}).",
+    "renew": "Renew {interval, select, year {1 year} other {1 month}} · {amount}",
+    "changeDialog": {
+      "upgradeTitle": "Upgrade to {plan}?",
+      "upgradeBody": "You switch to {plan} today. The difference for the rest of your paid period, {amount}, is your test period: it's added to your next renewal.",
+      "upgradeFree": "You switch to {plan} today, at no extra cost for this period.",
+      "scheduledTitle": "Change on {date}?",
+      "scheduledBody": "You keep {plan} until {date}; the change applies when you renew."
+    },
+    "status": {
+      "none": "Pick a plan below. You pay upfront with Wompi, by the month or the year.",
+      "paidThrough": "Paid through {date}.",
+      "dueSoon": "{days, plural, =0 {Your plan runs out today} one {Your plan runs out tomorrow} other {Your plan runs out in # days}}, on {date}. Renew now so nothing stops.",
+      "grace": "Your plan ran out on {date}. Pay by {readOnly} to keep everything working; after that the studio becomes read-only.",
+      "readOnly": "Your studio has been read-only since {date}: you can see everything but can't make changes. Pay to unlock it. On {starter} it moves to Starter.",
+      "scheduled": "From your next renewal on {date}: {plan} ({price}).",
+      "testPeriod": "Test period: {amount} from your upgrade is added to your next renewal."
+    },
+    "footnote": "Prices are in US dollars. You pay upfront with Wompi, and your card stays with Wompi, never with us. Renewing early adds time on top of what you've paid. Upgrades apply right away and their difference is added to your next renewal; lower plans and monthly/yearly changes apply when you renew. If a renewal isn't paid you get 10 days of grace, then the studio is read-only for a month, then it moves to Starter. Your data is never deleted.",
+    "history": {
+      "title": "Payments",
+      "date": "Date",
+      "plan": "Plan",
+      "amount": "Amount",
+      "paidThrough": "Paid through",
+      "includesTestPeriod": "Includes {amount} test period",
+      "planLine": "{plan} · {interval, select, year {yearly} other {monthly}}"
+    },
+    "notice": {
+      "dueSoon": "{days, plural, =0 {Your aka Move plan runs out today} one {Your aka Move plan runs out tomorrow} other {Your aka Move plan runs out in # days}}, on {date}.",
+      "grace": "Your aka Move plan ran out on {date}. Pay by {readOnly} or the studio becomes read-only.",
+      "readOnly": "The studio is read-only: you can see everything but can't make changes. On {starter} it moves to Starter.",
+      "askAdmin": "Ask an admin to pay.",
+      "renew": "Renew",
+      "payNow": "Pay now"
+    }
   }
 }

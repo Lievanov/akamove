@@ -51,13 +51,69 @@ export const previewPlanChange = (tenantId, plan, interval) =>
 export const changePlan = (tenantId, plan, interval, prorationDate) =>
   call("change-plan", { tenantId, plan, interval, prorationDate });
 
+// provider "wompi" (sv studios) uses the routes under billing/wompi/.
+const routeFor = (provider, path) => (provider === "wompi" ? `wompi/${path}` : path);
+
 // → { immediate, endsAt }
-export const cancelMembership = (tenantId) => call("cancel", { tenantId });
+export const cancelMembership = (tenantId, provider) => call(routeFor(provider, "cancel"), { tenantId });
 
-export const sendCancelFeedback = (tenantId, reason, comment) =>
-  call("cancel-feedback", { tenantId, reason, comment });
+export const sendCancelFeedback = (tenantId, reason, comment, provider) =>
+  call(routeFor(provider, "cancel-feedback"), { tenantId, reason, comment });
 
-export const resumeMembership = (tenantId) => call("resume", { tenantId });
+export const resumeMembership = (tenantId, provider) => call(routeFor(provider, "resume"), { tenantId });
+
+// ── Wompi (sv studios) ──
+// → { url, quote } of a Wompi payment link: a renewal of the current
+// plan, or (no plan yet) the plan + interval given.
+export const wompiPay = (tenantId, plan, interval) => call("wompi/pay", { tenantId, plan, interval });
+
+// → { kind: "upgrade" | "scheduled" | "undo", difference, effectiveAt, renewal }
+export const wompiChangePlan = (tenantId, plan, interval, { dryRun = false } = {}) =>
+  call("wompi/change", { tenantId, plan, interval, dryRun });
+
+// The query string Wompi sends the admin back with. → { outcome }
+export const wompiConfirmReturn = (tenantId, params) => call("wompi/confirm", { tenantId, params });
+
+// The studio's wompi_billing row (admins; RLS) or null.
+export async function getWompiBilling(tenantId) {
+  const { data, error } = await supabase
+    .from("wompi_billing")
+    .select("*")
+    .eq("tenant_id", tenantId)
+    .maybeSingle();
+  if (error) {
+    console.error("Error loading Wompi billing", error);
+    return { data: null, error: OFFLINE };
+  }
+  return { data, error: null };
+}
+
+// Paid Wompi payments, newest first (admins; RLS).
+export async function getWompiPayments(tenantId) {
+  const { data, error } = await supabase
+    .from("wompi_payment")
+    .select("id, plan, billing_interval, amount, test_period_amount, paid_at, paid_through_after")
+    .eq("tenant_id", tenantId)
+    .not("paid_at", "is", null)
+    .order("paid_at", { ascending: false })
+    .limit(24);
+  if (error) {
+    console.error("Error loading Wompi payments", error);
+    return [];
+  }
+  return data;
+}
+
+// Banner state for any member: { state, paid_through, read_only_from,
+// starter_from, cancel_at_period_end } or null (no Wompi billing).
+export async function getStudioBillingNotice(tenantId) {
+  const { data, error } = await supabase.rpc("studio_billing_notice", { p_tenant_id: tenantId });
+  if (error) {
+    console.error("Error loading billing notice", error);
+    return null;
+  }
+  return data?.[0] ?? null;
+}
 
 // The studio's billing row (admins only, via RLS). Null before the first
 // checkout or for staff.

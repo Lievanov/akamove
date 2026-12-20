@@ -58,8 +58,8 @@ export async function makeUser(prefix) {
   return { id: data.user.id, email };
 }
 
-export async function makeStudio(name) {
-  const { data, error } = await adminClient().from("tenant").insert({ name, plan: "studio" }).select("id").single();
+export async function makeStudio(name, { market = "us", plan = "studio" } = {}) {
+  const { data, error } = await adminClient().from("tenant").insert({ name, plan, market }).select("id").single();
   if (error) throw error;
   return data.id;
 }
