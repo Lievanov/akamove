@@ -1737,7 +1737,8 @@
     "useWompi": "Este estudio paga con Wompi.",
     "useStripe": "Este estudio paga con Stripe.",
     "payFirst": "Primero paga tu renovación y luego cambia de plan.",
-    "invalidReturn": "No pudimos verificar ese pago. Si se procesó, aparecerá en unos minutos."
+    "invalidReturn": "No pudimos verificar ese pago. Si se procesó, aparecerá en unos minutos.",
+    "overWompiLimit": "Wompi acepta hasta $1,000 por pago. Elige la opción mensual para este plan."
   },
   "wompi": {
     "productName": "aka Move {plan}: {interval, select, year {1 año} other {1 mes}}",
@@ -1759,7 +1760,8 @@
       "undo": "Deshacer el cambio",
       "switchInterval": "Cambiar a {interval, select, year {anual} other {mensual}}",
       "upgradeNote": "Aplica hoy; la diferencia se suma a tu próxima renovación.",
-      "atRenewal": "Aplica con tu próxima renovación, el {date}."
+      "atRenewal": "Aplica con tu próxima renovación, el {date}.",
+      "overLimit": "Wompi acepta hasta {max} por pago, así que este plan se paga mensual. Cambia a Mensual arriba."
     },
     "renewalLine": "Tu próxima renovación, el {date}: {amount} por {plan} ({interval, select, year {1 año} other {1 mes}}).",
     "renew": "Renovar {interval, select, year {1 año} other {1 mes}} · {amount}",

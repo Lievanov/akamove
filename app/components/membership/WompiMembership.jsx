@@ -19,7 +19,7 @@ import { Alert } from "@/app/components/ui/Alert";
 import { ConfirmDialog } from "@/app/components/ui/ConfirmDialog";
 import { useFormat } from "@/app/components/utils/useFormat";
 import { planPrice } from "@/lib/billing/catalog.mjs";
-import { GRACE_DAYS, REMINDER_DAYS, wompiState } from "@/lib/wompi/billing";
+import { GRACE_DAYS, REMINDER_DAYS, WOMPI_MAX_LINK_AMOUNT, overWompiLimit, wompiState } from "@/lib/wompi/billing";
 import SettingsTabs from "./SettingsTabs";
 import IntervalToggle from "./IntervalToggle";
 import PlanCard from "./PlanCard";
@@ -207,6 +207,13 @@ function WompiMembership() {
     if (!live) {
       const isCurrent = plan.value === current.value;
       if (!paid) return { isCurrent, badge: isCurrent ? tm("badge.current") : null };
+      if (overWompiLimit(planPrice(plan.value, interval))) {
+        return {
+          isCurrent: isCurrent && onTrial,
+          badge: isCurrent && onTrial ? tm("badge.currentTrial") : null,
+          action: { note: t("card.overLimit", { max: formatMoney(WOMPI_MAX_LINK_AMOUNT) }) },
+        };
+      }
       return {
         isCurrent: isCurrent && onTrial,
         badge: isCurrent && onTrial ? tm("badge.currentTrial") : null,
@@ -397,7 +404,9 @@ function WompiMembership() {
                   {busy === "resume" ? tc("working") : tm("resume")}
                 </Button>
               ) : (
-                ["month", "year"].map((renewInterval) => (
+                ["month", "year"]
+                  .filter((renewInterval) => !overWompiLimit(renewalAmount(renewInterval)))
+                  .map((renewInterval) => (
                   <Button
                     key={renewInterval}
                     variant={renewInterval === nextInterval ? "primary" : "outline"}

@@ -14,9 +14,26 @@ const testEnv = Object.fromEntries(
 // Wompi in fake mode (no calls to Wompi); the secret only signs the
 // webhooks e2e/wompi-billing.spec.mjs plays. Defaults, in case .env.test
 // (not in git) predates them.
-testEnv.WOMPI_FAKE ??= "1";
-testEnv.WOMPI_CLIENT_ID ??= "test-app";
-testEnv.WOMPI_CLIENT_SECRET ??= "test-wompi-secret";
+//
+// WOMPI_LIVE=1 instead uses the real credentials from .env
+// (WOMPI_APP_ID / WOMPI_API_SECRET), so links are created in Wompi.
+if (process.env.WOMPI_LIVE === "1") {
+  const env = Object.fromEntries(
+    readFileSync(".env", "utf8")
+      .split("\n")
+      .filter((line) => /^WOMPI_[A-Z_]+=/.test(line))
+      .map((line) => [line.slice(0, line.indexOf("=")), line.slice(line.indexOf("=") + 1).trim().replace(/^["']|["']$/g, "")])
+  );
+  testEnv.WOMPI_FAKE = "0";
+  testEnv.WOMPI_CLIENT_ID = env.WOMPI_APP_ID ?? env.WOMPI_CLIENT_ID;
+  testEnv.WOMPI_CLIENT_SECRET = env.WOMPI_API_SECRET ?? env.WOMPI_CLIENT_SECRET;
+  testEnv.WOMPI_LIVE = "1";
+  process.env.WOMPI_CLIENT_SECRET = testEnv.WOMPI_CLIENT_SECRET;
+} else {
+  testEnv.WOMPI_FAKE ??= "1";
+  testEnv.WOMPI_CLIENT_ID ??= "test-app";
+  testEnv.WOMPI_CLIENT_SECRET ??= "test-wompi-secret";
+}
 
 // The specs (e.g. isolation.spec) read the same keys.
 for (const [k, v] of Object.entries(testEnv)) process.env[k] ??= v;

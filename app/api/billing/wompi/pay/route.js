@@ -1,6 +1,6 @@
 import { BILLING_INTERVALS, isPaidPlan } from "@/lib/billing/catalog.mjs";
 import { BillingError } from "@/lib/billing/route";
-import { renewalQuote, wompiState } from "@/lib/wompi/billing";
+import { WOMPI_MAX_LINK_AMOUNT, overWompiLimit, renewalQuote, wompiState } from "@/lib/wompi/billing";
 import { paymentLinkFor, wompiRoute } from "@/lib/wompi/route";
 
 export const runtime = "nodejs";
@@ -22,6 +22,9 @@ export const POST = wompiRoute("wompi-pay", async ({ body, user, tenant, wompi }
     quote = renewalQuote(null, { plan: body.plan, interval });
   }
 
+  if (overWompiLimit(quote.amount)) {
+    throw new BillingError(409, "overWompiLimit", { max: WOMPI_MAX_LINK_AMOUNT });
+  }
   const { url } = await paymentLinkFor(tenant, user, quote);
   return { url, quote };
 });

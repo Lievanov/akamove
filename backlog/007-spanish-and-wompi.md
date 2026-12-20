@@ -164,9 +164,15 @@ provider. Stripe code is unchanged. Migration `027_wompi_billing.sql`.
 - [x] Simulated webhooks in `e2e/wompi-billing.spec.mjs` (pay, retry, bad signature,
       short payment, upgrade + test period, early renewal, downgrade, late webhook,
       grace → read-only → Starter)
-- [ ] Try against a Wompi business in "desarrollo": link creation fields, the webhook
-      payload casing, the `wompi_hash` header surviving the proxy, and the
-      `/TransaccionCompra/{id}` response fields (`lib/wompi/client.js` reads both casings)
+- [x] Run against our Wompi business in "desarrollo" (`npm run test:wompi:live`): token,
+      link creation (reference comes back as `nombreEnlace`, amount, single use,
+      redirect/webhook URLs) and disabling links on a plan change all work. Wompi caps a
+      link at **$1,000**: Pro Studio yearly ($1,530) is refused and the UI offers it
+      monthly only (`WOMPI_MAX_LINK_AMOUNT`)
+- [ ] Pro Studio yearly over the $1,000 cap: ask Wompi to raise it, split it, or price it
+- [ ] A real test-mode payment end to end: needs a public URL for the webhook (deploy
+      to staging or a tunnel), then check the webhook casing, that `wompi_hash` survives
+      the proxy, and the `/TransaccionCompra/{id}` fields the return page reads
 
 ## Phase 5: Wompi for members (students → studio)
 - [ ] Studio Wompi settings: credentials stored **encrypted** (Supabase Vault), in a

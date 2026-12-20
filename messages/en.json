@@ -1737,7 +1737,8 @@
     "useWompi": "This studio pays through Wompi.",
     "useStripe": "This studio pays through Stripe.",
     "payFirst": "Pay your renewal first, then change plans.",
-    "invalidReturn": "We couldn't check that payment. If it went through, it will show up in a few minutes."
+    "invalidReturn": "We couldn't check that payment. If it went through, it will show up in a few minutes.",
+    "overWompiLimit": "Wompi takes up to $1,000 per payment. Pick the monthly option for this plan."
   },
   "wompi": {
     "productName": "aka Move {plan}: {interval, select, year {1 year} other {1 month}}",
@@ -1759,7 +1760,8 @@
       "undo": "Undo this change",
       "switchInterval": "Switch to {interval, select, year {yearly} other {monthly}}",
       "upgradeNote": "Applies today; the difference is added to your next renewal.",
-      "atRenewal": "Applies with your next renewal, on {date}."
+      "atRenewal": "Applies with your next renewal, on {date}.",
+      "overLimit": "Wompi takes up to {max} per payment, so this plan is paid monthly. Switch to Monthly above."
     },
     "renewalLine": "Your next renewal, due {date}: {amount} for {plan} ({interval, select, year {1 year} other {1 month}}).",
     "renew": "Renew {interval, select, year {1 year} other {1 month}} · {amount}",

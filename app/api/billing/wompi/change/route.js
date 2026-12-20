@@ -1,7 +1,14 @@
 import supabaseAdmin from "@/lib/supabase/admin";
 import { BILLING_INTERVALS, isPaidPlan } from "@/lib/billing/catalog.mjs";
 import { BillingError } from "@/lib/billing/route";
-import { renewalQuote, upgradeDifference, wompiChangeKind, wompiState } from "@/lib/wompi/billing";
+import {
+  WOMPI_MAX_LINK_AMOUNT,
+  overWompiLimit,
+  renewalQuote,
+  upgradeDifference,
+  wompiChangeKind,
+  wompiState,
+} from "@/lib/wompi/billing";
 import { closeOpenLinks, wompiRoute } from "@/lib/wompi/route";
 
 export const runtime = "nodejs";
@@ -43,6 +50,10 @@ export const POST = wompiRoute("wompi-change", async ({ body, tenant, wompi }) =
         : { ...wompi, scheduled_plan: null, scheduled_interval: null };
 
   const result = { kind, difference, effectiveAt: kind === "upgrade" ? null : wompi.paid_through, renewal: renewalQuote(after) };
+  // The next renewal must fit in one Wompi link.
+  if (overWompiLimit(result.renewal.amount)) {
+    throw new BillingError(409, "overWompiLimit", { max: WOMPI_MAX_LINK_AMOUNT });
+  }
   if (dryRun) return result;
 
   if (kind === "upgrade") {
