@@ -1433,5 +1433,305 @@
       "submit": "Record lesson"
     },
     "reportsLink": "Reports"
+  },
+  "checkin": {
+    "title": "Check-in",
+    "cameraPaused": "Camera paused",
+    "cameraError": "Couldn't open the camera. Allow camera access for this site in your browser settings, then reload the page.",
+    "intro": "Ask the student to open their punch pass in the aka Move app and tap <strong>Check in</strong>, then point the camera at the QR code.",
+    "location": "Location",
+    "pickLocation": "Pick a location",
+    "class": "Class",
+    "noClass": "No class",
+    "done": "<strong>{name}</strong> is checked in — {remaining} of {total} {total, plural, one {class} other {classes}} left on {pass}.",
+    "scanAnother": "Scan another code",
+    "looking": "Checking the code…",
+    "left": "{remaining} of {total} left",
+    "expires": "expires {date}",
+    "uses": "Checking in uses 1 class from this pass.",
+    "usesLast": "Checking in uses 1 class from this pass — it's the last one.",
+    "saving": "Checking in…",
+    "confirm": "Check in {name}",
+    "waiting": "Waiting for a code…",
+    "errors": {
+      "notOurs": "That QR code isn't an aka Move check-in code.",
+      "invalid_code": "This code isn't valid for your studio. Ask the student to open Check in again.",
+      "code_expired": "This code has expired. Ask the student to show the new code on their screen.",
+      "code_used": "This code was already used — the student is checked in.",
+      "no_active_pass": "This student has no pass with entries left. Sell a new pass or extend an expired one from their page.",
+      "invalid_class": "That class isn't part of this studio.",
+      "invalid_location": "That location isn't part of this studio.",
+      "failed": "Couldn't check this code. Check your connection and try again."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "manageTeam": "Manage team",
+    "seePlans": "See plans",
+    "save": "Save Settings",
+    "saved": "Settings saved.",
+    "saveFailed": "Couldn't save settings. Check your connection and try again.",
+    "tabs": {
+      "label": "Settings sections",
+      "general": "General",
+      "punchPasses": "Punch passes",
+      "membership": "Membership"
+    },
+    "prices": {
+      "title": "Default Pricing",
+      "body": "The price options students can pay for a period — for example one class, two classes, or unlimited. They're pre-filled on every new period, and you can still adjust them per period.",
+      "empty": "No default prices yet — add at least one so new periods start with pricing."
+    },
+    "classesMode": {
+      "title": "New Period Classes",
+      "body": "A new period copies the previous period's schedule. Choose whether each class moves up to its next level, so students continue where they left off, or stays the same — for example when periods are only used to track monthly payments. You can still switch per period."
+    },
+    "autoCreate": {
+      "title": "Automatic Monthly Periods",
+      "body": "Create next month's period for you, so you can take monthly payments without setting it up by hand. It copies the latest period's schedule with the same classes and its prices, and runs from the 1st to the last day of the month. Students still pick their classes each month. You'll see a notice on the Periods page when one is created.",
+      "upsell": "Automatic periods are included in Studio and Pro Studio.",
+      "enable": "Create next month's period automatically",
+      "day": "Create it on day",
+      "nameFormat": "Name it like",
+      "hint": "On the {day, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} of each month, in the studio's timezone below, next month's period is created. Day 28 is the latest, so it runs every month."
+    },
+    "fee": {
+      "title": "Private Lesson Studio Fee",
+      "body": "Amount the studio keeps per private lesson class. It is deducted from each instructor's per-class pay in the private lesson reports."
+    },
+    "timezone": {
+      "title": "Timezone",
+      "body": "Used to decide event pricing. When a payment is taken on the day of an event, the \"Date of Event Price\" is charged; otherwise the regular \"Event Price\" applies. Set this to the studio's local timezone."
+    },
+    "team": {
+      "title": "Team",
+      "inviteFailed": "Failed to create invite — check they don't already have a pending invite.",
+      "invited": "Invite created. No email is sent — let {email} know to log in to aka Move with that address.",
+      "revoked": "Invite for {email} revoked.",
+      "revokeFailed": "Couldn't revoke the invite. Check your connection and try again.",
+      "inviteTitle": "Invite a teammate",
+      "inviteBody": "No email is sent — invites are matched automatically the next time that address logs in with Google. Tell them directly to do so.",
+      "starterWarning": "Your studio is on Starter, which only includes admin accounts. Staff you invite will see a message asking them to contact you until you move to Studio or higher.",
+      "email": "Email",
+      "emailRequired": "Email is required",
+      "emailPlaceholder": "teammate@example.com",
+      "role": "Role",
+      "roleRequired": "Role is required",
+      "invite": "Invite",
+      "inviting": "Inviting…",
+      "invites": "Invites",
+      "noInvites": "No invites yet. Invite someone above and they'll show up here.",
+      "status": "Status",
+      "actions": "Actions",
+      "statuses": {
+        "pending": "Pending",
+        "accepted": "Accepted",
+        "revoked": "Revoked"
+      },
+      "revokeFor": "Revoke invite for {email}",
+      "revokeDialog": {
+        "title": "Revoke this invite?",
+        "body": "{email} won't be added to the studio when they log in. You can invite them again later.",
+        "confirm": "Revoke invite"
+      }
+    },
+    "passTypes": {
+      "title": "Punch Pass Types",
+      "body": "The passes you sell, like 5 or 10 classes for a set price. Each class a student attends uses one entry. Changing a type doesn't change passes already sold.",
+      "add": "Add pass type",
+      "new": "New pass type",
+      "edit": "Edit pass type",
+      "empty": {
+        "title": "No pass types yet",
+        "description": "Add the passes you sell so staff can pick one from a student's page. You can still sell a custom pass without one."
+      },
+      "name": "Name",
+      "namePlaceholder": "10-class pass",
+      "nameRequired": "Name is required",
+      "entries": "Entries",
+      "entriesRequired": "Entries are required",
+      "entriesInvalid": "Use a whole number above 0",
+      "price": "Price",
+      "priceRequired": "Price is required",
+      "priceNegative": "Price can't be negative",
+      "validity": "Valid for (days)",
+      "validityPlaceholder": "Leave empty for no expiry",
+      "validityInvalid": "Use a whole number of days, or leave it empty",
+      "validFor": "Valid for",
+      "offer": "Offer this pass when selling",
+      "actions": "Actions",
+      "hidden": "Hidden",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "noExpiry": "No expiry",
+      "editNamed": "Edit {name}",
+      "deleteNamed": "Delete {name}",
+      "flash": {
+        "added": "Pass type added.",
+        "updated": "Pass type updated.",
+        "deleted": "Pass type deleted.",
+        "saveFailed": "Couldn't save the pass type. Check your connection and try again.",
+        "loadFailed": "Couldn't load pass types. Check your connection and refresh.",
+        "deleteFailed": "Couldn't delete the pass type. Check your connection and try again."
+      },
+      "deleteDialog": {
+        "title": "Delete this pass type?",
+        "body": "“{name}” won't be offered when selling. Passes already sold keep working. To stop offering it without deleting, edit it and untick “Offer this pass”.",
+        "confirm": "Delete pass type"
+      }
+    }
+  },
+  "membership": {
+    "billedYearly": "{monthly}/month, billed yearly",
+    "toast": {
+      "checkoutCancelled": "Checkout cancelled — nothing was charged.",
+      "checkoutFailed": "We couldn't open checkout. Pick your plan below to try again.",
+      "welcome": "You're all set — welcome to {plan}.",
+      "stillActivating": "Your payment went through, but your plan is still activating. Refresh this page in a minute.",
+      "resumed": "Done — your membership continues as it was.",
+      "nowOn": "Your studio is now on {plan}.",
+      "willSwitch": "You'll switch to {plan} on {date}.",
+      "upgraded": "You're now on {plan}."
+    },
+    "badge": {
+      "current": "Current plan",
+      "currentTrial": "Current plan · trial",
+      "afterTrial": "After your trial",
+      "yours": "Your plan"
+    },
+    "card": {
+      "managed": "Managed by the aka Move team.",
+      "contactUs": "Contact us to change your plan.",
+      "onThisPlan": "You're on this plan.",
+      "movesHere": "Your studio moves here on {date}.",
+      "cancel": "Cancel membership",
+      "switchTo": "Switch to {plan}",
+      "switchOn": "Switch on {date}",
+      "switch": "Switch",
+      "ends": "Ends {date}.",
+      "billingStarts": "Billing starts {date}.",
+      "renews": "Renews {date}.",
+      "starts": "Starts {date}.",
+      "upgrade": "Upgrade",
+      "settleFirst": "Settle your last payment first.",
+      "openingCheckout": "Opening checkout…",
+      "keepAfterTrial": "Keep {plan} after the trial",
+      "get": "Get {plan}",
+      "noChargeUntil": "No charge until your trial ends on {date}.",
+      "chargedToday": "Your trial ends within 2 days, so you'll be charged today."
+    },
+    "warnings": {
+      "lost": "{plan} doesn't include: {features}.",
+      "overLimit": "You have {count} {basis, select, total {students} other {active students}}; {plan} covers {cap}.",
+      "staffLose": "{count, plural, one {# staff member} other {# staff members}} will lose access to the dashboard.",
+      "noStaffOnStarter": "Staff accounts can't use the dashboard on Starter.",
+      "staffMessage": "They'll see a message asking them to contact an admin until you move back to Studio or higher."
+    },
+    "downgrade": {
+      "keepUntil": "You keep {plan} until {date}. After that you'll pay {price} plus any tax.",
+      "endsTrial": "This ends your Pro Studio trial today. Each account gets one free trial, so it won't start over.",
+      "replaces": "This replaces the change you already scheduled.",
+      "title": "Switch to {plan}?",
+      "titleOn": "Switch to {plan} on {date}?"
+    },
+    "nothingDeleted": "Nothing is deleted — your students, payments and history stay as they are.",
+    "yourPlan": "Your plan",
+    "plusTax": "{price} + tax",
+    "status": {
+      "exempt": "Your plan is managed by the aka Move team — contact us to change it.",
+      "loading": "Loading billing…",
+      "trialingSubscription": "Free trial until {date}. Then {plan} at {price} plus tax — your card is saved and nothing is charged before then.",
+      "pendingCancel": "Cancels on <strong>{date}</strong>. After that your studio moves to Starter and you won't be charged again.",
+      "scheduled": "Switches to {plan} ({price}) on <strong>{date}</strong>.",
+      "renews": "Renews on {date}.",
+      "trial": "Free trial — {days, plural, =1 {last day} other {# days left}}, ends {date}. Pick a plan below to keep going after it; without one, your studio moves to Starter and staff lose access to the dashboard."
+    },
+    "resume": "Resume membership",
+    "keep": "Keep {plan}",
+    "confirmingPayment": "Confirming your payment with Stripe…",
+    "owes": {
+      "incomplete": "Your payment hasn't gone through yet.",
+      "failed": "Your last payment didn't go through.",
+      "body": "Your plan stays active while we retry. Pay now or update your card to settle it.",
+      "payNow": "Pay now"
+    },
+    "updateCard": "Update card",
+    "awaitingUpgrade": "Your upgrade is waiting on a payment — your plan changes once it goes through.",
+    "finishPayment": "Finish payment",
+    "starterNote": "Starter only includes admin accounts. Staff who log in see a message asking them to contact an admin.",
+    "noCard": "No card on file",
+    "opening": "Opening…",
+    "invoices": "Invoices & billing details",
+    "plans": "Plans",
+    "footnote": "Prices are in US dollars; sales tax is added where it applies. Upgrades take effect right away; switching to a lower plan or cancelling takes effect at the end of your billing period.",
+    "upgradeDialog": {
+      "scheduledUndone": "Your scheduled change was undone, so your current plan continues.",
+      "title": "Upgrade to {plan} {interval, select, year {yearly} other {monthly}}?",
+      "pricing": "Working out the price…",
+      "trialing": "No charge today — you're still on your free trial. When it ends you'll pay {price} plus any tax.",
+      "credit": "Nothing to pay today. Your unused time is worth more than the new plan, so <strong>{amount}</strong> goes to your account balance and pays your next invoices.",
+      "dueToday": "due today",
+      "difference": "That's the difference for the rest of this billing period. After that it's {price} plus any tax.",
+      "differenceWithTax": "That's the difference for the rest of this billing period, including {tax} tax. After that it's {price} plus any tax.",
+      "features": "You get {plan}'s features as soon as the payment goes through.",
+      "undoesScheduled": "This also undoes the change you scheduled, so your membership continues.",
+      "finishPayment": "Finish payment",
+      "upgrading": "Upgrading…",
+      "payAndUpgrade": "Pay {amount} and upgrade",
+      "upgrade": "Upgrade"
+    },
+    "cancelDialog": {
+      "title": "Cancel your membership?",
+      "body": "You keep {plan} until <strong>{date}</strong>, then your studio moves to Starter (free). You won't be charged again.",
+      "keep": "Keep my plan",
+      "cancelling": "Cancelling…",
+      "confirm": "Cancel membership",
+      "cancelledTitle": "Your membership is cancelled",
+      "keepUntil": "You keep {plan} until {date}. Changed your mind? You can resume any time before then.",
+      "nowStarter": "Your studio is now on Starter.",
+      "reasonQuestion": "What's the main reason you're leaving?",
+      "optional": "(optional)",
+      "reasons": {
+        "too_expensive": "It costs too much",
+        "missing_features": "It's missing something we need",
+        "unused": "We aren't using it enough",
+        "switched_service": "We're switching to another tool",
+        "too_complex": "It's too hard to use",
+        "low_quality": "It didn't work well for us",
+        "customer_service": "Support didn't help enough",
+        "other": "Something else"
+      },
+      "commentQuestion": "Anything else we should know?",
+      "skip": "Skip",
+      "sending": "Sending…",
+      "send": "Send feedback",
+      "thanksTitle": "Thanks for telling us",
+      "thanksBody": "We read every answer. If you come back, everything will be where you left it.",
+      "done": "Done"
+    }
+  },
+  "billingErrors": {
+    "offline": "Couldn't reach billing. Check your connection and try again.",
+    "notLoggedIn": "You need to be logged in to manage billing.",
+    "sessionExpired": "Your session has expired. Log in again.",
+    "missingStudio": "Missing studio.",
+    "adminsOnly": "Only studio admins can manage billing.",
+    "cardDeclined": "Your card was declined. Try another card or contact your bank.",
+    "taxAddress": "We couldn't work out tax for your billing address. Update it and try again.",
+    "changedMeantime": "Your billing changed in the meantime. Refresh the page and try again.",
+    "unavailable": "Billing is temporarily unavailable. Nothing was charged — try again in a minute.",
+    "generic": "Something went wrong with billing. Nothing was charged — try again.",
+    "noSubscription": "Your studio doesn't have an active subscription.",
+    "pickPlan": "Pick a plan and billing period.",
+    "owesMoney": "Your last payment didn't go through. Pay it first, then change plans.",
+    "undoScheduledFirst": "Undo your scheduled change first, then pick a new plan.",
+    "alreadyOnPlan": "You're already on that plan.",
+    "nothingToUndo": "There's no scheduled change to undo.",
+    "upgradeCardFailed": "Your card didn't go through, so your plan hasn't changed. Finish the payment to upgrade.",
+    "pickReason": "Pick a reason.",
+    "notCancelled": "Your membership isn't cancelled.",
+    "exempt": "Your plan is managed by the aka Move team. Contact us to change it.",
+    "alreadySubscribed": "Your studio already has a subscription. Change plans from the plan cards.",
+    "activating": "Your payment went through — your plan is activating. Refresh in a moment.",
+    "noBillingYet": "Your studio doesn't have billing set up yet."
   }
 }

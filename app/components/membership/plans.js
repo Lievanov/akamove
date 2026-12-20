@@ -1,3 +1,4 @@
+import { intlLocaleFor } from "@/lib/market";
 import { pricingTiers } from "@/app/components/landing/sectionsData";
 import { planPrice } from "@/lib/billing/catalog.mjs";
 
@@ -47,10 +48,12 @@ export const featureKeysLost = (fromValue, toValue) => {
 };
 
 // Stripe amounts are in cents.
-export const formatCents = (cents, currency = "usd") =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: currency.toUpperCase() }).format(
-    Math.abs(cents) / 100
-  );
+// The amount without its sign ("$12.50"); callers word credits as such.
+export const formatCents = (cents, currency = "usd", locale = "en") =>
+  new Intl.NumberFormat(intlLocaleFor(locale), {
+    style: "currency",
+    currency: currency.toUpperCase(),
+  }).format(Math.abs(cents) / 100);
 
 // Stripe timestamps are in seconds; billing rows hold ISO strings.
 export const toDate = (value) =>

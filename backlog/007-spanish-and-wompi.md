@@ -83,12 +83,16 @@ store a paid-through date, remind them before it ends, and each payment moves it
         Times of day and month names come from `useFormat()` (`formatTimeOfDay`, `monthNames`).
         Known gap: the payments search matches the stored (English) method, so in Spanish
         the placeholder doesn't offer method search
-  - [ ] Check-in
-  - [ ] Settings + Membership (plan names, cancel dialog, cancellation-survey reasons)
+  - [x] Check-in (check-in RPC errors are codes, `checkin.errors.*`)
+  - [x] Settings + Membership: general, punch pass types, team, the Stripe membership page,
+        upgrade and cancel dialogs (survey reasons stay English values, labels translated).
+        Stripe Checkout and the billing portal open in the page's language
   - [ ] Charts (axis labels, legends)
   - [ ] Public pages: landing/pricing (`app/components/landing/`), delete-account
 - [ ] Server-side messages (data layer started: `api/tenant` returns error codes): route-handler errors and form validation messages
-      (react-hook-form rules) come from message keys, not hardcoded English
+      (react-hook-form rules) come from message keys, not hardcoded English. Billing routes done:
+      `BillingError` takes a `billingErrors.*` key and the response is translated with next-intl's
+      `getTranslations` (it reads the host like the pages). Left: account deletion routes
 - [ ] Database values stay in English (`'pro studio'`, cancellation reasons, statuses);
       only their labels are translated
 - [x] Lint guard: `npm run i18n:check` fails when `messages/es.json` is missing keys from
@@ -105,6 +109,11 @@ store a paid-through date, remind them before it ends, and each payment moves it
 - [ ] Studio timezone default per market (`America/El_Salvador` for `sv`)
 - [ ] `usePaymentMethods` picks the market from the page's locale today; switch it to
       the studio's `tenant.market`
+- [ ] Auto-created period names in the studio's language: `auto_period_name()` uses English
+      month names (`to_char` 'Month'), so an `sv` studio gets "November 2026". The Settings
+      format examples ("November 2026", "Nov 2026") are left in English until then
+- [ ] Per-market app URL: `appUrl()` (Stripe return URLs, `lib/billing/route.js`) uses the single
+      `NEXT_PUBLIC_APP_URL`, so a `.sv` studio would come back from Checkout on the English domain
 - [ ] Middleware: redirect a signed-in user to their active studio's market domain
 - [ ] Supabase Auth: Site URL + redirect URLs for both domains; Google OAuth redirect URIs
       for both

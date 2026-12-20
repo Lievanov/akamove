@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { QrCode } from "lucide-react";
 import { PageHeader } from "@/app/components/ui/PageHeader";
@@ -9,7 +10,7 @@ import { useSelectedLocation } from "@/app/context/LocationContext";
 import { getAllLocations } from "@/api/location/location";
 import { getCurrentPeriod, getStudioToday, getTodaysClasses } from "@/api/dashboard/today";
 import { lookupCheckin, parseCheckinQr, redeemCheckin } from "@/api/punch_pass/checkin";
-import { formatDate, formatTime } from "@/app/components/utils/utils";
+import { useFormat } from "@/app/components/utils/useFormat";
 
 const NO_CLASS = "none";
 
@@ -33,6 +34,7 @@ const SCAN_INTERVAL_MS = 200;
 // Camera view that reports each QR code it reads (decoded with jsQR from
 // video frames). The camera is off while `active` is false.
 function QrCamera({ active, onCode, onError }) {
+  const t = useTranslations("checkin");
   const videoRef = useRef(null);
   const onCodeRef = useRef(onCode);
   onCodeRef.current = onCode;
@@ -82,7 +84,7 @@ function QrCamera({ active, onCode, onError }) {
       <video ref={videoRef} className="aspect-square w-full object-cover" muted playsInline />
       {!active && (
         <div className="absolute inset-0 flex items-center justify-center bg-brand-dark/80 text-sm text-white">
-          Camera paused
+          {t("cameraPaused")}
         </div>
       )}
     </div>
@@ -92,6 +94,9 @@ function QrCamera({ active, onCode, onError }) {
 // Front-desk check-in: scan the QR a student shows from their punch pass
 // in the aka Move app, confirm, and the punch is recorded (migration 026).
 export default function CheckInPage() {
+  const t = useTranslations("checkin");
+  const tc = useTranslations("common");
+  const { formatDate, formatTime } = useFormat();
   const { selectedLocation } = useSelectedLocation();
   const [locations, setLocations] = useState([]);
   const [locationId, setLocationId] = useState("");
@@ -142,7 +147,7 @@ export default function CheckInPage() {
       if (step !== "scanning" || handlingRef.current) return;
       const scanned = parseCheckinQr(text);
       if (!scanned) {
-        setError("That QR code isn't an aka Move check-in code.");
+        setError(t("errors.notOurs"));
         return;
       }
       handlingRef.current = true;
@@ -152,22 +157,20 @@ export default function CheckInPage() {
       setCode(scanned);
       const { checkin: found, error: lookupError } = await lookupCheckin(scanned);
       if (lookupError) {
-        setError(lookupError);
+        setError(t(`errors.${lookupError}`));
         setStep("error");
         return;
       }
       setCheckin(found);
       setStep("confirm");
     },
-    [step]
+    [step, t]
   );
 
   const handleCameraError = useCallback((err) => {
     console.error("Camera error", err);
-    setCameraError(
-      "Couldn't open the camera. Allow camera access for this site in your browser settings, then reload the page."
-    );
-  }, []);
+    setCameraError(t("cameraError"));
+  }, [t]);
 
   const confirm = async () => {
     setStep("saving");
@@ -176,7 +179,7 @@ export default function CheckInPage() {
       locationId,
     });
     if (redeemError) {
-      setError(redeemError);
+      setError(t(`errors.${redeemError}`));
       setStep("error");
       return;
     }
@@ -196,18 +199,17 @@ export default function CheckInPage() {
   };
 
   const classOptions = [
-    { value: NO_CLASS, label: "No class" },
+    { value: NO_CLASS, label: t("noClass") },
     ...classesHere.map((c) => ({ value: c.classId, label: `${formatTime(c.time)} · ${c.label}` })),
   ];
 
   return (
     <>
-      <PageHeader title="Check-in" />
+      <PageHeader title={t("title")} />
       <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-2">
         <div className="space-y-4">
           <p className="text-sm text-brand-dark/70">
-            Ask the student to open their punch pass in the aka Move app and tap <strong>Check in</strong>, then
-            point the camera at the QR code.
+            {t.rich("intro", { strong: (chunks) => <strong>{chunks}</strong> })}
           </p>
           {cameraError ? (
             <Alert severity="error">{cameraError}</Alert>
@@ -220,20 +222,25 @@ export default function CheckInPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {locations.length > 1 && (
               <Select
-                label="Location"
+                label={t("location")}
                 value={locationId}
                 onChange={setLocationId}
                 options={locations.map((loc) => ({ value: loc.id, label: loc.name }))}
-                placeholder="Pick a location"
+                placeholder={t("pickLocation")}
               />
             )}
-            <Select label="Class" value={classId} onChange={setClassId} options={classOptions} />
+            <Select label={t("class")} value={classId} onChange={setClassId} options={classOptions} />
           </div>
 
           {result && (
             <Alert severity="success">
-              <strong>{result.student_name}</strong> is checked in — {result.remaining} of {result.total_entries}{" "}
-              {result.total_entries === 1 ? "class" : "classes"} left on {result.pass_name}.
+              {t.rich("done", {
+                name: result.student_name,
+                remaining: result.remaining,
+                total: result.total_entries,
+                pass: result.pass_name,
+                strong: (chunks) => <strong>{chunks}</strong>,
+              })}
             </Alert>
           )}
 
@@ -242,33 +249,35 @@ export default function CheckInPage() {
               <Alert severity="error">{error}</Alert>
               {step === "error" && (
                 <Button variant="outline" onClick={scanNext}>
-                  Scan another code
+                  {t("scanAnother")}
                 </Button>
               )}
             </div>
           )}
 
-          {step === "looking" && <p className="text-sm text-brand-dark/70">Checking the code…</p>}
+          {step === "looking" && <p className="text-sm text-brand-dark/70">{t("looking")}</p>}
 
           {checkin && (step === "confirm" || step === "saving") && (
             <div className="space-y-4 rounded-xl border border-brand-dark/10 bg-white p-5">
               <div>
                 <p className="text-lg font-semibold text-brand-dark">{checkin.student_name}</p>
                 <p className="text-sm text-brand-dark/70">
-                  {checkin.pass_name} · {checkin.remaining} of {checkin.total_entries} left
-                  {checkin.expires_on ? ` · expires ${formatDate(checkin.expires_on)}` : ""}
+                  {checkin.pass_name} ·{" "}
+                  {t("left", { remaining: checkin.remaining, total: checkin.total_entries })}
+                  {checkin.expires_on ? ` · ${t("expires", { date: formatDate(checkin.expires_on) })}` : ""}
                 </p>
               </div>
               <p className="text-sm text-brand-dark/70">
-                Checking in uses 1 class from this pass
-                {checkin.remaining === 1 ? " — it's the last one." : "."}
+                {checkin.remaining === 1 ? t("usesLast") : t("uses")}
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button onClick={confirm} disabled={step === "saving"}>
-                  {step === "saving" ? "Checking in…" : `Check in ${checkin.student_name.split(" ")[0]}`}
+                  {step === "saving"
+                    ? t("saving")
+                    : t("confirm", { name: checkin.student_name.split(" ")[0] })}
                 </Button>
                 <Button variant="outline" onClick={scanNext} disabled={step === "saving"}>
-                  Cancel
+                  {tc("cancel")}
                 </Button>
               </div>
             </div>
@@ -277,7 +286,7 @@ export default function CheckInPage() {
           {step === "scanning" && !result && !error && (
             <div className="flex items-center gap-3 rounded-xl border border-dashed border-brand-dark/20 p-5 text-sm text-brand-dark/70">
               <QrCode className="h-5 w-5 shrink-0" aria-hidden="true" />
-              Waiting for a code…
+              {t("waiting")}
             </div>
           )}
         </div>

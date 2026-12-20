@@ -410,7 +410,7 @@
         "body": "Las opciones de precio que los estudiantes pueden pagar por un período (p. ej., 1 clase, 2 clases, ilimitado). Cada período nuevo empieza con estos precios, y aún puedes cambiarlos por período."
       },
       "s2": {
-        "title": "Comisión del estudio por clase privada",
+        "title": "Membresía por clase privada",
         "body": "Lo que el estudio se queda de cada clase privada. Se descuenta del pago del instructor en los reportes de clases privadas."
       },
       "s3": {
@@ -624,7 +624,7 @@
       },
       "privateLesson": {
         "term": "Clase privada",
-        "definition": "Una clase individual con un instructor, aparte de las clases del período. La comisión del estudio de Configuración se descuenta del pago del instructor en los reportes de clases privadas."
+        "definition": "Una clase individual con un instructor, aparte de las clases del período. La membresía de Configuración se descuenta del pago del instructor en los reportes de clases privadas."
       },
       "notes": {
         "term": "Notas",
@@ -1236,7 +1236,7 @@
     "classesPlaceholder": "Selecciona una clase",
     "method": "Método de pago",
     "methodRequired": "El método de pago es obligatorio",
-    "dropIn": "Estudiante de clase suelta",
+    "dropIn": "Pagar clase única",
     "notes": "Notas",
     "notesPlaceholder": "Notas del pago...",
     "processing": "Procesando...",
@@ -1338,22 +1338,22 @@
       "instructor": "Instructor",
       "allInstructors": "Todos los instructores",
       "summary": "Resumen — {month} {year}",
-      "noSummary": "No hay clases registradas en este período.",
+      "noSummary": "No hay clases privadas registradas en este período.",
       "columns": {
-        "classesDone": "Clases dadas",
+        "classesDone": "Clases privadas dadas",
         "gross": "Pago bruto",
-        "fees": "Comisión del estudio",
+        "fees": "Membresía",
         "toPay": "Monto a pagar",
         "student": "Estudiante",
         "date": "Fecha",
         "time": "Hora",
         "paid": "Pagado",
-        "costPerClass": "Costo por clase",
-        "fee": "Comisión del estudio",
+        "costPerClass": "Costo por clase privada",
+        "fee": "Membresía",
         "net": "Pago neto"
       },
       "total": "Total",
-      "log": "Registro de clases",
+      "log": "Registro de clases privadas",
       "noLogs": "No hay registros en este período."
     },
     "student": "Estudiante",
@@ -1361,18 +1361,18 @@
     "detail": {
       "student": "Estudiante:",
       "instructor": "Instructor:",
-      "lessons": "Clases:",
+      "lessons": "Clases privadas:",
       "amount": "Monto:",
-      "perLesson": "Por clase:"
+      "perLesson": "Por clase privada:"
     },
-    "history": "Historial de clases",
-    "noHistory": "Aún no se han usado clases.",
+    "history": "Historial de clases privadas",
+    "noHistory": "Aún no se han usado clases privadas.",
     "columns": {
       "date": "Fecha",
       "time": "Hora",
       "instructor": "Instructor",
       "student": "Estudiante",
-      "left": "Clases restantes",
+      "left": "Clases privadas restantes",
       "purchased": "Comprado",
       "amount": "Monto",
       "status": "Estado",
@@ -1390,10 +1390,10 @@
     "noMatchesHint": "Prueba con el nombre o apellido del estudiante, o el nombre del instructor.",
     "ofTotal": "de {total}",
     "lastOne": "Última",
-    "perLesson": "{amount} / clase",
+    "perLesson": "{amount} / clase privada",
     "active": "Activa",
     "inactive": "Inactiva",
-    "recordLesson": "Registrar clase",
+    "recordLesson": "Registrar clase privada",
     "update": "Editar clase privada",
     "updateFor": "Editar clase privada de {name}",
     "hideHistory": "Ocultar historial",
@@ -1401,7 +1401,7 @@
     "deactivate": "Desactivar",
     "activate": "Activar",
     "flash": {
-      "recorded": "Clase registrada.",
+      "recorded": "Clase privada registrada.",
       "markedActive": "Clase privada marcada como activa.",
       "markedInactive": "Clase privada marcada como inactiva.",
       "statusFailed": "No se pudo cambiar el estado de la clase privada. Revisa tu conexión e inténtalo de nuevo.",
@@ -1414,24 +1414,324 @@
       "student": "Estudiante",
       "searchByName": "Busca por nombre",
       "instructor": "Instructor",
-      "lessonsPurchased": "Clases compradas",
+      "lessonsPurchased": "Clases privadas compradas",
       "lessonsPurchasedRequired": "Las clases compradas son obligatorias",
       "datePurchased": "Fecha de compra",
       "amount": "Monto",
       "amountRequired": "El monto es obligatorio",
-      "perLesson": "Por clase: <strong>{amount}</strong>",
+      "perLesson": "Por clase privada: <strong>{amount}</strong>",
       "create": "Crear clase privada",
       "update": "Guardar clase privada"
     },
     "recordDialog": {
-      "title": "Registrar una clase",
-      "description": "Se registrará una clase usada.",
-      "willRemain": "{count, plural, one {Quedará # clase} other {Quedarán # clases}}.",
-      "noneLeft": "No quedan clases.",
+      "title": "Registrar una clase privada",
+      "description": "Se registrará una clase privada usada.",
+      "willRemain": "Quedarán {count} clases privadas.",
+      "noneLeft": "No quedan clases privadas.",
       "instructor": "Instructor",
-      "date": "Fecha de la clase",
-      "submit": "Registrar clase"
+      "date": "Fecha de la clase privada",
+      "submit": "Registrar clase privada"
     },
     "reportsLink": "Reportes"
+  },
+  "checkin": {
+    "title": "Check-in",
+    "cameraPaused": "Cámara en pausa",
+    "cameraError": "No se pudo abrir la cámara. Permite el acceso a la cámara para este sitio en la configuración de tu navegador y recarga la página.",
+    "intro": "Pídele al estudiante que abra su pase de clases en la app de aka Move y toque <strong>Check-in</strong>; luego apunta la cámara al código QR.",
+    "location": "Sede",
+    "pickLocation": "Elige una sede",
+    "class": "Clase",
+    "noClass": "Sin clase",
+    "done": "<strong>{name}</strong> hizo check-in: le {remaining, plural, one {queda #} other {quedan #}} de {total} {total, plural, one {clase} other {clases}} en {pass}.",
+    "scanAnother": "Escanear otro código",
+    "looking": "Revisando el código…",
+    "left": "{remaining, plural, one {queda #} other {quedan #}} de {total}",
+    "expires": "vence el {date}",
+    "uses": "El check-in usa 1 clase de este pase.",
+    "usesLast": "El check-in usa 1 clase de este pase: es la última.",
+    "saving": "Haciendo check-in…",
+    "confirm": "Hacer check-in a {name}",
+    "waiting": "Esperando un código…",
+    "errors": {
+      "notOurs": "Ese código QR no es un código de check-in de aka Move.",
+      "invalid_code": "Este código no es válido para tu estudio. Pídele al estudiante que abra Check-in de nuevo.",
+      "code_expired": "Este código venció. Pídele al estudiante que muestre el código nuevo en su pantalla.",
+      "code_used": "Este código ya se usó: el estudiante ya hizo check-in.",
+      "no_active_pass": "Este estudiante no tiene un pase con entradas disponibles. Véndele un pase nuevo o extiende uno vencido desde su página.",
+      "invalid_class": "Esa clase no es de este estudio.",
+      "invalid_location": "Esa sede no es de este estudio.",
+      "failed": "No se pudo revisar este código. Revisa tu conexión e inténtalo de nuevo."
+    }
+  },
+  "settings": {
+    "title": "Configuración",
+    "manageTeam": "Administrar equipo",
+    "seePlans": "Ver planes",
+    "save": "Guardar configuración",
+    "saved": "Configuración guardada.",
+    "saveFailed": "No se pudo guardar la configuración. Revisa tu conexión e inténtalo de nuevo.",
+    "tabs": {
+      "label": "Secciones de configuración",
+      "general": "General",
+      "punchPasses": "Pases de clases",
+      "membership": "Membresía"
+    },
+    "prices": {
+      "title": "Precios predeterminados",
+      "body": "Las opciones de precio que los estudiantes pueden pagar por un período, por ejemplo una clase, dos clases o ilimitado. Se precargan en cada período nuevo y aún puedes ajustarlas por período.",
+      "empty": "Aún no hay precios predeterminados. Agrega al menos uno para que los períodos nuevos empiecen con precios."
+    },
+    "classesMode": {
+      "title": "Clases del período nuevo",
+      "body": "Un período nuevo copia el horario del anterior. Elige si cada clase sube a su siguiente nivel, para que los estudiantes sigan donde se quedaron, o se mantiene igual, por ejemplo cuando los períodos solo se usan para llevar los pagos mensuales. Aún puedes cambiarlo en cada período."
+    },
+    "autoCreate": {
+      "title": "Períodos mensuales automáticos",
+      "body": "Crea el período del próximo mes por ti, para que puedas cobrar mensualidades sin armarlo a mano. Copia el horario del último período con las mismas clases y sus precios, y va del 1 al último día del mes. Los estudiantes siguen eligiendo sus clases cada mes. Verás un aviso en la página de Períodos cuando se cree uno.",
+      "upsell": "Los períodos automáticos están incluidos en Studio y Pro Studio.",
+      "enable": "Crear automáticamente el período del próximo mes",
+      "day": "Crearlo el día",
+      "nameFormat": "Nombrarlo así",
+      "hint": "El día {day} de cada mes, en la zona horaria del estudio (abajo), se crea el período del próximo mes. El día 28 es el último posible, para que se cree todos los meses."
+    },
+    "fee": {
+      "title": "Membresía por clase privada",
+      "body": "Lo que el estudio se queda de cada clase privada. Se descuenta del pago por clase de cada instructor en los reportes de clases privadas."
+    },
+    "timezone": {
+      "title": "Zona horaria",
+      "body": "Se usa para decidir el precio de los eventos. Si un pago se registra el día del evento, se cobra el “Precio del día del evento”; si no, aplica el “Precio anticipado”. Elige la zona horaria local del estudio."
+    },
+    "team": {
+      "title": "Equipo",
+      "inviteFailed": "No se pudo crear la invitación. Revisa que no tenga ya una invitación pendiente.",
+      "invited": "Invitación creada. No se envía ningún correo: avísale a {email} que inicie sesión en aka Move con esa dirección.",
+      "revoked": "Se revocó la invitación de {email}.",
+      "revokeFailed": "No se pudo revocar la invitación. Revisa tu conexión e inténtalo de nuevo.",
+      "inviteTitle": "Invita a alguien de tu equipo",
+      "inviteBody": "No se envía ningún correo: la invitación se aplica sola la próxima vez que esa dirección inicie sesión con Google. Avísale directamente.",
+      "starterWarning": "Tu estudio está en Starter, que solo incluye cuentas de administrador. El personal que invites verá un mensaje pidiéndole que te contacte hasta que pases a Studio o un plan superior.",
+      "email": "Correo electrónico",
+      "emailRequired": "El correo electrónico es obligatorio",
+      "emailPlaceholder": "companero@ejemplo.com",
+      "role": "Rol",
+      "roleRequired": "El rol es obligatorio",
+      "invite": "Invitar",
+      "inviting": "Invitando…",
+      "invites": "Invitaciones",
+      "noInvites": "Aún no hay invitaciones. Invita a alguien arriba y aparecerá aquí.",
+      "status": "Estado",
+      "actions": "Acciones",
+      "statuses": {
+        "pending": "Pendiente",
+        "accepted": "Aceptada",
+        "revoked": "Revocada"
+      },
+      "revokeFor": "Revocar la invitación de {email}",
+      "revokeDialog": {
+        "title": "¿Revocar esta invitación?",
+        "body": "{email} no se agregará al estudio cuando inicie sesión. Puedes invitarle de nuevo más adelante.",
+        "confirm": "Revocar invitación"
+      }
+    },
+    "passTypes": {
+      "title": "Tipos de pase de clases",
+      "body": "Los pases que vendes, como 5 o 10 clases a un precio fijo. Cada clase a la que asiste un estudiante usa una entrada. Cambiar un tipo no cambia los pases ya vendidos.",
+      "add": "Agregar tipo de pase",
+      "new": "Nuevo tipo de pase",
+      "edit": "Editar tipo de pase",
+      "empty": {
+        "title": "Aún no hay tipos de pase",
+        "description": "Agrega los pases que vendes para que el personal pueda elegir uno desde la página de un estudiante. Aún puedes vender un pase personalizado sin ellos."
+      },
+      "name": "Nombre",
+      "namePlaceholder": "Pase de 10 clases",
+      "nameRequired": "El nombre es obligatorio",
+      "entries": "Entradas",
+      "entriesRequired": "Las entradas son obligatorias",
+      "entriesInvalid": "Usa un número entero mayor que 0",
+      "price": "Precio",
+      "priceRequired": "El precio es obligatorio",
+      "priceNegative": "El precio no puede ser negativo",
+      "validity": "Válido por (días)",
+      "validityPlaceholder": "Déjalo vacío para que no venza",
+      "validityInvalid": "Usa un número entero de días, o déjalo vacío",
+      "validFor": "Válido por",
+      "offer": "Ofrecer este pase al vender",
+      "actions": "Acciones",
+      "hidden": "Oculto",
+      "days": "{count, plural, one {# día} other {# días}}",
+      "noExpiry": "No vence",
+      "editNamed": "Editar {name}",
+      "deleteNamed": "Eliminar {name}",
+      "flash": {
+        "added": "Tipo de pase agregado.",
+        "updated": "Tipo de pase actualizado.",
+        "deleted": "Tipo de pase eliminado.",
+        "saveFailed": "No se pudo guardar el tipo de pase. Revisa tu conexión e inténtalo de nuevo.",
+        "loadFailed": "No se pudieron cargar los tipos de pase. Revisa tu conexión y recarga la página.",
+        "deleteFailed": "No se pudo eliminar el tipo de pase. Revisa tu conexión e inténtalo de nuevo."
+      },
+      "deleteDialog": {
+        "title": "¿Eliminar este tipo de pase?",
+        "body": "“{name}” ya no se ofrecerá al vender. Los pases ya vendidos siguen funcionando. Para dejar de ofrecerlo sin eliminarlo, edítalo y desmarca “Ofrecer este pase”.",
+        "confirm": "Eliminar tipo de pase"
+      }
+    }
+  },
+  "membership": {
+    "billedYearly": "{monthly}/mes, facturado anualmente",
+    "toast": {
+      "checkoutCancelled": "Pago cancelado: no se cobró nada.",
+      "checkoutFailed": "No pudimos abrir el pago. Elige tu plan abajo para intentarlo de nuevo.",
+      "welcome": "Todo listo: bienvenido a {plan}.",
+      "stillActivating": "Tu pago se procesó, pero tu plan aún se está activando. Recarga esta página en un minuto.",
+      "resumed": "Listo: tu membresía sigue como estaba.",
+      "nowOn": "Tu estudio ahora está en {plan}.",
+      "willSwitch": "Cambiarás a {plan} el {date}.",
+      "upgraded": "Ahora estás en {plan}."
+    },
+    "badge": {
+      "current": "Plan actual",
+      "currentTrial": "Plan actual · prueba",
+      "afterTrial": "Después de tu prueba",
+      "yours": "Tu plan"
+    },
+    "card": {
+      "managed": "Lo administra el equipo de aka Move.",
+      "contactUs": "Contáctanos para cambiar tu plan.",
+      "onThisPlan": "Estás en este plan.",
+      "movesHere": "Tu estudio pasa a este plan el {date}.",
+      "cancel": "Cancelar membresía",
+      "switchTo": "Cambiar a {plan}",
+      "switchOn": "Cambiar el {date}",
+      "switch": "Cambiar",
+      "ends": "Termina el {date}.",
+      "billingStarts": "El cobro empieza el {date}.",
+      "renews": "Se renueva el {date}.",
+      "starts": "Empieza el {date}.",
+      "upgrade": "Mejorar plan",
+      "settleFirst": "Primero paga tu último cobro pendiente.",
+      "openingCheckout": "Abriendo el pago…",
+      "keepAfterTrial": "Quedarme con {plan} después de la prueba",
+      "get": "Obtener {plan}",
+      "noChargeUntil": "No se cobra nada hasta que tu prueba termine el {date}.",
+      "chargedToday": "Tu prueba termina en menos de 2 días, así que se cobrará hoy."
+    },
+    "warnings": {
+      "lost": "{plan} no incluye: {features}.",
+      "overLimit": "Tienes {count} {basis, select, total {estudiantes} other {estudiantes activos}}; {plan} cubre {cap}.",
+      "staffLose": "{count, plural, one {# persona del personal perderá} other {# personas del personal perderán}} el acceso al panel.",
+      "noStaffOnStarter": "Las cuentas del personal no pueden usar el panel en Starter.",
+      "staffMessage": "Verán un mensaje pidiéndoles que contacten a un administrador hasta que vuelvas a Studio o un plan superior."
+    },
+    "downgrade": {
+      "keepUntil": "Mantienes {plan} hasta el {date}. Después pagarás {price} más impuestos, si aplican.",
+      "endsTrial": "Esto termina hoy tu prueba de Pro Studio. Cada cuenta tiene una sola prueba gratis, así que no vuelve a empezar.",
+      "replaces": "Esto reemplaza el cambio que ya habías programado.",
+      "title": "¿Cambiar a {plan}?",
+      "titleOn": "¿Cambiar a {plan} el {date}?"
+    },
+    "nothingDeleted": "No se elimina nada: tus estudiantes, pagos e historial se quedan como están.",
+    "yourPlan": "Tu plan",
+    "plusTax": "{price} + impuestos",
+    "status": {
+      "exempt": "Tu plan lo administra el equipo de aka Move: contáctanos para cambiarlo.",
+      "loading": "Cargando facturación…",
+      "trialingSubscription": "Prueba gratis hasta el {date}. Luego {plan} a {price} más impuestos: tu tarjeta está guardada y no se cobra nada antes.",
+      "pendingCancel": "Se cancela el <strong>{date}</strong>. Después tu estudio pasa a Starter y no se te volverá a cobrar.",
+      "scheduled": "Cambia a {plan} ({price}) el <strong>{date}</strong>.",
+      "renews": "Se renueva el {date}.",
+      "trial": "Prueba gratis: {days, plural, =1 {último día} other {quedan # días}}, termina el {date}. Elige un plan abajo para seguir después; sin uno, tu estudio pasa a Starter y el personal pierde el acceso al panel."
+    },
+    "resume": "Reanudar membresía",
+    "keep": "Quedarme con {plan}",
+    "confirmingPayment": "Confirmando tu pago con Stripe…",
+    "owes": {
+      "incomplete": "Tu pago aún no se ha procesado.",
+      "failed": "Tu último pago no se procesó.",
+      "body": "Tu plan sigue activo mientras reintentamos. Paga ahora o actualiza tu tarjeta para ponerte al día.",
+      "payNow": "Pagar ahora"
+    },
+    "updateCard": "Actualizar tarjeta",
+    "awaitingUpgrade": "Tu mejora de plan espera un pago: tu plan cambia cuando se procese.",
+    "finishPayment": "Completar pago",
+    "starterNote": "Starter solo incluye cuentas de administrador. El personal que inicie sesión verá un mensaje pidiéndole que contacte a un administrador.",
+    "noCard": "No hay tarjeta registrada",
+    "opening": "Abriendo…",
+    "invoices": "Facturas y datos de facturación",
+    "plans": "Planes",
+    "footnote": "Los precios están en dólares estadounidenses; se agregan impuestos donde aplican. Las mejoras de plan aplican de inmediato; bajar de plan o cancelar aplica al final de tu período de facturación.",
+    "upgradeDialog": {
+      "scheduledUndone": "Se deshizo tu cambio programado, así que tu plan actual continúa.",
+      "title": "¿Mejorar a {plan} {interval, select, year {anual} other {mensual}}?",
+      "pricing": "Calculando el precio…",
+      "trialing": "No se cobra nada hoy: sigues en tu prueba gratis. Cuando termine pagarás {price} más impuestos, si aplican.",
+      "credit": "No hay nada que pagar hoy. Tu tiempo no usado vale más que el plan nuevo, así que <strong>{amount}</strong> pasan a tu saldo y cubren tus próximas facturas.",
+      "dueToday": "a pagar hoy",
+      "difference": "Es la diferencia por el resto de este período de facturación. Después serán {price} más impuestos, si aplican.",
+      "differenceWithTax": "Es la diferencia por el resto de este período de facturación, incluyendo {tax} de impuestos. Después serán {price} más impuestos, si aplican.",
+      "features": "Tienes las funciones de {plan} en cuanto se procese el pago.",
+      "undoesScheduled": "Esto también deshace el cambio que programaste, así que tu membresía continúa.",
+      "finishPayment": "Completar pago",
+      "upgrading": "Mejorando…",
+      "payAndUpgrade": "Pagar {amount} y mejorar",
+      "upgrade": "Mejorar plan"
+    },
+    "cancelDialog": {
+      "title": "¿Cancelar tu membresía?",
+      "body": "Mantienes {plan} hasta el <strong>{date}</strong>; después tu estudio pasa a Starter (gratis). No se te volverá a cobrar.",
+      "keep": "Mantener mi plan",
+      "cancelling": "Cancelando…",
+      "confirm": "Cancelar membresía",
+      "cancelledTitle": "Tu membresía está cancelada",
+      "keepUntil": "Mantienes {plan} hasta el {date}. ¿Cambiaste de opinión? Puedes reanudarla en cualquier momento antes de esa fecha.",
+      "nowStarter": "Tu estudio ahora está en Starter.",
+      "reasonQuestion": "¿Cuál es la razón principal por la que te vas?",
+      "optional": "(opcional)",
+      "reasons": {
+        "too_expensive": "Cuesta demasiado",
+        "missing_features": "Le falta algo que necesitamos",
+        "unused": "No lo usamos lo suficiente",
+        "switched_service": "Nos cambiamos a otra herramienta",
+        "too_complex": "Es muy difícil de usar",
+        "low_quality": "No nos funcionó bien",
+        "customer_service": "El soporte no nos ayudó lo suficiente",
+        "other": "Otra razón"
+      },
+      "commentQuestion": "¿Algo más que debamos saber?",
+      "skip": "Omitir",
+      "sending": "Enviando…",
+      "send": "Enviar comentarios",
+      "thanksTitle": "Gracias por contarnos",
+      "thanksBody": "Leemos cada respuesta. Si regresas, todo estará donde lo dejaste.",
+      "done": "Listo"
+    }
+  },
+  "billingErrors": {
+    "offline": "No se pudo conectar con facturación. Revisa tu conexión e inténtalo de nuevo.",
+    "notLoggedIn": "Necesitas iniciar sesión para administrar la facturación.",
+    "sessionExpired": "Tu sesión venció. Inicia sesión de nuevo.",
+    "missingStudio": "Falta el estudio.",
+    "adminsOnly": "Solo los administradores del estudio pueden administrar la facturación.",
+    "cardDeclined": "Tu tarjeta fue rechazada. Prueba con otra tarjeta o contacta a tu banco.",
+    "taxAddress": "No pudimos calcular los impuestos para tu dirección de facturación. Actualízala e inténtalo de nuevo.",
+    "changedMeantime": "Tu facturación cambió mientras tanto. Recarga la página e inténtalo de nuevo.",
+    "unavailable": "La facturación no está disponible por el momento. No se cobró nada: inténtalo de nuevo en un minuto.",
+    "generic": "Algo salió mal con la facturación. No se cobró nada: inténtalo de nuevo.",
+    "noSubscription": "Tu estudio no tiene una suscripción activa.",
+    "pickPlan": "Elige un plan y un período de facturación.",
+    "owesMoney": "Tu último pago no se procesó. Págalo primero y luego cambia de plan.",
+    "undoScheduledFirst": "Primero deshaz tu cambio programado y luego elige un plan nuevo.",
+    "alreadyOnPlan": "Ya estás en ese plan.",
+    "nothingToUndo": "No hay ningún cambio programado que deshacer.",
+    "upgradeCardFailed": "Tu tarjeta no pasó, así que tu plan no cambió. Completa el pago para mejorar tu plan.",
+    "pickReason": "Elige una razón.",
+    "notCancelled": "Tu membresía no está cancelada.",
+    "exempt": "Tu plan lo administra el equipo de aka Move. Contáctanos para cambiarlo.",
+    "alreadySubscribed": "Tu estudio ya tiene una suscripción. Cambia de plan desde las tarjetas de planes.",
+    "activating": "Tu pago se procesó: tu plan se está activando. Recarga en un momento.",
+    "noBillingYet": "Tu estudio aún no tiene la facturación configurada."
   }
 }

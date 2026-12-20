@@ -141,3 +141,32 @@ test("payments, events and private lessons are in Spanish", async ({ page }) => 
   await page.goto(`${SV}/dashboard/private-lessons/reports`);
   await expect(page.getByRole("heading", { name: /^Resumen — [A-Z][a-z]+ \d{4}$/ })).toBeVisible();
 });
+
+test("check-in and settings are in Spanish", async ({ page, request }) => {
+  await loginInSpanish(page, USERS.proAdmin.email);
+  await expect(page).toHaveURL(/\/dashboard/);
+
+  await page.goto(`${SV}/dashboard/check-in`);
+  await expect(page.getByRole("heading", { name: "Check-in" })).toBeVisible();
+  await expect(page.getByText(/apunta la cámara al código QR/)).toBeVisible();
+
+  await page.goto(`${SV}/dashboard/settings`);
+  await expect(page.getByRole("heading", { name: "Configuración", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Precios predeterminados" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Membresía por clase privada" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Guardar configuración" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Pases de clases" }).click();
+  await expect(page.getByRole("heading", { name: "Tipos de pase de clases" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Membresía" }).click();
+  await expect(page.getByRole("heading", { name: "Tu plan" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Planes" })).toBeVisible();
+
+  await page.goto(`${SV}/dashboard/settings/team`);
+  await expect(page.getByRole("heading", { name: "Invita a alguien de tu equipo" })).toBeVisible();
+
+  // Billing routes answer in the domain's language.
+  const res = await request.post(`${SV}/api/billing/portal`, { data: {} });
+  expect(await res.json()).toEqual({ error: "Necesitas iniciar sesión para administrar la facturación." });
+});

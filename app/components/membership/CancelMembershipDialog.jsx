@@ -1,30 +1,37 @@
 "use client";
+import { useTranslations } from "next-intl";
+import { useBillingErrorText } from "./useBillingErrorText";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogActions } from "@/app/components/ui/Dialog";
 import { Button } from "@/app/components/ui/Button";
 import { Input } from "@/app/components/ui/Input";
 import { Alert } from "@/app/components/ui/Alert";
 import { cancelMembership, sendCancelFeedback } from "@/api/billing/billing";
-import { formatDate } from "@/app/components/utils/utils";
+import { useFormat } from "@/app/components/utils/useFormat";
 import { cn } from "@/app/components/ui/utils/cn";
 import { toDate } from "./plans";
 
 // Values match Stripe's cancellation_details.feedback (see
-// app/api/billing/cancel-feedback).
+// app/api/billing/cancel-feedback); they're stored in English, labels
+// are membership.cancelDialog.reasons.<value>.
 const REASONS = [
-  { value: "too_expensive", label: "It costs too much" },
-  { value: "missing_features", label: "It's missing something we need" },
-  { value: "unused", label: "We aren't using it enough" },
-  { value: "switched_service", label: "We're switching to another tool" },
-  { value: "too_complex", label: "It's too hard to use" },
-  { value: "low_quality", label: "It didn't work well for us" },
-  { value: "customer_service", label: "Support didn't help enough" },
-  { value: "other", label: "Something else" },
+  "too_expensive",
+  "missing_features",
+  "unused",
+  "switched_service",
+  "too_complex",
+  "low_quality",
+  "customer_service",
+  "other",
 ];
 
 // Cancel in one step, then an optional survey. The cancel happens on the
 // first confirm; closing or skipping the survey changes nothing.
 function CancelMembershipDialog({ open, onOpenChange, tenantId, planName, periodEnd, warnings, onCancelled }) {
+  const t = useTranslations("membership.cancelDialog");
+  const tMembership = useTranslations("membership");
+  const errorText = useBillingErrorText();
+  const { formatDate } = useFormat();
   const [step, setStep] = useState("confirm");
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
@@ -50,7 +57,7 @@ function CancelMembershipDialog({ open, onOpenChange, tenantId, planName, period
     const { data, error: cancelError } = await cancelMembership(tenantId);
     setWorking(false);
     if (cancelError) {
-      setError(cancelError);
+      setError(errorText(cancelError));
       return;
     }
     setEndsAt(data.immediate ? null : toDate(data.endsAt));
@@ -71,15 +78,17 @@ function CancelMembershipDialog({ open, onOpenChange, tenantId, planName, period
       <DialogContent className="max-w-md">
         {step === "confirm" && (
           <>
-            <DialogTitle>Cancel your membership?</DialogTitle>
+            <DialogTitle>{t("title")}</DialogTitle>
             <div className="space-y-3 text-sm text-brand-dark/70">
               <p>
-                You keep {planName} until{" "}
-                <span className="font-medium text-brand-dark">{formatDate(periodEnd)}</span>, then
-                your studio moves to Starter (free). You won&apos;t be charged again.
+                {t.rich("body", {
+                  plan: planName,
+                  date: formatDate(periodEnd),
+                  strong: (chunks) => <span className="font-medium text-brand-dark">{chunks}</span>,
+                })}
               </p>
               {warnings}
-              <p>Nothing is deleted — your students, payments and history stay as they are.</p>
+              <p>{tMembership("nothingDeleted")}</p>
             </div>
             {error && (
               <Alert severity="error" className="mt-4">
@@ -88,14 +97,14 @@ function CancelMembershipDialog({ open, onOpenChange, tenantId, planName, period
             )}
             <DialogActions>
               <Button variant="ghost" onClick={close} disabled={working}>
-                Keep my plan
+                {t("keep")}
               </Button>
               <Button
                 onClick={handleCancel}
                 disabled={working}
                 className="bg-danger hover:bg-danger/90"
               >
-                {working ? "Cancelling…" : "Cancel membership"}
+                {working ? t("cancelling") : t("confirm")}
               </Button>
             </DialogActions>
           </>
@@ -103,43 +112,43 @@ function CancelMembershipDialog({ open, onOpenChange, tenantId, planName, period
 
         {step === "survey" && (
           <>
-            <DialogTitle>Your membership is cancelled</DialogTitle>
+            <DialogTitle>{t("cancelledTitle")}</DialogTitle>
             <p className="-mt-2 text-sm text-brand-dark/70">
               {endsAt
-                ? `You keep ${planName} until ${formatDate(endsAt)}. Changed your mind? You can resume any time before then.`
-                : "Your studio is now on Starter."}
+                ? t("keepUntil", { plan: planName, date: formatDate(endsAt) })
+                : t("nowStarter")}
             </p>
             <fieldset className="mt-5">
               <legend className="text-sm font-medium text-brand-dark">
-                What&apos;s the main reason you&apos;re leaving?{" "}
-                <span className="font-normal text-brand-dark/60">(optional)</span>
+                {t("reasonQuestion")}{" "}
+                <span className="font-normal text-brand-dark/60">{t("optional")}</span>
               </legend>
               <div className="mt-2 space-y-1">
-                {REASONS.map((option) => (
+                {REASONS.map((value) => (
                   <label
-                    key={option.value}
+                    key={value}
                     className={cn(
                       "flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-sm text-brand-dark hover:bg-brand-dark/5 touch:py-3",
-                      reason === option.value && "bg-brand-pink/10 hover:bg-brand-pink/10"
+                      reason === value && "bg-brand-pink/10 hover:bg-brand-pink/10"
                     )}
                   >
                     <input
                       type="radio"
                       name="cancel-reason"
-                      value={option.value}
-                      checked={reason === option.value}
-                      onChange={() => setReason(option.value)}
+                      value={value}
+                      checked={reason === value}
+                      onChange={() => setReason(value)}
                       className="h-4 w-4 accent-brand-pink-deep"
                     />
-                    {option.label}
+                    {t(`reasons.${value}`)}
                   </label>
                 ))}
               </div>
             </fieldset>
             {reason && (
               <label className="mt-4 block text-sm font-medium text-brand-dark">
-                Anything else we should know?{" "}
-                <span className="font-normal text-brand-dark/60">(optional)</span>
+                {t("commentQuestion")}{" "}
+                <span className="font-normal text-brand-dark/60">{t("optional")}</span>
                 <Input
                   rows={3}
                   maxLength={2000}
@@ -151,10 +160,10 @@ function CancelMembershipDialog({ open, onOpenChange, tenantId, planName, period
             )}
             <DialogActions>
               <Button variant="ghost" onClick={close} disabled={working}>
-                Skip
+                {t("skip")}
               </Button>
               <Button onClick={handleFeedback} disabled={working || !reason}>
-                {working ? "Sending…" : "Send feedback"}
+                {working ? t("sending") : t("send")}
               </Button>
             </DialogActions>
           </>
@@ -162,12 +171,12 @@ function CancelMembershipDialog({ open, onOpenChange, tenantId, planName, period
 
         {step === "thanks" && (
           <>
-            <DialogTitle>Thanks for telling us</DialogTitle>
+            <DialogTitle>{t("thanksTitle")}</DialogTitle>
             <p className="-mt-2 text-sm text-brand-dark/70">
-              We read every answer. If you come back, everything will be where you left it.
+              {t("thanksBody")}
             </p>
             <DialogActions>
-              <Button onClick={close}>Done</Button>
+              <Button onClick={close}>{t("done")}</Button>
             </DialogActions>
           </>
         )}

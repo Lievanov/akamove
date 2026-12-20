@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { X } from "lucide-react";
@@ -24,10 +25,8 @@ import {
   TableCell,
 } from "@/app/components/ui/Table";
 
-const ROLE_OPTIONS = [
-  { value: "staff", label: "Staff" },
-  { value: "admin", label: "Admin" },
-];
+// Labels: roles.<value>.
+const ROLES = ["staff", "admin"];
 
 const STATUS_TONE = {
   pending: "warning",
@@ -36,6 +35,9 @@ const STATUS_TONE = {
 };
 
 function Team() {
+  const t = useTranslations("settings.team");
+  const tSettings = useTranslations("settings");
+  const tRoles = useTranslations("roles");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [invites, setInvites] = useState([]);
@@ -66,14 +68,14 @@ function Team() {
 
     if (!success) {
       setAlert({
-        text: "Failed to create invite — check they don't already have a pending invite.",
+        text: t("inviteFailed"),
         severity: "error",
       });
       return;
     }
 
     setAlert({
-      text: `Invite created. No email is sent — let ${data.email} know to log in to aka Move with that address.`,
+      text: t("invited", { email: data.email }),
       severity: "success",
     });
     reset({ email: "", role: "staff" });
@@ -83,17 +85,17 @@ function Team() {
   const handleRevoke = async () => {
     const success = await revokeInvite(inviteToRevoke.id);
     if (success) {
-      setAlert({ text: `Invite for ${inviteToRevoke.email} revoked.`, severity: "success" });
+      setAlert({ text: t("revoked", { email: inviteToRevoke.email }), severity: "success" });
       loadInvites();
     } else {
-      setAlert({ text: "Couldn't revoke the invite. Check your connection and try again.", severity: "error" });
+      setAlert({ text: t("revokeFailed"), severity: "error" });
     }
   };
 
   const header = (
     <PageHeader
-      title="Team"
-      breadcrumbs={[{ label: "Settings", href: "/dashboard/settings" }]}
+      title={t("title")}
+      breadcrumbs={[{ label: tSettings("title"), href: "/dashboard/settings" }]}
     />
   );
 
@@ -121,23 +123,17 @@ function Team() {
       <div className="mx-auto max-w-3xl px-4 pb-8">
         <div className="my-6 rounded-lg border border-brand-dark/10 bg-white p-6 md:p-8">
           <h2 className="text-xl font-semibold text-brand-dark">
-            Invite a teammate
+            {t("inviteTitle")}
           </h2>
-          <p className="mt-1 text-sm text-brand-dark/60">
-            No email is sent — invites are matched automatically the next
-            time that address logs in with Google. Tell them directly to do
-            so.
-          </p>
+          <p className="mt-1 text-sm text-brand-dark/60">{t("inviteBody")}</p>
           {activeTenant?.plan === "starter" && (
             <Alert severity="warning" className="mt-4">
-              Your studio is on Starter, which only includes admin accounts.
-              Staff you invite will see a message asking them to contact you
-              until you move to Studio or higher.{" "}
+              {t("starterWarning")}{" "}
               <Link
                 href="/dashboard/settings/membership"
                 className="font-semibold underline"
               >
-                See plans
+                {tSettings("seePlans")}
               </Link>
             </Alert>
           )}
@@ -145,24 +141,24 @@ function Team() {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
               <TextInput
                 property="email"
-                label="Email"
+                label={t("email")}
                 errors={errors}
                 control={control}
-                required="Email is required"
-                placeholder="teammate@example.com"
+                required={t("emailRequired")}
+                placeholder={t("emailPlaceholder")}
               />
               <div className="w-full sm:w-40">
                 <Select
                   property="role"
-                  label="Role"
+                  label={t("role")}
                   errors={errors}
                   control={control}
-                  required="Role is required"
-                  options={ROLE_OPTIONS}
+                  required={t("roleRequired")}
+                  options={ROLES.map((value) => ({ value, label: tRoles(value) }))}
                 />
               </div>
               <Button type="submit" disabled={submitting}>
-                {submitting ? "Inviting…" : "Invite"}
+                {submitting ? t("inviting") : t("invite")}
               </Button>
             </div>
           </form>
@@ -170,21 +166,21 @@ function Team() {
           <hr className="my-6 border-brand-dark/10" />
 
           <h2 className="mb-3 text-lg font-semibold text-brand-dark">
-            Invites
+            {t("invites")}
           </h2>
           {invites.length === 0 ? (
             <p className="text-sm text-brand-dark/60">
-              No invites yet. Invite someone above and they&apos;ll show up here.
+              {t("noInvites")}
             </p>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead>{t("email")}</TableHead>
+                  <TableHead>{t("role")}</TableHead>
+                  <TableHead>{t("status")}</TableHead>
                   <TableHead>
-                    <span className="sr-only">Actions</span>
+                    <span className="sr-only">{t("actions")}</span>
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -192,18 +188,17 @@ function Team() {
                 {invites.map((invite) => (
                   <TableRow key={invite.id}>
                     <TableCell>{invite.email}</TableCell>
-                    <TableCell className="capitalize">{invite.role}</TableCell>
+                    <TableCell>{tRoles.has(invite.role) ? tRoles(invite.role) : invite.role}</TableCell>
                     <TableCell>
                       <Chip
-                        label={invite.status}
+                        label={t.has(`statuses.${invite.status}`) ? t(`statuses.${invite.status}`) : invite.status}
                         tone={STATUS_TONE[invite.status]}
-                        className="capitalize"
                       />
                     </TableCell>
                     <TableCell className="text-right">
                       {invite.status === "pending" && (
                         <IconButton
-                          aria-label={`Revoke invite for ${invite.email}`}
+                          aria-label={t("revokeFor", { email: invite.email })}
                           onClick={() => setInviteToRevoke(invite)}
                         >
                           <X className="h-4 w-4" />
@@ -220,12 +215,9 @@ function Team() {
       <ConfirmDialog
         open={!!inviteToRevoke}
         onOpenChange={(open) => !open && setInviteToRevoke(null)}
-        title="Revoke this invite?"
-        description={
-          inviteToRevoke &&
-          `${inviteToRevoke.email} won't be added to the studio when they log in. You can invite them again later.`
-        }
-        confirmLabel="Revoke invite"
+        title={t("revokeDialog.title")}
+        description={inviteToRevoke && t("revokeDialog.body", { email: inviteToRevoke.email })}
+        confirmLabel={t("revokeDialog.confirm")}
         danger
         onConfirm={handleRevoke}
       />

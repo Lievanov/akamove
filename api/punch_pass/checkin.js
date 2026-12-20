@@ -6,19 +6,19 @@ import supabase from "@/lib/supabase/client";
 
 export const CHECKIN_PREFIX = "akamove-checkin:";
 
-const CHECKIN_ERROR_MESSAGES = {
-  invalid_code: "This code isn't valid for your studio. Ask the student to open Check in again.",
-  code_expired: "This code has expired. Ask the student to show the new code on their screen.",
-  code_used: "This code was already used — the student is checked in.",
-  no_active_pass:
-    "This student has no pass with entries left. Sell a new pass or extend an expired one from their page.",
-  invalid_class: "That class isn't part of this studio.",
-  invalid_location: "That location isn't part of this studio.",
-};
+// Errors are returned as codes; the page shows them via checkin.errors.*.
+// These are the RPC's own codes; anything else is "failed".
+export const CHECKIN_ERROR_CODES = [
+  "invalid_code",
+  "code_expired",
+  "code_used",
+  "no_active_pass",
+  "invalid_class",
+  "invalid_location",
+];
 
-const checkinErrorMessage = (error) =>
-  CHECKIN_ERROR_MESSAGES[error?.message] ??
-  "Couldn't check this code. Check your connection and try again.";
+const checkinErrorCode = (error) =>
+  CHECKIN_ERROR_CODES.includes(error?.message) ? error.message : "failed";
 
 // The code inside a scanned QR, or null when it isn't an aka Move check-in QR.
 export const parseCheckinQr = (text) =>
@@ -29,7 +29,7 @@ export const lookupCheckin = async (code) => {
   const { data, error } = await supabase.rpc("lookup_punch_checkin", { p_token: code });
   if (error) {
     console.error("Error looking up check-in code", error);
-    return { checkin: null, error: checkinErrorMessage(error), code: error.message };
+    return { checkin: null, error: checkinErrorCode(error) };
   }
   return { checkin: data, error: null };
 };
@@ -43,7 +43,7 @@ export const redeemCheckin = async (code, { classId, locationId } = {}) => {
   });
   if (error) {
     console.error("Error redeeming check-in code", error);
-    return { result: null, error: checkinErrorMessage(error) };
+    return { result: null, error: checkinErrorCode(error) };
   }
   return { result: data, error: null };
 };

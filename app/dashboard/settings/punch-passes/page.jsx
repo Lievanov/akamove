@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Pencil, Ticket, Trash2 } from "lucide-react";
@@ -31,7 +32,7 @@ import {
   TableHead,
   TableCell,
 } from "@/app/components/ui/Table";
-import { formatMoney } from "@/app/components/utils/utils";
+import { useFormat } from "@/app/components/utils/useFormat";
 import SettingsTabs from "@/app/components/membership/SettingsTabs";
 
 const EMPTY_TYPE = {
@@ -43,6 +44,8 @@ const EMPTY_TYPE = {
 };
 
 function PassTypeDialog({ passType, onOpenChange, onSaved }) {
+  const t = useTranslations("settings.passTypes");
+  const tc = useTranslations("common");
   const {
     control,
     handleSubmit,
@@ -72,58 +75,58 @@ function PassTypeDialog({ passType, onOpenChange, onSaved }) {
       is_active: data.is_active,
     });
     if (ok) {
-      onSaved(passType?.id ? "Pass type updated." : "Pass type added.");
+      onSaved(passType?.id ? t("flash.updated") : t("flash.added"));
     } else {
-      setError("Couldn't save the pass type. Check your connection and try again.");
+      setError(t("flash.saveFailed"));
     }
   };
 
   return (
     <Dialog open={!!passType} onOpenChange={onOpenChange}>
       <DialogContent>
-        <DialogTitle>{passType?.id ? "Edit pass type" : "New pass type"}</DialogTitle>
+        <DialogTitle>{passType?.id ? t("edit") : t("new")}</DialogTitle>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <TextInput
             property="name"
-            label="Name"
-            placeholder="10-class pass"
+            label={t("name")}
+            placeholder={t("namePlaceholder")}
             errors={errors}
             control={control}
-            required="Name is required"
+            required={t("nameRequired")}
           />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <TextInput
               property="total_entries"
-              label="Entries"
+              label={t("entries")}
               type="number"
               step="1"
               min="1"
               errors={errors}
               control={control}
-              required="Entries are required"
+              required={t("entriesRequired")}
               rules={{
                 validate: (v) =>
                   (Number.isInteger(Number(v)) && Number(v) > 0) ||
-                  "Use a whole number above 0",
+                  t("entriesInvalid"),
               }}
             />
             <TextInput
               property="price"
-              label="Price"
+              label={t("price")}
               type="number"
               step="0.01"
               min="0"
               prefix="$"
               errors={errors}
               control={control}
-              required="Price is required"
-              rules={{ validate: (v) => Number(v) >= 0 || "Price can't be negative" }}
+              required={t("priceRequired")}
+              rules={{ validate: (v) => Number(v) >= 0 || t("priceNegative") }}
             />
           </div>
           <TextInput
             property="validity_days"
-            label="Valid for (days)"
-            placeholder="Leave empty for no expiry"
+            label={t("validity")}
+            placeholder={t("validityPlaceholder")}
             type="number"
             step="1"
             min="1"
@@ -134,21 +137,21 @@ function PassTypeDialog({ passType, onOpenChange, onSaved }) {
                 v === "" ||
                 v === null ||
                 (Number.isInteger(Number(v)) && Number(v) > 0) ||
-                "Use a whole number of days, or leave it empty",
+                t("validityInvalid"),
             }}
           />
           <Checkbox
             property="is_active"
-            label="Offer this pass when selling"
+            label={t("offer")}
             control={control}
           />
           {error && <p className="text-sm text-danger">{error}</p>}
           <DialogActions>
             <Button variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Saving..." : "Save"}
+              {isSubmitting ? tc("saving") : tc("save")}
             </Button>
           </DialogActions>
         </form>
@@ -158,6 +161,9 @@ function PassTypeDialog({ passType, onOpenChange, onSaved }) {
 }
 
 function PunchPassSettings() {
+  const t = useTranslations("settings.passTypes");
+  const tSettings = useTranslations("settings");
+  const { formatMoney } = useFormat();
   const [loading, setLoading] = useState(true);
   const [passTypes, setPassTypes] = useState([]);
   const [editing, setEditing] = useState(null);
@@ -173,7 +179,7 @@ function PunchPassSettings() {
     if (types) setPassTypes(types);
     else
       setAlert({
-        text: "Couldn't load pass types. Check your connection and refresh.",
+        text: t("flash.loadFailed"),
         severity: "error",
       });
     setLoading(false);
@@ -187,11 +193,11 @@ function PunchPassSettings() {
 
   const handleDelete = async () => {
     if (await deletePassType(toDelete.id)) {
-      setAlert({ text: "Pass type deleted.", severity: "success" });
+      setAlert({ text: t("flash.deleted"), severity: "success" });
       loadPassTypes();
     } else {
       setAlert({
-        text: "Couldn't delete the pass type. Check your connection and try again.",
+        text: t("flash.deleteFailed"),
         severity: "error",
       });
     }
@@ -209,24 +215,20 @@ function PunchPassSettings() {
           onExited={() => setAlert({ text: "", severity: "" })}
         />
       )}
-      <PageHeader title="Settings" />
+      <PageHeader title={tSettings("title")} />
       <SettingsTabs />
       <div className="mx-auto max-w-3xl px-4 pb-8">
         <div className="my-6 rounded-lg border border-brand-dark/10 bg-white p-6 md:my-10 md:p-8">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h2 className="mb-1 text-lg font-semibold text-brand-dark">
-                Punch Pass Types
+                {t("title")}
               </h2>
-              <p className="text-sm text-brand-dark/60">
-                The passes you sell, like 5 or 10 classes for a set price. Each
-                class a student attends uses one entry. Changing a type
-                doesn&apos;t change passes already sold.
-              </p>
+              <p className="text-sm text-brand-dark/60">{t("body")}</p>
             </div>
             {passTypes.length > 0 && (
               <Button className="shrink-0" onClick={() => setEditing(EMPTY_TYPE)}>
-                Add pass type
+                {t("add")}
               </Button>
             )}
           </div>
@@ -234,22 +236,22 @@ function PunchPassSettings() {
           {passTypes.length === 0 ? (
             <EmptyState
               icon={Ticket}
-              title="No pass types yet"
-              description="Add the passes you sell so staff can pick one from a student's page. You can still sell a custom pass without one."
-              action={
-                <Button onClick={() => setEditing(EMPTY_TYPE)}>Add pass type</Button>
-              }
+              title={t("empty.title")}
+              description={t("empty.description")}
+              action={<Button onClick={() => setEditing(EMPTY_TYPE)}>{t("add")}</Button>}
             />
           ) : (
             <div className="rounded-lg border border-brand-dark/10 p-2">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Entries</TableHead>
-                    <TableHead>Price</TableHead>
-                    <TableHead>Valid for</TableHead>
-                    <TableHead></TableHead>
+                    <TableHead>{t("name")}</TableHead>
+                    <TableHead>{t("entries")}</TableHead>
+                    <TableHead>{t("price")}</TableHead>
+                    <TableHead>{t("validFor")}</TableHead>
+                    <TableHead>
+                      <span className="sr-only">{t("actions")}</span>
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -258,23 +260,25 @@ function PunchPassSettings() {
                       <TableCell>
                         <span className="font-medium">{type.name}</span>
                         {!type.is_active && (
-                          <Chip label="Hidden" tone="neutral" className="ml-2" />
+                          <Chip label={t("hidden")} tone="neutral" className="ml-2" />
                         )}
                       </TableCell>
                       <TableCell>{type.total_entries}</TableCell>
                       <TableCell>{formatMoney(type.price)}</TableCell>
                       <TableCell>
-                        {type.validity_days ? `${type.validity_days} days` : "No expiry"}
+                        {type.validity_days
+                          ? t("days", { count: type.validity_days })
+                          : t("noExpiry")}
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-right">
                         <IconButton
-                          aria-label={`Edit ${type.name}`}
+                          aria-label={t("editNamed", { name: type.name })}
                           onClick={() => setEditing(type)}
                         >
                           <Pencil className="h-4 w-4" />
                         </IconButton>
                         <IconButton
-                          aria-label={`Delete ${type.name}`}
+                          aria-label={t("deleteNamed", { name: type.name })}
                           onClick={() => setToDelete(type)}
                         >
                           <Trash2 className="h-4 w-4" />
@@ -297,12 +301,9 @@ function PunchPassSettings() {
       <ConfirmDialog
         open={!!toDelete}
         onOpenChange={(open) => !open && setToDelete(null)}
-        title="Delete this pass type?"
-        description={
-          toDelete &&
-          `"${toDelete.name}" won't be offered when selling. Passes already sold keep working. To stop offering it without deleting, edit it and untick "Offer this pass".`
-        }
-        confirmLabel="Delete pass type"
+        title={t("deleteDialog.title")}
+        description={toDelete && t("deleteDialog.body", { name: toDelete.name })}
+        confirmLabel={t("deleteDialog.confirm")}
         danger
         onConfirm={handleDelete}
       />

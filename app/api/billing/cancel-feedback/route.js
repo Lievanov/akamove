@@ -21,11 +21,11 @@ const REASONS = [
 export const POST = billingRoute("cancel-feedback", async ({ body, user, tenant, billing }) => {
   const reason = body.reason;
   const comment = typeof body.comment === "string" ? body.comment.trim().slice(0, 2000) : "";
-  if (!REASONS.includes(reason)) throw new BillingError(400, "Pick a reason.");
+  if (!REASONS.includes(reason)) throw new BillingError(400, "pickReason");
 
   const cancelling =
     billing?.stripe_subscription_id && (billing.cancel_at_period_end || billing.status === "canceled");
-  if (!cancelling) throw new BillingError(409, "Your membership isn't cancelled.");
+  if (!cancelling) throw new BillingError(409, "notCancelled");
 
   // One answer per cancellation; a resubmit (double click) is a no-op.
   const { data: existing, error: existingError } = await supabaseAdmin

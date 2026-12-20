@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -35,10 +36,10 @@ import { useOnboarding, usePageTour } from "@/app/context/OnboardingContext";
 import { TOURS } from "@/app/components/onboarding/tours";
 import SettingsTabs from "@/app/components/membership/SettingsTabs";
 
-const ordinalSuffix = (n) =>
-  n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th";
-
 function Settings() {
+  const t = useTranslations("settings");
+  const tc = useTranslations("common");
+  const tModes = useTranslations("periodClassesModes");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [prices, setPrices] = useState([]);
@@ -86,11 +87,11 @@ function Settings() {
     if (results.every(Boolean)) {
       setPrices(cleanedPrices);
       setStudioFee(String(cleanedFee));
-      setAlert({ text: "Settings saved.", severity: "success" });
+      setAlert({ text: t("saved"), severity: "success" });
       refreshSetup?.();
     } else {
       setAlert({
-        text: "Couldn't save settings. Check your connection and try again.",
+        text: t("saveFailed"),
         severity: "error",
       });
     }
@@ -110,14 +111,14 @@ function Settings() {
         />
       )}
       <PageHeader
-        title="Settings"
+        title={t("title")}
         actions={
           <Link
             href="/dashboard/settings/team"
             data-tour="settings-team"
             className={buttonVariants({ variant: "outline" })}
           >
-            Manage team
+            {t("manageTeam")}
           </Link>
         }
       />
@@ -126,17 +127,13 @@ function Settings() {
         <div className="my-6 rounded-lg border border-brand-dark/10 bg-white p-6 md:my-10 md:p-8">
           <div data-tour="settings-prices">
             <h2 className="mb-1 text-lg font-semibold text-brand-dark">
-              Default Pricing
+              {t("prices.title")}
             </h2>
-            <p className="mb-3 text-sm text-brand-dark/60">
-              The price options students can pay for a period — for example
-              one class, two classes, or unlimited. They&apos;re pre-filled
-              on every new period, and you can still adjust them per period.
-            </p>
+            <p className="mb-3 text-sm text-brand-dark/60">{t("prices.body")}</p>
             <PriceListEditor
               prices={prices}
               onChange={setPrices}
-              emptyText="No default prices yet — add at least one so new periods start with pricing."
+              emptyText={t("prices.empty")}
             />
           </div>
 
@@ -144,21 +141,15 @@ function Settings() {
 
           <div>
             <h2 className="mb-1 text-lg font-semibold text-brand-dark">
-              New Period Classes
+              {t("classesMode.title")}
             </h2>
-            <p className="mb-3 text-sm text-brand-dark/60">
-              A new period copies the previous period&apos;s schedule. Choose
-              whether each class moves up to its next level, so students
-              continue where they left off, or stays the same — for example
-              when periods are only used to track monthly payments. You can
-              still switch per period.
-            </p>
+            <p className="mb-3 text-sm text-brand-dark/60">{t("classesMode.body")}</p>
             <div className="max-w-sm">
               <Select
-                aria-label="New period classes"
+                aria-label={t("classesMode.title")}
                 value={periodClassesMode}
                 onChange={setPeriodClassesMode}
-                options={PERIOD_CLASSES_OPTIONS}
+                options={PERIOD_CLASSES_OPTIONS.map((o) => ({ value: o.value, label: tModes(o.value) }))}
               />
             </div>
           </div>
@@ -167,29 +158,22 @@ function Settings() {
 
           <div>
             <h2 className="mb-1 text-lg font-semibold text-brand-dark">
-              Automatic Monthly Periods
+              {t("autoCreate.title")}
             </h2>
-            <p className="mb-3 text-sm text-brand-dark/60">
-              Create next month&apos;s period for you, so you can take monthly
-              payments without setting it up by hand. It copies the latest
-              period&apos;s schedule with the same classes and its prices, and
-              runs from the 1st to the last day of the month. Students still
-              pick their classes each month. You&apos;ll see a notice on the
-              Periods page when one is created.
-            </p>
+            <p className="mb-3 text-sm text-brand-dark/60">{t("autoCreate.body")}</p>
             {!autoCreateAllowed && (
               <Alert severity="warning" className="mb-3">
-                Automatic periods are included in Studio and Pro Studio.{" "}
+                {t("autoCreate.upsell")}{" "}
                 <Link
                   href="/dashboard/settings/membership"
                   className="font-semibold underline"
                 >
-                  See plans
+                  {t("seePlans")}
                 </Link>
               </Alert>
             )}
             <Checkbox
-              label="Create next month's period automatically"
+              label={t("autoCreate.enable")}
               checked={autoCreateAllowed && autoCreate.enabled}
               onCheckedChange={(checked) => updateAutoCreate("enabled", !!checked)}
               disabled={!autoCreateAllowed}
@@ -197,22 +181,19 @@ function Settings() {
             {autoCreateAllowed && autoCreate.enabled && (
               <div className="mt-4 grid max-w-md grid-cols-1 gap-4 sm:grid-cols-2">
                 <Select
-                  label="Create it on day"
+                  label={t("autoCreate.day")}
                   value={String(autoCreate.day)}
                   onChange={(v) => updateAutoCreate("day", Number(v))}
                   options={PERIOD_AUTO_CREATE_DAY_OPTIONS}
                 />
                 <Select
-                  label="Name it like"
+                  label={t("autoCreate.nameFormat")}
                   value={autoCreate.name_format}
                   onChange={(v) => updateAutoCreate("name_format", v)}
                   options={PERIOD_NAME_FORMAT_OPTIONS}
                 />
                 <p className="text-xs text-brand-dark/50 sm:col-span-2">
-                  On the {autoCreate.day}
-                  {ordinalSuffix(autoCreate.day)} of each month, in the
-                  studio&apos;s timezone below, next month&apos;s period is
-                  created. Day 28 is the latest, so it runs every month.
+                  {t("autoCreate.hint", { day: autoCreate.day })}
                 </p>
               </div>
             )}
@@ -222,16 +203,12 @@ function Settings() {
 
           <div data-tour="settings-fee">
             <h2 className="mb-1 text-lg font-semibold text-brand-dark">
-              Private Lesson Studio Fee
+              {t("fee.title")}
             </h2>
-            <p className="mb-3 text-sm text-brand-dark/60">
-              Amount the studio keeps per private lesson class. It is deducted
-              from each instructor&apos;s per-class pay in the private lesson
-              reports.
-            </p>
+            <p className="mb-3 text-sm text-brand-dark/60">{t("fee.body")}</p>
             <div className="max-w-xs">
               <Input
-                aria-label="Private lesson studio fee"
+                aria-label={t("fee.title")}
                 type="number"
                 value={studioFee}
                 onChange={(e) => setStudioFee(e.target.value)}
@@ -246,16 +223,12 @@ function Settings() {
 
           <div data-tour="settings-timezone">
             <h2 className="mb-1 text-lg font-semibold text-brand-dark">
-              Timezone
+              {t("timezone.title")}
             </h2>
-            <p className="mb-3 text-sm text-brand-dark/60">
-              Used to decide event pricing. When a payment is taken on the day
-              of an event, the &quot;Date of Event Price&quot; is charged;
-              otherwise the regular &quot;Event Price&quot; applies. Set this to
-              the studio&apos;s local timezone.
-            </p>
+            <p className="mb-3 text-sm text-brand-dark/60">{t("timezone.body")}</p>
             <div className="max-w-sm">
               <Select
+                aria-label={t("timezone.title")}
                 value={timezone}
                 onChange={setTimezone}
                 options={timezoneOptions}
@@ -265,7 +238,7 @@ function Settings() {
 
           <div className="mt-6 flex justify-end">
             <Button onClick={handleSave} disabled={saving}>
-              {saving ? "Saving..." : "Save Settings"}
+              {saving ? tc("saving") : t("save")}
             </Button>
           </div>
         </div>

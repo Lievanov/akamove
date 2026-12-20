@@ -2,10 +2,14 @@ import supabase from "@/lib/supabase/client";
 
 // Client side of the billing routes (app/api/billing/). Each call sends
 // the user's Supabase access token and returns { data, error } with
-// user-facing copy, like api/tenant/tenant.js. Some errors carry an
-// `action` ("pay_invoice", "resume", "update_address") the UI can offer.
-
-const OFFLINE = "Couldn't reach billing. Check your connection and try again.";
+// user-facing copy in the page's language (the routes translate it), like
+// api/tenant/tenant.js. Some errors carry an `action` ("pay_invoice",
+// "resume", "update_address") the UI can offer.
+//
+// When the route can't be reached at all the error is BILLING_OFFLINE;
+// show it with useBillingErrorText().
+export const BILLING_OFFLINE = "offline";
+const OFFLINE = BILLING_OFFLINE;
 
 async function call(path, body) {
   try {

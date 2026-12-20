@@ -28,7 +28,8 @@ import CancelMembershipDialog from "@/app/components/membership/CancelMembership
 import { toDate } from "@/app/components/membership/plans";
 import { usePlans } from "@/app/components/membership/usePlans";
 import { hasLiveSubscription, planChangeKind } from "@/lib/billing/catalog.mjs";
-import { formatDate } from "@/app/components/utils/utils";
+import { useFormat } from "@/app/components/utils/useFormat";
+import { useBillingErrorText } from "@/app/components/membership/useBillingErrorText";
 import { cn } from "@/app/components/ui/utils/cn";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -48,6 +49,10 @@ const CARD_BRANDS = {
 };
 
 function PlanCard({ plan, interval, current, badge, action }) {
+  const t = useTranslations("membership");
+  const tPricing = useTranslations("pricing");
+  const { formatMoney } = useFormat();
+  const { intervalPrice } = usePlans();
   const paid = plan.monthlyPrice != null;
   return (
     <li
@@ -62,17 +67,15 @@ function PlanCard({ plan, interval, current, badge, action }) {
       </div>
       <p className="mt-2 text-brand-dark">
         <span className="text-2xl font-semibold tabular-nums">
-          {paid
-            ? `$${(interval === "year" ? plan.yearlyPrice : plan.monthlyPrice).toLocaleString("en-US")}`
-            : plan.priceLabel}
+          {paid ? intervalPrice(plan, interval) : plan.priceLabel}
         </span>
         <span className="ml-1 text-sm text-brand-dark/70">
-          {paid ? `/${interval}` : plan.cadence}
+          {paid ? tPricing(`intervalSuffix.${interval}`) : plan.cadence}
         </span>
       </p>
       <p className="mt-1 text-sm text-brand-dark/70">
         {paid && interval === "year"
-          ? `$${(plan.yearlyPrice / 12).toFixed(2)}/month, billed yearly · `
+          ? `${t("billedYearly", { monthly: formatMoney(plan.yearlyPrice / 12) })} · `
           : ""}
         {plan.cap}
       </p>
@@ -104,6 +107,11 @@ function PlanCard({ plan, interval, current, badge, action }) {
 function Membership() {
   const { plans: PLANS, getPlan, featuresLost, pricePerInterval } = usePlans();
   const tErrors = useTranslations("tenantErrors");
+  const t = useTranslations("membership");
+  const tSettings = useTranslations("settings");
+  const { formatDate } = useFormat();
+  const errorText = useBillingErrorText();
+  const tc = useTranslations("common");
   const router = useRouter();
   const { activeTenant, refreshTenants } = useActiveTenant();
   const tenantId = activeTenant?.id;
@@ -118,7 +126,8 @@ function Membership() {
   const [cancelOpen, setCancelOpen] = useState(false);
   const intervalChosen = useRef(false);
 
-  const toast = (text, severity = "success") => setAlert({ text, severity });
+  const toast = (text, severity = "success") =>
+    setAlert({ text: severity === "error" ? errorText(text) : text, severity });
 
   const loadBilling = useCallback(async () => {
     const next = await getTenantBilling(tenantId);
@@ -162,11 +171,11 @@ function Membership() {
     router.replace("/dashboard/settings/membership");
 
     if (result === "canceled") {
-      toast("Checkout cancelled — nothing was charged.", "info");
+      toast(t("toast.checkoutCancelled"), "info");
       return;
     }
     if (result === "failed") {
-      toast("We couldn't open checkout. Pick your plan below to try again.", "error");
+      toast(t("toast.checkoutFailed"), "error");
       return;
     }
 
@@ -179,7 +188,7 @@ function Membership() {
           await refreshTenants({ silent: true });
           if (!cancelled) {
             setActivating(false);
-            toast(`You're all set — welcome to ${getPlan(next.plan).name}.`);
+            toast(t("toast.welcome", { plan: getPlan(next.plan).name }));
           }
           return;
         }
@@ -187,10 +196,7 @@ function Membership() {
       }
       if (!cancelled) {
         setActivating(false);
-        toast(
-          "Your payment went through, but your plan is still activating. Refresh this page in a minute.",
-          "info"
-        );
+        toast(t("toast.stillActivating"), "info");
       }
     })();
     return () => {
@@ -248,7 +254,7 @@ function Membership() {
       const { error } = await resumeMembership(tenantId);
       if (error) return toast(error, "error");
       await refreshAll();
-      toast("Done — your membership continues as it was.");
+      toast(t("toast.resumed"));
     });
 
   // Downgrade: scheduled for the period end when subscribed; the old
@@ -259,7 +265,7 @@ function Membership() {
       const { tenant, error } = await downgradeTenantPlan(tenantId, target.value);
       if (!tenant) return toast(tErrors(error), "error");
       await refreshAll();
-      return toast(`Your studio is now on ${target.name}.`);
+      return toast(t("toast.nowOn", { plan: target.name }));
     }
     if (pendingChange) {
       const { error } = await resumeMembership(tenantId);
@@ -268,12 +274,12 @@ function Membership() {
     const { data, error } = await changePlan(tenantId, target.value, interval);
     await refreshAll();
     if (error) return toast(error, "error");
-    toast(`You'll switch to ${target.name} on ${formatDate(toDate(data.effectiveAt))}.`);
+    toast(t("toast.willSwitch", { plan: target.name, date: formatDate(toDate(data.effectiveAt)) }));
   };
 
   const handleUpgradeDone = async (result) => {
     await refreshAll();
-    if (result.status === "applied") toast(`You're now on ${upgradeTarget.name}.`);
+    if (result.status === "applied") toast(t("toast.upgraded", { plan: upgradeTarget.name }));
   };
 
   // Plan cards --------------------------------------------------------------
@@ -284,47 +290,63 @@ function Membership() {
       subscribed && plan.value === billing.plan && (isStarter || interval === billing.billing_interval);
     const isCurrent = plan.value === current.value && (!subscribed || isStarter || sameAsSubscription);
 
-    let badge = isCurrent ? (onTrial || trialingSubscription ? "Current plan · trial" : "Current plan") : null;
+    let badge = isCurrent
+      ? onTrial || trialingSubscription
+        ? t("badge.currentTrial")
+        : t("badge.current")
+      : null;
     let action = null;
 
     if (exempt) {
-      action = { note: isCurrent ? "Managed by the aka Move team." : "Contact us to change your plan." };
+      action = { note: isCurrent ? t("card.managed") : t("card.contactUs") };
     } else if (isStarter) {
-      if (current.value === "starter") action = { note: "You're on this plan." };
+      if (current.value === "starter") action = { note: t("card.onThisPlan") };
       else if (pendingCancel)
-        action = { note: `Your studio moves here on ${formatDate(periodEnd)}.` };
+        action = { note: t("card.movesHere", { date: formatDate(periodEnd) }) };
       else if (subscribed)
-        action = { label: "Cancel membership", onClick: () => setCancelOpen(true), disabled: !!busy };
-      else action = { label: "Switch to Starter", onClick: () => setDowngradeTarget(plan), disabled: !!busy };
+        action = { label: t("card.cancel"), onClick: () => setCancelOpen(true), disabled: !!busy };
+      else
+        action = {
+          label: t("card.switchTo", { plan: plan.name }),
+          onClick: () => setDowngradeTarget(plan),
+          disabled: !!busy,
+        };
     } else if (subscribed) {
       const kind = planChangeKind(
         { plan: billing.plan, interval: billing.billing_interval },
         { plan: plan.value, interval }
       );
       if (kind === "none") {
-        if (trialingSubscription) badge = badge ?? "After your trial";
-        else badge = badge ?? "Your plan";
+        if (trialingSubscription) badge = badge ?? t("badge.afterTrial");
+        else badge = badge ?? t("badge.yours");
+        const date = formatDate(periodEnd);
         action = {
           note: pendingCancel
-            ? `Ends ${formatDate(periodEnd)}.`
+            ? t("card.ends", { date })
             : trialingSubscription
-              ? `Billing starts ${formatDate(periodEnd)}.`
-              : `Renews ${formatDate(periodEnd)}.`,
+              ? t("card.billingStarts", { date })
+              : t("card.renews", { date }),
         };
       } else if (scheduledPlan?.value === plan.value && billing.scheduled_interval === interval) {
-        action = { note: `Starts ${formatDate(toDate(billing.scheduled_change_at))}.` };
+        action = { note: t("card.starts", { date: formatDate(toDate(billing.scheduled_change_at)) }) };
       } else if (owesMoney) {
-        action = { label: kind === "upgrade" ? "Upgrade" : "Switch", disabled: true, note: "Settle your last payment first." };
+        action = {
+          label: kind === "upgrade" ? t("card.upgrade") : t("card.switch"),
+          disabled: true,
+          note: t("card.settleFirst"),
+        };
       } else if (kind === "upgrade") {
         action = {
-          label: "Upgrade",
+          label: t("card.upgrade"),
           variant: "primary",
           onClick: () => setUpgradeTarget(plan),
           disabled: !!busy,
         };
       } else {
         action = {
-          label: trialingSubscription ? `Switch to ${plan.name}` : `Switch on ${formatDate(periodEnd)}`,
+          label: trialingSubscription
+            ? t("card.switchTo", { plan: plan.name })
+            : t("card.switchOn", { date: formatDate(periodEnd) }),
           onClick: () => setDowngradeTarget(plan),
           disabled: !!busy,
         };
@@ -332,14 +354,19 @@ function Membership() {
     } else {
       const key = `checkout-${plan.value}`;
       action = {
-        label: busy === key ? "Opening checkout…" : onTrial ? `Keep ${plan.name} after the trial` : `Get ${plan.name}`,
+        label:
+          busy === key
+            ? t("card.openingCheckout")
+            : onTrial
+              ? t("card.keepAfterTrial", { plan: plan.name })
+              : t("card.get", { plan: plan.name }),
         variant: plan.value === current.value || !onTrial ? "primary" : "outline",
         onClick: () => goToCheckout(plan),
         disabled: !!busy || activating,
         note: onTrial
           ? trialCarriesOver
-            ? `No charge until your trial ends on ${formatDate(trialEndsAt)}.`
-            : "Your trial ends within 2 days, so you'll be charged today."
+            ? t("card.noChargeUntil", { date: formatDate(trialEndsAt) })
+            : t("card.chargedToday")
           : null,
       };
     }
@@ -358,22 +385,25 @@ function Membership() {
       <>
         {lost.length > 0 && (
           <span className="block">
-            {target.name} doesn&apos;t include: {lost.join(", ")}.
+            {t("warnings.lost", { plan: target.name, features: lost.join(", ") })}
           </span>
         )}
         {overLimit && (
           <span className="block font-medium text-warning">
-            You have {relevantCount} {target.limitBasis === "total" ? "students" : "active students"};{" "}
-            {target.name} covers {target.cap.toLowerCase()}.
+            {t("warnings.overLimit", {
+              count: relevantCount,
+              basis: target.limitBasis === "total" ? "total" : "active",
+              plan: target.name,
+              cap: target.cap.toLocaleLowerCase(),
+            })}
           </span>
         )}
         {target.value === "starter" && (
           <span className="block font-medium text-warning">
             {counts.staff > 0
-              ? `${counts.staff} staff ${counts.staff === 1 ? "member" : "members"} will lose access to the dashboard.`
-              : "Staff accounts can't use the dashboard on Starter."}{" "}
-            They&apos;ll see a message asking them to contact an admin until you move back to
-            Studio or higher.
+              ? t("warnings.staffLose", { count: counts.staff })
+              : t("warnings.noStaffOnStarter")}{" "}
+            {t("warnings.staffMessage")}
           </span>
         )}
       </>
@@ -384,22 +414,24 @@ function Membership() {
     <span className="block space-y-3">
       {subscribed && !trialingSubscription && (
         <span className="block">
-          You keep {subscribedPlan.name} until {formatDate(periodEnd)}. After that you&apos;ll pay{" "}
-          {pricePerInterval(downgradeTarget, interval)} plus any tax.
+          {t("downgrade.keepUntil", {
+            plan: subscribedPlan.name,
+            date: formatDate(periodEnd),
+            price: pricePerInterval(downgradeTarget, interval),
+          })}
         </span>
       )}
       {warningsFor(downgradeTarget)}
       {onTrial && (
         <span className="block">
-          This ends your Pro Studio trial today. Each account gets one free trial, so it won&apos;t
-          start over.
+          {t("downgrade.endsTrial")}
         </span>
       )}
       {pendingChange && (
-        <span className="block font-medium">This replaces the change you already scheduled.</span>
+        <span className="block font-medium">{t("downgrade.replaces")}</span>
       )}
       <span className="block">
-        Nothing is deleted — your students, payments and history stay as they are.
+        {t("nothingDeleted")}
       </span>
     </span>
   );
@@ -416,10 +448,10 @@ function Membership() {
         />
       )}
       <PageHeader
-        title="Settings"
+        title={tSettings("title")}
         actions={
           <Link href="/dashboard/settings/team" className={buttonVariants({ variant: "outline" })}>
-            Manage team
+            {tSettings("manageTeam")}
           </Link>
         }
       />
@@ -430,13 +462,13 @@ function Membership() {
           className="rounded-lg border border-brand-dark/10 bg-white p-6"
         >
           <h2 id="current-plan-title" className="text-sm font-semibold text-brand-dark/70">
-            Your plan
+            {t("yourPlan")}
           </h2>
           <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span className="text-2xl font-semibold text-brand-dark">{current.name}</span>
             <span className="text-sm text-brand-dark/70">
               {subscribed
-                ? `${pricePerInterval(subscribedPlan, billing.billing_interval)} + tax`
+                ? t("plusTax", { price: pricePerInterval(subscribedPlan, billing.billing_interval) })
                 : `${current.priceLabel}${current.cadence ? ` ${current.cadence}` : ""}`}{" "}
               · {current.cap}
             </span>
@@ -444,37 +476,41 @@ function Membership() {
 
           {exempt ? (
             <p className="mt-2 text-sm text-brand-dark/70">
-              Your plan is managed by the aka Move team — contact us to change it.
+              {t("status.exempt")}
             </p>
           ) : loading ? (
-            <p className="mt-2 text-sm text-brand-dark/70">Loading billing…</p>
+            <p className="mt-2 text-sm text-brand-dark/70">{t("status.loading")}</p>
           ) : trialingSubscription ? (
             <p className="mt-2 text-sm text-brand-dark/70">
-              Free trial until {formatDate(periodEnd)}. Then {subscribedPlan.name} at{" "}
-              {pricePerInterval(subscribedPlan, billing.billing_interval)} plus tax — your card is
-              saved and nothing is charged before then.
+              {t("status.trialingSubscription", {
+                date: formatDate(periodEnd),
+                plan: subscribedPlan.name,
+                price: pricePerInterval(subscribedPlan, billing.billing_interval),
+              })}
             </p>
           ) : pendingCancel ? (
             <p className="mt-2 text-sm text-brand-dark/70">
-              Cancels on <span className="font-medium text-brand-dark">{formatDate(periodEnd)}</span>
-              . After that your studio moves to Starter and you won&apos;t be charged again.
+              {t.rich("status.pendingCancel", {
+                date: formatDate(periodEnd),
+                strong: (chunks) => <span className="font-medium text-brand-dark">{chunks}</span>,
+              })}
             </p>
           ) : scheduledPlan ? (
             <p className="mt-2 text-sm text-brand-dark/70">
-              Switches to {scheduledPlan.name} (
-              {pricePerInterval(scheduledPlan, billing.scheduled_interval)}) on{" "}
-              <span className="font-medium text-brand-dark">
-                {formatDate(toDate(billing.scheduled_change_at))}
-              </span>
-              .
+              {t.rich("status.scheduled", {
+                plan: scheduledPlan.name,
+                price: pricePerInterval(scheduledPlan, billing.scheduled_interval),
+                date: formatDate(toDate(billing.scheduled_change_at)),
+                strong: (chunks) => <span className="font-medium text-brand-dark">{chunks}</span>,
+              })}
             </p>
           ) : subscribed ? (
-            <p className="mt-2 text-sm text-brand-dark/70">Renews on {formatDate(periodEnd)}.</p>
+            <p className="mt-2 text-sm text-brand-dark/70">
+              {t("status.renews", { date: formatDate(periodEnd) })}
+            </p>
           ) : onTrial ? (
             <p className="mt-2 text-sm text-brand-dark/70">
-              Free trial — {daysLeft === 1 ? "last day" : `${daysLeft} days left`}, ends{" "}
-              {formatDate(trialEndsAt)}. Pick a plan below to keep going after it; without one,
-              your studio moves to Starter and staff lose access to the dashboard.
+              {t("status.trial", { days: daysLeft, date: formatDate(trialEndsAt) })}
             </p>
           ) : null}
 
@@ -486,28 +522,26 @@ function Membership() {
               disabled={!!busy}
             >
               {busy === "resume"
-                ? "Working…"
+                ? tc("working")
                 : pendingCancel
-                  ? "Resume membership"
-                  : `Keep ${subscribedPlan.name}`}
+                  ? t("resume")
+                  : t("keep", { plan: subscribedPlan.name })}
             </Button>
           )}
 
           {activating && (
             <Alert severity="info" className="mt-4">
-              <span aria-live="polite">Confirming your payment with Stripe…</span>
+              <span aria-live="polite">{t("confirmingPayment")}</span>
             </Alert>
           )}
 
           {owesMoney && (
             <Alert severity="error" className="mt-4">
               <p className="font-medium">
-                {billing.status === "incomplete"
-                  ? "Your payment hasn't gone through yet."
-                  : "Your last payment didn't go through."}
+                {billing.status === "incomplete" ? t("owes.incomplete") : t("owes.failed")}
               </p>
               <p className="mt-1">
-                Your plan stays active while we retry. Pay now or update your card to settle it.
+                {t("owes.body")}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {billing.latest_invoice_url && (
@@ -517,11 +551,11 @@ function Membership() {
                     rel="noopener noreferrer"
                     className={buttonVariants({ size: "sm" })}
                   >
-                    Pay now
+                    {t("owes.payNow")}
                   </a>
                 )}
                 <Button size="sm" variant="outline" onClick={() => goToPortal("payment_method")} disabled={!!busy}>
-                  Update card
+                  {t("updateCard")}
                 </Button>
               </div>
             </Alert>
@@ -529,22 +563,21 @@ function Membership() {
 
           {awaitingUpgradePayment && (
             <Alert severity="warning" className="mt-4">
-              Your upgrade is waiting on a payment — your plan changes once it goes through.{" "}
+              {t("awaitingUpgrade")}{" "}
               <a
                 href={billing.latest_invoice_url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold underline"
               >
-                Finish payment
+                {t("finishPayment")}
               </a>
             </Alert>
           )}
 
           {current.value === "starter" && !pendingCancel && (
             <Alert severity="warning" className="mt-4">
-              Starter only includes admin accounts. Staff who log in see a message asking them to
-              contact an admin.
+              {t("starterNote")}
             </Alert>
           )}
 
@@ -556,7 +589,7 @@ function Membership() {
                   ? `${CARD_BRANDS[billing.payment_method_brand] ?? billing.payment_method_brand}${
                       billing.payment_method_last4 ? ` •••• ${billing.payment_method_last4}` : ""
                     }`
-                  : "No card on file"}
+                  : t("noCard")}
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button
@@ -565,10 +598,10 @@ function Membership() {
                   onClick={() => goToPortal("payment_method")}
                   disabled={!!busy}
                 >
-                  {busy === "portal-payment_method" ? "Opening…" : "Update card"}
+                  {busy === "portal-payment_method" ? t("opening") : t("updateCard")}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => goToPortal()} disabled={!!busy}>
-                  {busy === "portal-home" ? "Opening…" : "Invoices & billing details"}
+                  {busy === "portal-home" ? t("opening") : t("invoices")}
                 </Button>
               </div>
             </div>
@@ -576,7 +609,7 @@ function Membership() {
         </section>
 
         <div className="mb-3 mt-8 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold text-brand-dark">Plans</h2>
+          <h2 className="text-lg font-semibold text-brand-dark">{t("plans")}</h2>
           {!exempt && (
             <IntervalToggle
               value={interval}
@@ -605,9 +638,7 @@ function Membership() {
           })}
         </ul>
         <p className="mt-4 text-xs text-brand-dark/60">
-          Prices are in US dollars; sales tax is added where it applies. Upgrades take effect right
-          away; switching to a lower plan or cancelling takes effect at the end of your billing
-          period.
+          {t("footnote")}
         </p>
       </div>
 
@@ -617,12 +648,14 @@ function Membership() {
         title={
           downgradeTarget
             ? subscribed && !trialingSubscription
-              ? `Switch to ${downgradeTarget.name} on ${formatDate(periodEnd)}?`
-              : `Switch to ${downgradeTarget.name}?`
+              ? t("downgrade.titleOn", { plan: downgradeTarget.name, date: formatDate(periodEnd) })
+              : t("downgrade.title", { plan: downgradeTarget.name })
             : ""
         }
         description={downgradeDescription}
-        confirmLabel={downgradeTarget ? `Switch to ${downgradeTarget.name}` : "Switch"}
+        confirmLabel={
+          downgradeTarget ? t("card.switchTo", { plan: downgradeTarget.name }) : t("card.switch")
+        }
         onConfirm={handleDowngrade}
       />
 

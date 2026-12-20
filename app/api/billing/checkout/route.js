@@ -3,7 +3,7 @@ import { getStripe } from "@/lib/stripe";
 import { getPriceId } from "@/lib/billing/prices";
 import { syncSubscription } from "@/lib/billing/sync";
 import { BILLING_INTERVALS, hasLiveSubscription, isPaidPlan } from "@/lib/billing/catalog.mjs";
-import { BillingError, appUrl, billingRoute } from "@/lib/billing/route";
+import { BillingError, appUrl, billingRoute, stripeLocale } from "@/lib/billing/route";
 
 // Tags these sessions in the Stripe Dashboard (Checkout → integration).
 const INTEGRATION_IDENTIFIER = "akamove-plan-checkout-mabjbudj";
@@ -21,13 +21,13 @@ const MIN_TRIAL_REMAINING_MS = 49 * 60 * 60 * 1000;
 export const POST = billingRoute("checkout", async ({ body, user, tenant, billing }) => {
   const { plan, interval } = body;
   if (!isPaidPlan(plan) || !BILLING_INTERVALS.includes(interval)) {
-    throw new BillingError(400, "Pick a plan and billing period.");
+    throw new BillingError(400, "pickPlan");
   }
   if (tenant.billing_exempt) {
-    throw new BillingError(409, "Your plan is managed by the aka Move team. Contact us to change it.");
+    throw new BillingError(409, "exempt");
   }
   if (hasLiveSubscription(billing)) {
-    throw new BillingError(409, "Your studio already has a subscription. Change plans from the plan cards.");
+    throw new BillingError(409, "alreadySubscribed");
   }
 
   const stripe = getStripe();
@@ -42,7 +42,7 @@ export const POST = billingRoute("checkout", async ({ body, user, tenant, billin
     // letting them pay twice.
     if (open?.status === "complete" && open.subscription) {
       await syncSubscription(typeof open.subscription === "string" ? open.subscription : open.subscription.id);
-      throw new BillingError(409, "Your payment went through — your plan is activating. Refresh in a moment.");
+      throw new BillingError(409, "activating");
     }
     if (open?.status === "open") {
       if (open.metadata?.plan === plan && open.metadata?.interval === interval) {
@@ -74,6 +74,7 @@ export const POST = billingRoute("checkout", async ({ body, user, tenant, billin
   const metadata = { tenant_id: tenant.id, plan, interval };
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
+    locale: await stripeLocale(),
     customer: customerId,
     client_reference_id: tenant.id,
     line_items: [{ price: await getPriceId(plan, interval), quantity: 1 }],

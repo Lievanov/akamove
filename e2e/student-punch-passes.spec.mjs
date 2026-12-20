@@ -41,7 +41,9 @@ test.describe("student punch passes", () => {
 
     const inUse = await sellPass(studio, me, { name: "Older pass", purchased: -20, punches: 2 });
     const queued = await sellPass(studio, me, { name: "Newer pass", purchased: -5 });
-    const expired = await sellPass(studio, me, { name: "Expired pass", purchased: -60, expires: -1, punches: 1 });
+    // -2, not -1: dates here are UTC, the studio's "today" is in its own
+    // timezone, so "yesterday" in UTC can still be today for the studio.
+    const expired = await sellPass(studio, me, { name: "Expired pass", purchased: -60, expires: -2, punches: 1 });
     const usedUp = await sellPass(studio, me, { name: "Used pass", total: 2, purchased: -90, punches: 2 });
     await sellPass(studio, someoneElse, { name: "Not mine" });
 

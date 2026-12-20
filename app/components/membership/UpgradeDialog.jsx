@@ -1,4 +1,7 @@
 "use client";
+import { useTranslations } from "next-intl";
+import { useBillingErrorText } from "./useBillingErrorText";
+import { useFormat } from "@/app/components/utils/useFormat";
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogActions } from "@/app/components/ui/Dialog";
 import { Button, buttonVariants } from "@/app/components/ui/Button";
@@ -16,6 +19,10 @@ import { usePlans } from "./usePlans";
 // upgrade undoes it first (resume), and the dialog says so.
 function UpgradeDialog({ open, onOpenChange, tenantId, plan, interval, pendingChange, onDone }) {
   const { pricePerInterval } = usePlans();
+  const t = useTranslations("membership.upgradeDialog");
+  const tc = useTranslations("common");
+  const errorText = useBillingErrorText();
+  const { locale } = useFormat();
   const [preview, setPreview] = useState(null);
   const [loadError, setLoadError] = useState("");
   const [working, setWorking] = useState(false);
@@ -31,7 +38,7 @@ function UpgradeDialog({ open, onOpenChange, tenantId, plan, interval, pendingCh
     setInvoiceUrl(null);
     previewPlanChange(tenantId, plan.value, interval).then(({ data, error: previewError }) => {
       if (!active) return;
-      if (previewError) setLoadError(previewError);
+      if (previewError) setLoadError(errorText(previewError));
       else setPreview(data);
     });
     return () => {
@@ -46,7 +53,7 @@ function UpgradeDialog({ open, onOpenChange, tenantId, plan, interval, pendingCh
       const { error: resumeError } = await resumeMembership(tenantId);
       if (resumeError) {
         setWorking(false);
-        setError(resumeError);
+        setError(errorText(resumeError));
         return;
       }
     }
@@ -61,8 +68,8 @@ function UpgradeDialog({ open, onOpenChange, tenantId, plan, interval, pendingCh
     if (changeError) {
       setError(
         pendingChange
-          ? `${changeError} Your scheduled change was undone, so your current plan continues.`
-          : changeError
+          ? `${errorText(changeError)} ${t("scheduledUndone")}`
+          : errorText(changeError)
       );
       onDone?.({ status: "error" });
       return;
@@ -83,12 +90,12 @@ function UpgradeDialog({ open, onOpenChange, tenantId, plan, interval, pendingCh
     <Dialog open={open} onOpenChange={(next) => !working && onOpenChange(next)}>
       <DialogContent className="max-w-md">
         <DialogTitle>
-          Upgrade to {plan?.name} {interval === "year" ? "yearly" : "monthly"}?
+          {t("title", { plan: plan?.name ?? "", interval })}
         </DialogTitle>
 
         {!preview && !loadError && (
           <p className="text-sm text-brand-dark/70" aria-live="polite">
-            Working out the price…
+            {t("pricing")}
           </p>
         )}
         {loadError && <Alert severity="error">{loadError}</Alert>}
@@ -96,37 +103,36 @@ function UpgradeDialog({ open, onOpenChange, tenantId, plan, interval, pendingCh
         {preview && (
           <div className="space-y-3 text-sm text-brand-dark/70">
             {preview.trialing ? (
-              <p>
-                No charge today — you&apos;re still on your free trial. When it ends you&apos;ll
-                pay {pricePerInterval(plan, interval)} plus any tax.
-              </p>
+              <p>{t("trialing", { price: pricePerInterval(plan, interval) })}</p>
             ) : credit ? (
               <p>
-                Nothing to pay today. Your unused time is worth more than the new plan, so{" "}
-                <span className="font-medium text-brand-dark">
-                  {formatCents(preview.total, preview.currency)}
-                </span>{" "}
-                goes to your account balance and pays your next invoices.
+                {t.rich("credit", {
+                  amount: formatCents(preview.total, preview.currency, locale),
+                  strong: (chunks) => <span className="font-medium text-brand-dark">{chunks}</span>,
+                })}
               </p>
             ) : (
               <>
                 <p className="text-brand-dark">
                   <span className="text-2xl font-semibold tabular-nums">
-                    {formatCents(preview.amountDue, preview.currency)}
+                    {formatCents(preview.amountDue, preview.currency, locale)}
                   </span>{" "}
-                  due today
+                  {t("dueToday")}
                 </p>
                 <p>
-                  That&apos;s the difference for the rest of this billing period
-                  {preview.tax > 0 && `, including ${formatCents(preview.tax, preview.currency)} tax`}.
-                  After that it&apos;s {pricePerInterval(plan, interval)} plus any tax.
+                  {preview.tax > 0
+                    ? t("differenceWithTax", {
+                        tax: formatCents(preview.tax, preview.currency, locale),
+                        price: pricePerInterval(plan, interval),
+                      })
+                    : t("difference", { price: pricePerInterval(plan, interval) })}
                 </p>
               </>
             )}
-            <p>You get {plan.name}&apos;s features as soon as the payment goes through.</p>
+            <p>{t("features", { plan: plan.name })}</p>
             {pendingChange && (
               <p className="font-medium text-brand-dark">
-                This also undoes the change you scheduled, so your membership continues.
+                {t("undoesScheduled")}
               </p>
             )}
           </div>
@@ -140,7 +146,7 @@ function UpgradeDialog({ open, onOpenChange, tenantId, plan, interval, pendingCh
 
         <DialogActions>
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={working}>
-            {invoiceUrl ? "Close" : "Cancel"}
+            {invoiceUrl ? tc("close") : tc("cancel")}
           </Button>
           {invoiceUrl ? (
             <a
@@ -149,15 +155,15 @@ function UpgradeDialog({ open, onOpenChange, tenantId, plan, interval, pendingCh
               rel="noopener noreferrer"
               className={buttonVariants()}
             >
-              Finish payment
+              {t("finishPayment")}
             </a>
           ) : (
             <Button onClick={handleConfirm} disabled={working || !preview}>
               {working
-                ? "Upgrading…"
+                ? t("upgrading")
                 : preview && !preview.trialing && !credit && preview.amountDue > 0
-                  ? `Pay ${formatCents(preview.amountDue, preview.currency)} and upgrade`
-                  : "Upgrade"}
+                  ? t("payAndUpgrade", { amount: formatCents(preview.amountDue, preview.currency, locale) })
+                  : t("upgrade")}
             </Button>
           )}
         </DialogActions>
