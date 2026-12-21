@@ -12,6 +12,7 @@ import { TenantProvider, useActiveTenant } from "../context/TenantContext";
 import { OnboardingProvider } from "../context/OnboardingContext";
 import StaffAccessBlocked from "../components/StaffAccessBlocked";
 import BillingNotice from "../components/membership/BillingNotice";
+import { useLocaleSync } from "../components/utils/useLocaleChoice";
 import { canAccess, planAllowsRole } from "./access";
 
 function LayoutContent({ children }) {
@@ -22,6 +23,8 @@ function LayoutContent({ children }) {
   // Route access is then decided synchronously from the active tenant's
   // role, so moving between pages never blanks the screen.
   const [userChecked, setUserChecked] = useState(false);
+  const [userId, setUserId] = useState(null);
+  useLocaleSync(userId);
   const { activeTenant, availableTenants, tenantsLoading } = useActiveTenant();
 
   useEffect(() => {
@@ -37,7 +40,10 @@ function LayoutContent({ children }) {
         router.replace("/");
         return;
       }
-      if (isActive) setUserChecked(true);
+      if (isActive) {
+        setUserId(user.id);
+        setUserChecked(true);
+      }
     };
     checkUser();
 

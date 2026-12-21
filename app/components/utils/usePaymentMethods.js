@@ -2,6 +2,7 @@
 import { useMemo } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { MARKETS, marketForLocale } from "@/lib/market";
+import { useActiveTenant } from "@/app/context/TenantContext";
 
 // The market's payment methods (lib/market.js). They're stored as their
 // English names ("Card", "Cash"); these give the label in the page's
@@ -13,8 +14,10 @@ import { MARKETS, marketForLocale } from "@/lib/market";
 export function usePaymentMethods(savedMethod) {
   const t = useTranslations("paymentMethods");
   const locale = useLocale();
+  // The studio's country, not the person's language (backlog 008).
+  const market = useActiveTenant()?.activeTenant?.market ?? marketForLocale(locale);
   return useMemo(() => {
-    const methods = MARKETS[marketForLocale(locale)].paymentMethods;
+    const methods = MARKETS[market].paymentMethods;
     const label = (value) => (value && t.has(value) ? t(value) : value);
     const values =
       savedMethod && !methods.includes(savedMethod) ? [...methods, savedMethod] : methods;
@@ -22,5 +25,5 @@ export function usePaymentMethods(savedMethod) {
       label,
       options: values.map((value) => ({ value, label: label(value) })),
     };
-  }, [t, locale, savedMethod]);
+  }, [t, market, savedMethod]);
 }

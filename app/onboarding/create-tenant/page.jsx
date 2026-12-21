@@ -15,7 +15,10 @@ import { saveTimezone, guessTimezone } from "@/api/settings/settings";
 import { useTimezoneOptions } from "@/app/components/utils/useTimezoneOptions";
 import { createLocation } from "@/api/location/location";
 import { startCheckout, wompiPay } from "@/api/billing/billing";
-import { marketForLocale } from "@/lib/market";
+import { MARKETS, marketForLocale } from "@/lib/market";
+import LanguageSelect from "@/app/components/LanguageSelect";
+import { useLocaleSync, writeLocaleCookie } from "@/app/components/utils/useLocaleChoice";
+import { saveProfileLocale } from "@/api/profiles/profiles";
 import IntervalToggle from "@/app/components/membership/IntervalToggle";
 import { usePlans, usePricingTiers } from "@/app/components/membership/usePlans";
 import LoadingScreen from "@/app/components/LoadingScreen";
@@ -38,8 +41,13 @@ const TRIAL_DAYS = 14;
 function CreateTenant() {
   const router = useRouter();
   const t = useTranslations("onboarding");
-  // The domain the studio signs up on sets its market for good (backlog 007).
-  const market = marketForLocale(useLocale());
+  // The studio's country (backlog 008): picked here, fixed after. It sets
+  // payments (Stripe or Wompi) and the default timezone. Pre-selected
+  // from the page's language; the language itself is a separate choice.
+  const pageLocale = useLocale();
+  const [market, setMarket] = useState(() => marketForLocale(pageLocale));
+  const [userId, setUserId] = useState(null);
+  useLocaleSync(userId);
   const tErrors = useTranslations("tenantErrors");
   const tPricing = useTranslations("pricing");
   const timezoneOptions = useTimezoneOptions();
@@ -70,6 +78,7 @@ function CreateTenant() {
   const {
     control,
     handleSubmit,
+    setValue,
     watch,
     formState: { errors },
   } = useForm({
@@ -77,7 +86,7 @@ function CreateTenant() {
       plan: "starter",
       pickPlan: false,
       trialCode: "",
-      timezone: guessTimezone(),
+      timezone: market === "sv" ? MARKETS.sv.timeZone : guessTimezone(),
       locationName: "",
       locationAddress: "",
     },
@@ -99,6 +108,7 @@ function CreateTenant() {
         return;
       }
       setUserEmail(user.email ?? "");
+      setUserId(user.id);
 
       // Already onboarded — nothing to do here.
       const tenants = await getUserTenants(user.id);
@@ -136,6 +146,10 @@ function CreateTenant() {
       setAlert({ text: tErrors(error), severity: "error" });
       return;
     }
+
+    // Creating the studio confirms the language shown in this step.
+    writeLocaleCookie(pageLocale);
+    if (userId) saveProfileLocale(userId, pageLocale);
 
     // The settings/location helpers write to the active tenant, which
     // they read from localStorage (lib/tenant/activeTenant.js) — point it
@@ -226,7 +240,39 @@ function CreateTenant() {
             </button>
           </p>
           <form onSubmit={handleSubmit(onSubmit)} className="mt-6">
-            <div className="border-t border-brand-dark/10 pt-6">
+            <div className="space-y-4 border-t border-brand-dark/10 pt-6">
+              <div>
+                <h2 className="text-sm font-semibold text-brand-dark">{t("countryTitle")}</h2>
+                <p className="mt-0.5 text-xs text-brand-dark/50">{t("countryHint")}</p>
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Select
+                  label={t("country")}
+                  value={market}
+                  onChange={(value) => {
+                    setMarket(value);
+                    // Wompi (El Salvador) is prepaid: yearly first there.
+                    setBillingInterval(value === "sv" ? "year" : "month");
+                    const guess = guessTimezone();
+                    setValue(
+                      "timezone",
+                      value === "sv"
+                        ? MARKETS.sv.timeZone
+                        : guess === MARKETS.sv.timeZone
+                          ? MARKETS.us.timeZone
+                          : guess
+                    );
+                  }}
+                  options={["us", "sv"].map((value) => ({ value, label: t(`countries.${value}`) }))}
+                />
+                <div>
+                  <LanguageSelect />
+                  <p className="mt-1 text-xs text-brand-dark/50">{t("languageHint")}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 border-t border-brand-dark/10 pt-6">
               <TextInput
                 property="name"
                 label={t("studioName")}

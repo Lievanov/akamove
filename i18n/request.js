@@ -1,14 +1,16 @@
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { getRequestConfig } from "next-intl/server";
-import { MARKETS, marketFromHost } from "@/lib/market";
+import { LOCALE_COOKIE, MARKETS, localeFor, marketFromHost } from "@/lib/market";
 
-// next-intl without i18n routing: no /es URL prefix, the locale comes
-// from the request's host (see lib/market.js).
+// next-intl without i18n routing: no /es URL prefix. The locale is the
+// person's choice (NEXT_LOCALE cookie, backlog 008), else the request's
+// host (see lib/market.js).
 export default getRequestConfig(async () => {
-  const requestHeaders = await headers();
+  const [requestHeaders, requestCookies] = await Promise.all([headers(), cookies()]);
   const host = requestHeaders.get("x-forwarded-host") || requestHeaders.get("host");
-  const market = marketFromHost(host, process.env.MARKET_OVERRIDE);
-  const { locale, timeZone } = MARKETS[market];
+  const override = process.env.MARKET_OVERRIDE;
+  const locale = localeFor({ cookie: requestCookies.get(LOCALE_COOKIE)?.value, host, override });
+  const { timeZone } = MARKETS[marketFromHost(host, override)];
 
   return {
     locale,

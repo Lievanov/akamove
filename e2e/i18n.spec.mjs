@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { PASSWORD, USERS } from "./fixtures.mjs";
+import { adminClient, makeStudent, makeStudio, makeUser } from "./helpers.mjs";
 
 // Backlog 007: the domain picks the language. sv.localhost stands in for
 // the .sv domain (browsers resolve *.localhost to this machine). Sessions
@@ -98,17 +99,38 @@ test("classes, periods, locations and instructors are in Spanish", async ({ page
   await expect(page.getByLabel("Nombre del instructor")).toBeVisible();
 });
 
-test("the SV market offers its own payment methods", async ({ page }) => {
+// Payment methods follow the studio's country, not the page's language
+// (backlog 008).
+test("payment methods follow the studio's country, in any language", async ({ page, browser }) => {
+  // A US studio on the Spanish domain: US methods, Spanish labels.
   await loginInSpanish(page, USERS.proAdmin.email);
   await expect(page).toHaveURL(/\/dashboard/);
   await page.goto(`${SV}/dashboard/students`);
   await page.getByRole("link", { name: "Ben Carter" }).first().click();
   await page.getByRole("button", { name: /^Vender pase/ }).first().click();
-
   await page.getByLabel("Método de pago").click();
-  await expect(page.getByRole("option", { name: "Transferencia" })).toBeVisible();
-  await expect(page.getByRole("option", { name: "Wompi" })).toBeVisible();
-  await expect(page.getByRole("option", { name: "Venmo" })).toHaveCount(0);
+  await expect(page.getByRole("option", { name: "Venmo" })).toBeVisible();
+  await expect(page.getByRole("option", { name: "Transferencia" })).toHaveCount(0);
+
+  // An El Salvador studio on the English domain: SV methods, English labels.
+  const user = await makeUser("sv-methods");
+  const tenantId = await makeStudio("Metodos SV", { market: "sv" });
+  await adminClient().from("user_tenant").insert({ user_id: user.id, tenant_id: tenantId, role: "admin" });
+  const studentId = await makeStudent(tenantId, "ana-sv@akamove.test", "Ana");
+  const context = await browser.newContext();
+  const english = await context.newPage();
+  await english.goto(`http://localhost:${PORT}/login`);
+  await english.getByLabel("Email").fill(user.email);
+  await english.getByLabel("Password").fill(PASSWORD);
+  await english.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(english).toHaveURL(/\/dashboard/);
+  await english.goto(`http://localhost:${PORT}/dashboard/students/${studentId}`);
+  await english.getByRole("button", { name: /^Sell pass/ }).first().click();
+  await english.getByLabel("Payment method").click();
+  await expect(english.getByRole("option", { name: "Bank Transfer" })).toBeVisible();
+  await expect(english.getByRole("option", { name: "Wompi" })).toBeVisible();
+  await expect(english.getByRole("option", { name: "Venmo" })).toHaveCount(0);
+  await context.close();
 });
 
 test("payments, events and private lessons are in Spanish", async ({ page }) => {

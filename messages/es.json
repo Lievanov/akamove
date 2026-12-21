@@ -299,7 +299,15 @@
       "steps": "Pide a tu administrador que abra <strong>Configuración → Equipo</strong> en aka Move e invite a <strong>{email}</strong>. Cuando lo haga, vuelve a iniciar sesión con ese mismo correo y entrarás directo a su estudio.",
       "yourEmail": "el correo con el que iniciaste sesión",
       "ok": "Entendido"
-    }
+    },
+    "countryTitle": "Tu país e idioma",
+    "countryHint": "El país de tu estudio define cómo pagas aka Move (Stripe en Estados Unidos, Wompi en El Salvador) y no se puede cambiar después. Tu idioma es solo para ti.",
+    "country": "País",
+    "countries": {
+      "us": "Estados Unidos",
+      "sv": "El Salvador"
+    },
+    "languageHint": "Cada persona de tu equipo elige el suyo."
   },
   "weekdays": {
     "one": {
@@ -1579,6 +1587,11 @@
         "body": "“{name}” ya no se ofrecerá al vender. Los pases ya vendidos siguen funcionando. Para dejar de ofrecerlo sin eliminarlo, edítalo y desmarca “Ofrecer este pase”.",
         "confirm": "Eliminar tipo de pase"
       }
+    },
+    "language": {
+      "title": "Tu idioma",
+      "body": "Solo para ti: cada persona de tu equipo elige el suyo. Cambia de inmediato.",
+      "saveFailed": "El idioma cambió en este dispositivo, pero no se pudo guardar en tu cuenta. Revisa tu conexión e inténtalo de nuevo."
     }
   },
   "membership": {
@@ -1799,5 +1812,8 @@
       "renew": "Renovar",
       "payNow": "Pagar ahora"
     }
+  },
+  "language": {
+    "label": "Idioma"
   }
 }

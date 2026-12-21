@@ -299,7 +299,15 @@
       "steps": "Ask your admin to open <strong>Settings → Manage Team</strong> in aka Move and invite <strong>{email}</strong>. Once they do, just log in again with that same email and you'll land straight in their studio.",
       "yourEmail": "the email you signed in with",
       "ok": "Got it"
-    }
+    },
+    "countryTitle": "Your country and language",
+    "countryHint": "Your studio's country sets how you pay aka Move (Stripe in the United States, Wompi in El Salvador) and can't be changed later. Your language is just for you.",
+    "country": "Country",
+    "countries": {
+      "us": "United States",
+      "sv": "El Salvador"
+    },
+    "languageHint": "Each teammate picks their own."
   },
   "weekdays": {
     "one": {
@@ -1579,6 +1587,11 @@
         "body": "“{name}” won't be offered when selling. Passes already sold keep working. To stop offering it without deleting, edit it and untick “Offer this pass”.",
         "confirm": "Delete pass type"
       }
+    },
+    "language": {
+      "title": "Your language",
+      "body": "Only for you: each teammate picks their own. It changes right away.",
+      "saveFailed": "The language changed on this device, but couldn't be saved to your account. Check your connection and try again."
     }
   },
   "membership": {
@@ -1799,5 +1812,8 @@
       "renew": "Renew",
       "payNow": "Pay now"
     }
+  },
+  "language": {
+    "label": "Language"
   }
 }

@@ -35,6 +35,7 @@ import PriceListEditor from "@/app/components/ui/PriceListEditor";
 import { useOnboarding, usePageTour } from "@/app/context/OnboardingContext";
 import { TOURS } from "@/app/components/onboarding/tours";
 import SettingsTabs from "@/app/components/membership/SettingsTabs";
+import LanguageSelect from "@/app/components/LanguageSelect";
 
 function Settings() {
   const t = useTranslations("settings");
@@ -124,6 +125,25 @@ function Settings() {
       />
       <SettingsTabs />
       <div className="mx-auto max-w-2xl px-4 pb-8">
+        {/* Personal, not a studio setting: saves on change, not with
+            "Save Settings" (backlog 008). */}
+        <section
+          aria-labelledby="language-title"
+          className="mt-6 rounded-lg border border-brand-dark/10 bg-white p-6 md:mt-10 md:p-8"
+        >
+          <h2 id="language-title" className="mb-1 text-lg font-semibold text-brand-dark">
+            {t("language.title")}
+          </h2>
+          <p className="mb-3 text-sm text-brand-dark/60">{t("language.body")}</p>
+          <div className="max-w-sm">
+            <LanguageSelect
+              compact
+              onSaved={(saved) =>
+                !saved && setAlert({ text: t("language.saveFailed"), severity: "error" })
+              }
+            />
+          </div>
+        </section>
         <div className="my-6 rounded-lg border border-brand-dark/10 bg-white p-6 md:my-10 md:p-8">
           <div data-tour="settings-prices">
             <h2 className="mb-1 text-lg font-semibold text-brand-dark">

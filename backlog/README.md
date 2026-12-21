@@ -8,6 +8,8 @@ file to `completed/`.
 **Statuses:** `idea` → `next` → `in-progress` → `done`
 
 ## In progress
+- [008 — Choose your country and language](008-language-and-country-choice.md) — per-person language, country at onboarding, Settings (admins) and sidebar (staff) done; waiting on migration 028; next: EN/ES switch on signed-out pages (after the landing page is translated)
+
 - [007 — El Salvador market: Spanish + Wompi SV](007-spanish-and-wompi.md) — phase 1: next-intl, host → language, formatters, UI kit, dashboard shell, Students/Notes, Classes/Periods/Locations/Instructors, Payments/private lessons/events, Check-in, Settings + Membership done; next: Charts, public pages. Phase 4 (Wompi for studios) built and tested with simulated webhooks; left: a run against a Wompi test business, email reminders, DTE
 
 - [006 — Security, abuse limits, privacy & legal compliance](006-security-privacy-compliance.md) — Phase 1 code done 2026-10-13; waiting on migrations 018–022 in the cloud project. Blocks 005
@@ -15,7 +17,7 @@ file to `completed/`.
 - [003 — Native student apps (iOS / Android)](003-native-student-apps.md) — `mobile/` app: auth, studio directory and public schedules done (waiting on migrations 023–024); v1 punch pass balance + QR check-in done (waiting on migrations 025–026); next: my classes, payment history, events, join requests; release blockers and v2 (push, profile) planned
 
 ## Next
-- [008 — Choose your country and language](008-language-and-country-choice.md) — per-person language (cookie + `profiles.locale`), country picked in onboarding, language in Settings, EN/ES switch when signed out. Depends on 007
+_None._
 
 ## Later
 - [004 — Student check-in (app + appless)](004-check-in.md) — depends on 001, 003

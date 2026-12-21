@@ -1,5 +1,5 @@
 ---
-status: next
+status: in-progress
 priority: high
 depends_on: [007]
 ---
@@ -19,7 +19,8 @@ sets the text.
   "an `sv` studio is Spanish for every role".
 - **Signed out (landing, login, pricing):** the domain decides as today (`.sv` = Spanish),
   plus an EN/ES switch in the header that is remembered on the device (cookie).
-- **Changing it later:** in Settings, on the General tab.
+- **Changing it later:** admins in Settings (General tab); staff in the sidebar, since they
+  can't open Settings.
 - **Country is fixed** once the studio is created (it picks Stripe or Wompi), as in 007.
 
 ## How it works
@@ -42,37 +43,40 @@ sets the text.
   - Picking the language switches the page at once and is saved to the profile.
 
 ## Stories
-- [ ] Migration: `profiles.locale text check (locale in ('en','es'))` (null = not chosen
+- [x] Migration: `profiles.locale text check (locale in ('en','es'))` (null = not chosen
       yet), added to the profile UPDATE column grant
-- [ ] `i18n/request.js`: cookie first, then domain; a small `setLocale(locale)` client
+- [x] `i18n/request.js`: cookie first, then domain; a small `setLocale(locale)` client
       helper: sets the cookie, saves the profile when signed in, `router.refresh()`
-- [ ] Sign-in sync: on dashboard load, if `profiles.locale` differs from the cookie,
-      set the cookie and refresh (once). New sign-ups with no saved language keep the
-      page's language and it's saved
-- [ ] `lib/market.js`: separate `LOCALES` from `MARKETS`; `intlLocaleFor(locale, market)`;
-      `useFormat()` takes the active studio's market
-- [ ] Switch market-from-language code to `tenant.market`: `usePaymentMethods`, the
+- [x] Sign-in sync: on dashboard load, if `profiles.locale` differs from the cookie,
+      set the cookie and refresh (once). Nothing is saved until the person chooses
+      (onboarding, Settings, sidebar): until then the domain decides
+- [x] `lib/market.js`: `LOCALES` separate from `MARKETS`, `localeFor()`, `LOCALE_COOKIE`.
+      Formats stay per language (es → es-SV): for dates and US dollars es-SV and es-US
+      print the same, so `useFormat()` doesn't need the market
+- [x] Switch market-from-language code to `tenant.market`: `usePaymentMethods`, the
       onboarding market, Wompi/Stripe choice in onboarding checkout
-- [ ] Onboarding: country + language step (timezone default from the country; payment
+- [x] Onboarding: country + language step (timezone default from the country; payment
       step shows Stripe or Wompi pricing for the chosen country)
-- [ ] Settings → General: "Language / Idioma" section (saves this person's language)
+- [x] Settings → General: "Language / Idioma" section (saves this person's language)
+- [x] Staff: the same picker in the sidebar (they can't open Settings), decided 2026-12-21
+- [ ] Onboarding in El Salvador with Pro Studio yearly goes over Wompi's $1,000 link cap:
+      the studio is created and Membership explains; better to steer to monthly in the
+      plan picker
 - [ ] Header EN/ES switch on the landing page, login, pricing and delete-account pages
       (needs those pages translated first: 007 phase 1 "public pages")
-- [ ] Drop 007 phase 2's "redirect a signed-in user to their studio's market domain":
+- [x] Drop 007 phase 2's "redirect a signed-in user to their studio's market domain":
       the language no longer follows the domain
 - [ ] Supabase Auth: add each domain's URL (and `http://sv.localhost:3000/**` for dev) to
       Redirect URLs, so Google sign-in returns to the domain it started on
-- [ ] E2E:
+- [x] E2E (`e2e/language.spec.mjs`, `e2e/i18n.spec.mjs`):
   - onboarding as US + Spanish and as SV + English: market, payment methods and
     language each follow the right choice
-  - switching language in Settings persists across sign-out and sign-in
-  - the signed-out EN/ES switch
+  - a saved language wins on a new device on the other domain
+  - Settings (admins) and the sidebar (staff) save the language
   - billing route errors in the cookie's language
+  - (with the header switch story) the signed-out EN/ES switch
 
 ## Open questions
-- **Staff can't open Settings**, so with "change it in Settings" only admins can change
-  their language. What should staff get? Either a staff-reachable "Idioma" option (e.g.
-  in the sidebar menu), or the language of the admin who invited them.
 - **Mobile app** (students): follow the device language, or reuse `profiles.locale`
   (the same profile signs into both)? Today it's still 007's open question.
 - **Emails** (Resend, later): send in the recipient's `profiles.locale`.

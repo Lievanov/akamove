@@ -12,6 +12,7 @@ import { getAllLocations } from "@/api/location/location";
 import GlobalNotes from "./notes/GlobalNotes";
 import { NOTES_CHANGED_EVENT } from "./notes/notesEvents";
 import TrialStatusButton from "./TrialStatusButton";
+import LanguageSelect from "./LanguageSelect";
 import { useSelectedLocation } from "@/app/context/LocationContext";
 import { useActiveTenant } from "@/app/context/TenantContext";
 import { Select } from "@/app/components/ui/Select";
@@ -246,6 +247,13 @@ const DashboardNavbar = () => {
           <p className="mb-1 text-xs text-brand-dark/50">
             {t("role", { role: tRoles.has(role) ? tRoles(role) : role })}
           </p>
+        )}
+        {/* Admins change their language in Settings; staff can't open
+            Settings, so theirs is here (backlog 008). */}
+        {role && role !== "admin" && (
+          <div className="mb-2">
+            <LanguageSelect compact />
+          </div>
         )}
         <button
           type="button"

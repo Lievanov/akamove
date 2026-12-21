@@ -55,3 +55,27 @@ export const saveToursSeen = async (userId, toursSeen) => {
     return false;
   }
 };
+
+// The person's language, "en" | "es", or null if never chosen (backlog
+// 008, migration 028). undefined when it can't be read.
+export const getProfileLocale = async (userId) => {
+  try {
+    const { data, error } = await supabase.from("profiles").select("locale").eq("id", userId).single();
+    if (error) throw error;
+    return data?.locale ?? null;
+  } catch (error) {
+    console.error("Error retrieving profile locale", error);
+    return undefined;
+  }
+};
+
+export const saveProfileLocale = async (userId, locale) => {
+  try {
+    const { error } = await supabase.from("profiles").update({ locale }).eq("id", userId);
+    if (error) throw error;
+    return true;
+  } catch (error) {
+    console.error("Error saving profile locale", error);
+    return false;
+  }
+};
