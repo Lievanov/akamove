@@ -1831,7 +1831,18 @@
       "title": "Pases, <nb>check-in</nb> y pagos para tu estudio.",
       "body": "Para gimnasios, pilates, yoga, baile y salsa en El Salvador: las clases, entradas y pagos de cada alumno en un solo lugar.",
       "free": "Gratis hasta 25 estudiantes.",
-      "sampleLabel": "El pase de clases de un alumno en la app de RitmoPass (ejemplo)"
+      "studio": {
+        "label": "Ilustración de un estudio en miniatura: una pareja baila salsa, una persona hace yoga, otra entrena en un reformer de pilates y otra hace sentadillas con barra.",
+        "pick": "Ver una actividad",
+        "stations": {
+          "salsa": "Salsa",
+          "yoga": "Yoga",
+          "pilates": "Pilates",
+          "weights": "Pesas"
+        },
+        "pause": "Pausar la animación",
+        "play": "Reanudar la animación"
+      }
     },
     "sample": {
       "pass": "Pase de 10 clases",

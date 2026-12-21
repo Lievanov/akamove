@@ -1,0 +1,54 @@
+/* Isometric studio hero: kit tokens remapped to the Pacífico palette. */
+.rp-studio{
+  --anatomy-paper:#0E5B63;--anatomy-face:#12666E;--anatomy-top:#15707A;
+  --anatomy-shade-0:#08393E;--anatomy-shade-1:#0A4248;--anatomy-shade-2:#0C4C53;--anatomy-shade-3:#0E555C;
+  --anatomy-lit-top:#E8673F;--anatomy-lit-shade:#C24A26;
+  --anatomy-hi:#F5EEE4;--anatomy-mid:#93BDBA;--anatomy-lo:#4E8E90;--anatomy-faint:#2E757B;--anatomy-lit:#E8673F;
+  --anatomy-halo:#04262A;--anatomy-halo-opacity:.75;--anatomy-dot:#F5EEE4;
+  --anatomy-weight:.6px;
+  --anatomy-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+.rp-studio .iso-svg{display:block;height:auto;overflow:visible}
+.rp-studio .iso-svg path,.rp-studio .iso-svg circle{vector-effect:non-scaling-stroke}
+.rp-studio .iso-fill{fill:var(--anatomy-paper);stroke:none}
+.rp-studio .iso-shade,.rp-studio .iso-top{stroke:none}
+.rp-studio .iso-shade[data-shade="0"]{fill:var(--anatomy-shade-0)}
+.rp-studio .iso-shade[data-shade="1"]{fill:var(--anatomy-shade-1)}
+.rp-studio .iso-shade[data-shade="2"]{fill:var(--anatomy-shade-2)}
+.rp-studio .iso-shade[data-shade="3"]{fill:var(--anatomy-shade-3)}
+.rp-studio .iso-top{fill:var(--anatomy-top)}
+.rp-studio .iso-halo{fill:var(--anatomy-halo);stroke:none;filter:blur(9px);opacity:var(--anatomy-halo-opacity);transform:translateY(3px)}
+.rp-studio .iso-line{fill:none;stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight);stroke-linecap:round;stroke-linejoin:round}
+.rp-studio .iso-line[data-tone="hi"]{stroke:var(--anatomy-hi)}
+.rp-studio .iso-line[data-tone="mid"]{stroke:var(--anatomy-mid)}
+.rp-studio .iso-line[data-tone="lo"]{stroke:var(--anatomy-lo)}
+.rp-studio .iso-line[data-tone="faint"]{stroke:var(--anatomy-faint)}
+.rp-studio .iso-dots circle{fill:var(--anatomy-dot);stroke:none;opacity:.32}
+.rp-studio .iso-dots[data-tone="hi"] circle{opacity:.85}
+.rp-studio .iso-dots[data-tone="mid"] circle{opacity:.45}
+.rp-studio .iso-dots[data-tone="lo"] circle{opacity:.22}
+.rp-studio .iso-face-text{fill:var(--anatomy-mid);font-family:var(--anatomy-mono);letter-spacing:.08em}
+.rp-studio .iso-face-text[data-tone="hi"]{fill:var(--anatomy-hi)}
+/* props: round bars, plates */
+.rp-studio .pr-fill{fill:var(--anatomy-face)}
+.rp-studio .pr-side{fill:var(--anatomy-shade-1)}
+.rp-studio .pr-face{fill:var(--anatomy-top)}
+.rp-studio .pr-face-solid{fill:var(--anatomy-top)}
+.rp-studio .pr-shade{fill:var(--anatomy-shade-1)}
+.rp-studio .pr-ring{fill:none;stroke:var(--anatomy-lo);stroke-width:.6px}
+.rp-studio .pr-edge{fill:none;stroke:var(--anatomy-mid);stroke-width:.6px;stroke-linejoin:round}
+.rp-studio .lf .pr-fill{fill:#2F8A6E}.rp-studio .lf .pr-shade{fill:#1F6B55}.rp-studio .lf .pr-edge{stroke:#93BDBA}
+/* glass, window, screen */
+.rp-studio .rp-glass{fill:#1B7480}
+.rp-studio .rp-sheen{fill:#F5EEE4;opacity:.09}
+.rp-studio .rp-window{fill:#BFD9D3}
+.rp-studio .rp-hill{fill:#5F9C95}
+.rp-studio .rp-screen{fill:#0B2A2F;stroke:var(--anatomy-mid);stroke-width:.6px}
+.rp-studio .rp-qr{fill:#F5EEE4}
+.rp-studio .rp-led{fill:#E8673F}
+/* mannequins: sanded wood, the active station's in coral */
+.rp-studio .mq-fill{fill:#EDE3D3}
+.rp-studio .mq-shade{fill:#D3C3AB}
+.rp-studio .mq-edge{fill:none;stroke:#0B2A2F;stroke-width:.7px;stroke-linejoin:round}
+.rp-studio .mq-lit .mq-fill{fill:#EE7A55}
+.rp-studio .mq-lit .mq-shade{fill:#C24A26}

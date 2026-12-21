@@ -1831,7 +1831,18 @@
       "title": "Class passes, <nb>check-in</nb> and payments for your studio.",
       "body": "For gyms, pilates, yoga, dance and salsa studios in El Salvador: every student's classes, visits and payments in one place.",
       "free": "Free up to 25 students.",
-      "sampleLabel": "A student's class pass in the RitmoPass app (sample)"
+      "studio": {
+        "label": "Illustration of a studio in miniature: a couple dances salsa, one person does yoga, another trains on a pilates reformer and another squats with a barbell.",
+        "pick": "Show an activity",
+        "stations": {
+          "salsa": "Salsa",
+          "yoga": "Yoga",
+          "pilates": "Pilates",
+          "weights": "Weights"
+        },
+        "pause": "Pause the animation",
+        "play": "Play the animation"
+      }
     },
     "sample": {
       "pass": "10-class pass",
