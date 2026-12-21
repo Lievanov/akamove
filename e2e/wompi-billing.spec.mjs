@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 import { PASSWORD } from "./fixtures.mjs";
 import { adminClient, clientAs, makeStudio, makeUser } from "./helpers.mjs";
 
-// Backlog 007, phase 4: sv studios prepay aka Move through Wompi payment
+// Backlog 007, phase 4: sv studios prepay RitmoPass through Wompi payment
 // links. The test server runs with WOMPI_FAKE=1 (no calls to Wompi), so
 // these play Wompi's part: a signed webhook, or a signed return URL.
 const SV = "http://sv.localhost:3100";
@@ -68,7 +68,7 @@ async function webhook(request, paymentId, amount, { transactionId = `tx-${payme
     ResultadoTransaccion: "ExitosaAprobada",
     Monto: amount,
     EsProductiva: false,
-    EnlacePago: { Id: 1, IdentificadorEnlaceComercio: paymentId, NombreProducto: "aka Move" },
+    EnlacePago: { Id: 1, IdentificadorEnlaceComercio: paymentId, NombreProducto: "RitmoPass" },
   });
   return request.post(`${SV}/api/billing/wompi/webhook`, {
     headers: { "Content-Type": "application/json", wompi_hash: hash ?? sign(body) },

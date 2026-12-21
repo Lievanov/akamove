@@ -1,6 +1,12 @@
 # Changelog
 
-All notable changes to the aka Move app are documented in this file.
+All notable changes to the RitmoPass app (formerly aka Move) are documented in this file.
+
+## 2026-12-21
+
+### Changed
+
+- **Rebrand: aka Move → RitmoPass** in every screen, message, email template, the mobile app (name, deep-link scheme `ritmopass://`) and the check-in QR prefix (`ritmopass-checkin:`). Internal identifiers that existing data matches on keep the old name: Stripe metadata (`akamove_plan`, `akamove_billing`), the local Supabase project id and the test email domain.
 
 ## 2026-09-29
 

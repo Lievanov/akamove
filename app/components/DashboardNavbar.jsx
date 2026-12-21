@@ -124,8 +124,8 @@ const DashboardNavbar = () => {
     <>
       {/* Header */}
       <div className="flex items-center gap-2 border-b border-brand-dark/10 px-4 py-3">
-        <Image src="/images/am_logo.png" width={28} height={28} alt="aka Move" />
-        <span className="flex-1 text-sm font-semibold text-brand-dark">aka Move</span>
+        <Image src="/images/am_logo.png" width={28} height={28} alt="RitmoPass" />
+        <span className="flex-1 text-sm font-semibold text-brand-dark">RitmoPass</span>
         {!isDesktop && (
           <RadixDialog.Close aria-label={t("closeMenu")} className={cn(iconButtonClass, "-mr-2")}>
             <X className="h-5 w-5" />
@@ -298,7 +298,7 @@ const DashboardNavbar = () => {
           className="flex items-center gap-2 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
         >
           <Image src="/images/am_logo.png" width={28} height={28} alt="" />
-          <span className="text-sm font-semibold text-brand-dark">aka Move</span>
+          <span className="text-sm font-semibold text-brand-dark">RitmoPass</span>
         </Link>
         {selectedLocation && (
           <span className="ml-auto mr-2 flex min-w-0 items-center gap-1 text-xs text-brand-dark/60">

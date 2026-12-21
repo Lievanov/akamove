@@ -11,7 +11,7 @@ import es from "./es.json";
 // (checked by `npm run i18n:check` at the repo root).
 export const LOCALES = ["en", "es"];
 const MESSAGES = { en, es };
-const STORAGE_KEY = "akamove.locale";
+const STORAGE_KEY = "ritmopass.locale";
 
 function deviceLocale() {
   try {

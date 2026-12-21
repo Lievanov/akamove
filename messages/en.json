@@ -98,7 +98,7 @@
     "setupProgress": "Studio setup {completed}/{total}",
     "title": "Your Pro Studio trial",
     "body": "You have every Pro Studio feature until <strong>{date}</strong>. After that your studio moves to the free Starter plan — your data stays, but Pro-only features will be limited.",
-    "codePrompt": "Have a code from the aka Move team?",
+    "codePrompt": "Have a code from the RitmoPass team?",
     "codePlaceholder": "Enter code",
     "apply": "Apply",
     "applying": "Applying…",
@@ -121,7 +121,7 @@
     "back": "Back to dashboard"
   },
   "auth": {
-    "home": "aka Move home",
+    "home": "RitmoPass home",
     "or": "or",
     "signin": {
       "title": "Welcome back",
@@ -162,7 +162,7 @@
     },
     "backToSignIn": "Back to sign in",
     "haveAccount": "Already have an account?",
-    "newHere": "New to aka Move?",
+    "newHere": "New to RitmoPass?",
     "createAccountLink": "Create an account",
     "google": "Continue with Google",
     "forgotLink": "Forgot password?",
@@ -274,12 +274,12 @@
     "trial": {
       "free": "Free for {days} days",
       "title": "Try Pro Studio, on us",
-      "body": "Every feature aka Move has, for up to 500 monthly active students. After {days} days you'll move to the free Starter plan — or pick a plan whenever you're ready.",
+      "body": "Every feature RitmoPass has, for up to 500 monthly active students. After {days} days you'll move to the free Starter plan — or pick a plan whenever you're ready.",
       "noCard": "No credit card required",
       "nothingToCancel": "Nothing to cancel",
       "codeLabel": "Trial code",
-      "codePlaceholder": "Code from the aka Move team",
-      "codePrompt": "Have a code from the aka Move team?"
+      "codePlaceholder": "Code from the RitmoPass team",
+      "codePrompt": "Have a code from the RitmoPass team?"
     },
     "pickPlan": "Already know what you need? Pick a plan",
     "plan": "Plan",
@@ -296,12 +296,12 @@
     "staffDialog": {
       "title": "Ask your studio's admin to invite you",
       "body": "Staff accounts are added by an existing admin, not created here — that keeps your studio's roster under their control.",
-      "steps": "Ask your admin to open <strong>Settings → Manage Team</strong> in aka Move and invite <strong>{email}</strong>. Once they do, just log in again with that same email and you'll land straight in their studio.",
+      "steps": "Ask your admin to open <strong>Settings → Manage Team</strong> in RitmoPass and invite <strong>{email}</strong>. Once they do, just log in again with that same email and you'll land straight in their studio.",
       "yourEmail": "the email you signed in with",
       "ok": "Got it"
     },
     "countryTitle": "Your country and language",
-    "countryHint": "Your studio's country sets how you pay aka Move (Stripe in the United States, Wompi in El Salvador) and can't be changed later. Your language is just for you.",
+    "countryHint": "Your studio's country sets how you pay RitmoPass (Stripe in the United States, Wompi in El Salvador) and can't be changed later. Your language is just for you.",
     "country": "Country",
     "countries": {
       "us": "United States",
@@ -390,7 +390,7 @@
   "tours": {
     "staffWelcome": {
       "s1": {
-        "title": "Welcome to aka Move",
+        "title": "Welcome to RitmoPass",
         "body": "Here's a quick look at where things live. You can replay this any time from the ? button at the top of each page."
       },
       "s2": {
@@ -590,7 +590,7 @@
   },
   "glossary": {
     "title": "Glossary",
-    "description": "The words aka Move uses, in plain language.",
+    "description": "The words RitmoPass uses, in plain language.",
     "setup": {
       "heading": "Setting up your studio",
       "period": {
@@ -1448,7 +1448,7 @@
     "title": "Check-in",
     "cameraPaused": "Camera paused",
     "cameraError": "Couldn't open the camera. Allow camera access for this site in your browser settings, then reload the page.",
-    "intro": "Ask the student to open their punch pass in the aka Move app and tap <strong>Check in</strong>, then point the camera at the QR code.",
+    "intro": "Ask the student to open their punch pass in the RitmoPass app and tap <strong>Check in</strong>, then point the camera at the QR code.",
     "location": "Location",
     "pickLocation": "Pick a location",
     "class": "Class",
@@ -1464,7 +1464,7 @@
     "confirm": "Check in {name}",
     "waiting": "Waiting for a code…",
     "errors": {
-      "notOurs": "That QR code isn't an aka Move check-in code.",
+      "notOurs": "That QR code isn't an RitmoPass check-in code.",
       "invalid_code": "This code isn't valid for your studio. Ask the student to open Check in again.",
       "code_expired": "This code has expired. Ask the student to show the new code on their screen.",
       "code_used": "This code was already used — the student is checked in.",
@@ -1516,7 +1516,7 @@
     "team": {
       "title": "Team",
       "inviteFailed": "Failed to create invite — check they don't already have a pending invite.",
-      "invited": "Invite created. No email is sent — let {email} know to log in to aka Move with that address.",
+      "invited": "Invite created. No email is sent — let {email} know to log in to RitmoPass with that address.",
       "revoked": "Invite for {email} revoked.",
       "revokeFailed": "Couldn't revoke the invite. Check your connection and try again.",
       "inviteTitle": "Invite a teammate",
@@ -1614,7 +1614,7 @@
       "yours": "Your plan"
     },
     "card": {
-      "managed": "Managed by the aka Move team.",
+      "managed": "Managed by the RitmoPass team.",
       "contactUs": "Contact us to change your plan.",
       "onThisPlan": "You're on this plan.",
       "movesHere": "Your studio moves here on {date}.",
@@ -1652,7 +1652,7 @@
     "yourPlan": "Your plan",
     "plusTax": "{price} + tax",
     "status": {
-      "exempt": "Your plan is managed by the aka Move team — contact us to change it.",
+      "exempt": "Your plan is managed by the RitmoPass team — contact us to change it.",
       "loading": "Loading billing…",
       "trialingSubscription": "Free trial until {date}. Then {plan} at {price} plus tax — your card is saved and nothing is charged before then.",
       "pendingCancel": "Cancels on <strong>{date}</strong>. After that your studio moves to Starter and you won't be charged again.",
@@ -1744,7 +1744,7 @@
     "upgradeCardFailed": "Your card didn't go through, so your plan hasn't changed. Finish the payment to upgrade.",
     "pickReason": "Pick a reason.",
     "notCancelled": "Your membership isn't cancelled.",
-    "exempt": "Your plan is managed by the aka Move team. Contact us to change it.",
+    "exempt": "Your plan is managed by the RitmoPass team. Contact us to change it.",
     "alreadySubscribed": "Your studio already has a subscription. Change plans from the plan cards.",
     "activating": "Your payment went through — your plan is activating. Refresh in a moment.",
     "noBillingYet": "Your studio doesn't have billing set up yet.",
@@ -1755,7 +1755,7 @@
     "overWompiLimit": "Wompi takes up to $1,000 per payment. Pick the monthly option for this plan."
   },
   "wompi": {
-    "productName": "aka Move {plan}: {interval, select, year {1 year} other {1 month}}",
+    "productName": "RitmoPass {plan}: {interval, select, year {1 year} other {1 month}}",
     "productDescription": "Membership for {studio}",
     "confirming": "Confirming your payment with Wompi…",
     "toast": {
@@ -1806,8 +1806,8 @@
       "planLine": "{plan} · {interval, select, year {yearly} other {monthly}}"
     },
     "notice": {
-      "dueSoon": "{days, plural, =0 {Your aka Move plan runs out today} one {Your aka Move plan runs out tomorrow} other {Your aka Move plan runs out in # days}}, on {date}.",
-      "grace": "Your aka Move plan ran out on {date}. Pay by {readOnly} or the studio becomes read-only.",
+      "dueSoon": "{days, plural, =0 {Your RitmoPass plan runs out today} one {Your RitmoPass plan runs out tomorrow} other {Your RitmoPass plan runs out in # days}}, on {date}.",
+      "grace": "Your RitmoPass plan ran out on {date}. Pay by {readOnly} or the studio becomes read-only.",
       "readOnly": "The studio is read-only: you can see everything but can't make changes. On {starter} it moves to Starter.",
       "askAdmin": "Ask an admin to pay.",
       "renew": "Renew",
@@ -1819,7 +1819,7 @@
   },
   "landing": {
     "startFree": "Start free",
-    "logoAlt": "aka Move logo",
+    "logoAlt": "RitmoPass logo",
     "nav": {
       "features": "Features",
       "pricing": "Pricing",
@@ -1909,12 +1909,12 @@
     },
     "closing": {
       "body": "Free for studios up to 25 students. No clipboard required.",
-      "footer": "© {year} aka Move. Built with love for every class."
+      "footer": "© {year} RitmoPass. Built with love for every class."
     }
   },
   "deleteAccount": {
     "title": "Delete Your Account",
-    "intro": "Use this form to request deletion of your aka Move account. You can also delete your account directly in the aka Move mobile app under Profile → Delete Account.",
+    "intro": "Use this form to request deletion of your RitmoPass account. You can also delete your account directly in the RitmoPass mobile app under Profile → Delete Account.",
     "whatTitle": "What gets deleted",
     "what": {
       "login": "Your login account and credentials",

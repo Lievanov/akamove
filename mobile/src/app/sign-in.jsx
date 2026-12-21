@@ -250,7 +250,7 @@ function Screen({ title, subtitle, children }) {
       <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.top}>
-            <Text style={styles.brand}>aka Move</Text>
+            <Text style={styles.brand}>RitmoPass</Text>
             <LanguageToggle />
           </View>
           <Text style={styles.title} accessibilityRole="header">

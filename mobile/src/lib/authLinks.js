@@ -3,7 +3,7 @@ import * as WebBrowser from "expo-web-browser";
 import supabase from "./supabase";
 
 // Where Supabase sends the browser back to after Google sign-in or an
-// email confirmation link: akamove://auth-callback in a build,
+// email confirmation link: ritmopass://auth-callback in a build,
 // exp://…/--/auth-callback in Expo Go. Both must be in Supabase's
 // Authentication → URL Configuration → Redirect URLs.
 export const authRedirectUrl = () => Linking.createURL("auth-callback");

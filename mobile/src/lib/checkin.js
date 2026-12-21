@@ -1,8 +1,8 @@
 import supabase from "./supabase";
 
 // Punch pass QR check-in (migration 026). The QR holds
-// `akamove-checkin:<code>`; the dashboard's Check-in page scans it.
-export const CHECKIN_PREFIX = "akamove-checkin:";
+// `ritmopass-checkin:<code>`; the dashboard's Check-in page scans it.
+export const CHECKIN_PREFIX = "ritmopass-checkin:";
 
 const KNOWN_ERRORS = ["no_active_pass", "not_a_student", "too_many_codes"];
 

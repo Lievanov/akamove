@@ -1,7 +1,7 @@
 -- Wompi billing for El Salvador studios (backlog 007, phase 4).
 --
 -- A studio's market ('us' | 'sv') is fixed when it's created. 'us'
--- studios keep paying aka Move through Stripe (tenant_billing,
+-- studios keep paying RitmoPass through Stripe (tenant_billing,
 -- apply_stripe_subscription — unchanged). 'sv' studios pay through Wompi,
 -- which only offers payment links: there is no card on file and nothing
 -- charges by itself, so a studio *prepays* a month or a year at a time.

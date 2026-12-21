@@ -35,7 +35,7 @@ test.beforeAll(async () => {
   const { data, error } = await student.rpc("issue_punch_checkin", { p_studio_id: studio.id });
   if (error) throw error;
   await mkdir(dirname(FAKE_CAMERA), { recursive: true });
-  await writeQrVideo(FAKE_CAMERA, `akamove-checkin:${data[0].token}`);
+  await writeQrVideo(FAKE_CAMERA, `ritmopass-checkin:${data[0].token}`);
 });
 
 test("staff scan the student's QR and check them in", async ({ page }) => {

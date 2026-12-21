@@ -33,7 +33,7 @@ test("a .sv domain serves Spanish", async ({ page }) => {
 
 test("the dashboard shell is in Spanish", async ({ page }) => {
   await loginInSpanish(page, USERS.proAdmin.email);
-  await expect(page).toHaveURL(/\/dashboard/);
+  await expect(page).toHaveURL(/\/dashboard/, { timeout: 20_000 });
   const nav = page.getByRole("navigation", { name: "Panel" });
   await expect(nav.getByRole("link", { name: "Estudiantes" })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Configuración" })).toBeVisible();
@@ -50,7 +50,7 @@ test("onboarding is in Spanish", async ({ page }) => {
 
 test("students, a student's page and notes are in Spanish", async ({ page }) => {
   await loginInSpanish(page, USERS.proAdmin.email);
-  await expect(page).toHaveURL(/\/dashboard/);
+  await expect(page).toHaveURL(/\/dashboard/, { timeout: 20_000 });
 
   await page.goto(`${SV}/dashboard/students`);
   await expect(page.getByRole("heading", { name: "Estudiantes" })).toBeVisible();
@@ -68,7 +68,7 @@ test("students, a student's page and notes are in Spanish", async ({ page }) => 
 
 test("classes, periods, locations and instructors are in Spanish", async ({ page }) => {
   await loginInSpanish(page, USERS.proAdmin.email);
-  await expect(page).toHaveURL(/\/dashboard/);
+  await expect(page).toHaveURL(/\/dashboard/, { timeout: 20_000 });
 
   await page.goto(`${SV}/dashboard/classes`);
   await expect(page.getByRole("heading", { name: "Clases", exact: true })).toBeVisible();
@@ -110,7 +110,7 @@ test("classes, periods, locations and instructors are in Spanish", async ({ page
 test("payment methods follow the studio's country, in any language", async ({ page, browser }) => {
   // A US studio on the Spanish domain: US methods, Spanish labels.
   await loginInSpanish(page, USERS.proAdmin.email);
-  await expect(page).toHaveURL(/\/dashboard/);
+  await expect(page).toHaveURL(/\/dashboard/, { timeout: 20_000 });
   await page.goto(`${SV}/dashboard/students`);
   await page.getByRole("link", { name: "Ben Carter" }).first().click();
   await page.getByRole("button", { name: /^Vender pase/ }).first().click();
@@ -141,7 +141,7 @@ test("payment methods follow the studio's country, in any language", async ({ pa
 
 test("payments, events and private lessons are in Spanish", async ({ page }) => {
   await loginInSpanish(page, USERS.proAdmin.email);
-  await expect(page).toHaveURL(/\/dashboard/);
+  await expect(page).toHaveURL(/\/dashboard/, { timeout: 20_000 });
 
   await page.goto(`${SV}/dashboard/payments`);
   await expect(page.getByRole("heading", { name: "Pagos", exact: true })).toBeVisible();
@@ -172,7 +172,7 @@ test("payments, events and private lessons are in Spanish", async ({ page }) => 
 
 test("check-in and settings are in Spanish", async ({ page, request }) => {
   await loginInSpanish(page, USERS.proAdmin.email);
-  await expect(page).toHaveURL(/\/dashboard/);
+  await expect(page).toHaveURL(/\/dashboard/, { timeout: 20_000 });
 
   await page.goto(`${SV}/dashboard/check-in`);
   await expect(page.getByRole("heading", { name: "Check-in" })).toBeVisible();

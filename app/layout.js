@@ -19,7 +19,7 @@ const fraunces = Fraunces({
 
 export async function generateMetadata() {
   const t = await getTranslations("metadata");
-  return { title: "aka Move", description: t("description") };
+  return { title: "RitmoPass", description: t("description") };
 }
 
 // The locale comes from the host (i18n/request.js, lib/market.js); the

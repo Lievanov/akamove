@@ -202,8 +202,8 @@ function CreateTenant() {
     <div className="flex min-h-screen flex-col">
       <header className="flex items-center justify-between border-b border-brand-dark/10 bg-white px-4 py-3 sm:px-6">
         <div className="flex items-center gap-2">
-          <Image src="/images/am_logo.png" width={28} height={28} alt="aka Move" />
-          <span className="text-sm font-semibold text-brand-dark">aka Move</span>
+          <Image src="/images/am_logo.png" width={28} height={28} alt="RitmoPass" />
+          <span className="text-sm font-semibold text-brand-dark">RitmoPass</span>
         </div>
         <button
           type="button"

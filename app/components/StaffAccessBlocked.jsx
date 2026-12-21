@@ -78,7 +78,7 @@ function StaffAccessBlocked() {
 
         <div className="mt-6 flex items-center justify-center gap-2 border-t border-brand-dark/10 pt-4">
           <Image src="/images/am_logo.png" width={20} height={20} alt="" />
-          <span className="text-xs text-brand-dark/60">aka Move</span>
+          <span className="text-xs text-brand-dark/60">RitmoPass</span>
         </div>
       </div>
     </main>

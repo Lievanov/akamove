@@ -6,12 +6,12 @@ depends_on: []
 # El Salvador market: Spanish + Wompi SV
 
 ## Goal
-Run aka Move for Salvadoran studios from the **same codebase and deployment**, in Spanish,
+Run RitmoPass for Salvadoran studios from the **same codebase and deployment**, in Spanish,
 on its own `.sv` domain, with Wompi SV instead of Stripe. The English version keeps its own
 domain, English and Stripe.
 
 Two money flows run through Wompi in El Salvador:
-- **Clients**: studios paying aka Move for their plan (Studio / Pro Studio), through **our**
+- **Clients**: studios paying RitmoPass for their plan (Studio / Pro Studio), through **our**
   Wompi account (credentials in env).
 - **Members**: students paying their studio (classes, memberships), through **the studio's
   own** Wompi account (credentials stored per studio in our database).
@@ -52,7 +52,7 @@ store a paid-through date, remind them before it ends, and each payment moves it
       live in `messages/en.json` and `messages/es.json`, namespaced by section
       (`common`, `students`, `classes`, `payments`, `settings`, …)
 - [x] Locale resolution: `middleware.js` maps host → market/locale
-      (`akamove.sv` → `es`, English domain → `en`). For local dev and tests, a
+      (the `.sv` domain → `es`, English domain → `en`). For local dev and tests, a
       `MARKET_OVERRIDE` env value overrides it; `sv.localhost` is Spanish in dev. Done without
       middleware: `i18n/request.js` reads the host, so every page renders per request
 - [x] `<html lang>` and metadata follow the locale
@@ -131,7 +131,7 @@ store a paid-through date, remind them before it ends, and each payment moves it
       status); `app/api/billing/*` routes pick the provider from `tenant.market`
 - [ ] `npm run billing:scenarios` still passes for Stripe
 
-## Phase 4: Wompi for clients (studios → aka Move)
+## Phase 4: Wompi for clients (studios → RitmoPass)
 Built alongside Stripe rather than after the phase 3 refactor: its own tables and
 `app/api/billing/wompi/*` routes, and `billingRoute` refuses the other market's
 provider. Stripe code is unchanged. Migration `027_wompi_billing.sql`.

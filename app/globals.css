@@ -7,7 +7,7 @@
   --foreground: #171717;
 }
 
-/* aka Move is a light-only design system (see DESIGN.md) on every
+/* RitmoPass is a light-only design system (see DESIGN.md) on every
    surface, dashboard and public site alike — there is no dark theme to
    switch to, so this intentionally does not read prefers-color-scheme.
    Pages outside the dashboard shell (which hardcodes its own light

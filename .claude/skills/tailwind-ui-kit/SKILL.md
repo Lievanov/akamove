@@ -1,11 +1,11 @@
 ---
 name: tailwind-ui-kit
-description: Reusable Tailwind + Radix UI components and brand design tokens for the akamove app. Use whenever adding or editing UI anywhere in the app — reach for these components instead of writing one-off Tailwind markup or reaching for a new UI library.
+description: Reusable Tailwind + Radix UI components and brand design tokens for the RitmoPass app. Use whenever adding or editing UI anywhere in the app — reach for these components instead of writing one-off Tailwind markup or reaching for a new UI library.
 ---
 
-# akamove Tailwind UI kit
+# RitmoPass Tailwind UI kit
 
-akamove's UI is Tailwind CSS. `app/components/ui/` is the shared component kit — headless [Radix UI](https://www.radix-ui.com/) primitives styled with Tailwind. **All UI work should use these components first.** Only add a new primitive here if nothing in this kit fits.
+RitmoPass's UI is Tailwind CSS. `app/components/ui/` is the shared component kit — headless [Radix UI](https://www.radix-ui.com/) primitives styled with Tailwind. **All UI work should use these components first.** Only add a new primitive here if nothing in this kit fits.
 
 **MUI has been fully removed** (all packages uninstalled: `@mui/material`, `@mui/icons-material`, `@mui/material-nextjs`, `@mui/x-charts`, `@mui/x-date-pickers`, `@emotion/react`, `@emotion/styled`, `@emotion/cache`). Never reintroduce an `@mui/*` import — this kit covers everything MUI used to.
 

@@ -11,7 +11,7 @@ Public marketing landing page (`app/page.js`), replacing the prior placeholder. 
 
 ## Audience, job, action, proof
 
-Prospective dance-studio owners/admins evaluating whether to switch from paper/spreadsheets to aka Move. Job: understand the product replaces the spreadsheet, see real feature coverage and real pricing, sign up. Action: "Start free" (existing Google OAuth flow, same as dashboard login) — no demo/contact path yet (deliberately deferred by the user; the "Serious Business" tier's "Let's talk" button has no handler). Proof: real product capabilities from PRODUCT.md, grouped by studio "area," and the four real pricing tiers (with a monthly/yearly toggle, 15% off yearly) — no invented testimonials, customer counts, or screenshots (none exist; all UI representations are hand-authored flat SVG, explicitly illustrative rather than photographic).
+Prospective dance-studio owners/admins evaluating whether to switch from paper/spreadsheets to RitmoPass. Job: understand the product replaces the spreadsheet, see real feature coverage and real pricing, sign up. Action: "Start free" (existing Google OAuth flow, same as dashboard login) — no demo/contact path yet (deliberately deferred by the user; the "Serious Business" tier's "Let's talk" button has no handler). Proof: real product capabilities from PRODUCT.md, grouped by studio "area," and the four real pricing tiers (with a monthly/yearly toggle, 15% off yearly) — no invented testimonials, customer counts, or screenshots (none exist; all UI representations are hand-authored flat SVG, explicitly illustrative rather than photographic).
 
 ## Chosen direction & memorable moment
 

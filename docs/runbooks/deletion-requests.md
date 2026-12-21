@@ -17,7 +17,7 @@ order by created_at;
 Email the address from the support inbox. Never reply to a different address, and don't
 say whether an account exists:
 
-> We received a request to delete the aka Move account for this email address. If you made
+> We received a request to delete the RitmoPass account for this email address. If you made
 > this request, reply "confirm" within 14 days. If you didn't, ignore this email and nothing
 > will change.
 

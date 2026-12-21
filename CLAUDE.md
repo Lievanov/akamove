@@ -38,7 +38,7 @@ Planned work lives in `backlog/` (one markdown file per epic, indexed in `backlo
 
 ## Architecture Overview
 
-This is a Next.js 14 application — the studio-management dashboard for aka Move, a platform for dance studios (classes, private lessons, students, payments, events). Built with:
+This is a Next.js 14 application — the studio-management dashboard for RitmoPass, a platform for dance studios (classes, private lessons, students, payments, events). Built with:
 - **Database**: Supabase (PostgreSQL) with authentication
 - **UI**: Tailwind CSS with a headless Radix UI component kit — see `app/components/ui/` and the `tailwind-ui-kit` skill (MUI has been fully removed from the codebase)
 - **State Management**: React Hook Form for forms
@@ -60,7 +60,7 @@ The application manages these main entities (see `api/db.sql`):
 - `credit` - Student account credits (applied via the Payment form's credit fields)
 - `notes` - Free-form notes attached to students
 - `profiles` - Auth-linked user profiles (Google OAuth, push tokens); keyed on `id` matching `auth.users.id`, linked to `student` by email
-- `tenant.market` - `'us'` (English, pays aka Move through Stripe: `tenant_billing`) or `'sv'` (Spanish, prepays through Wompi payment links: `wompi_billing` + `wompi_payment`, routes in `app/api/billing/wompi/`, `lib/wompi/`). Fixed at creation. An unpaid sv studio gets 10 days of grace, then a read-only month (a trigger blocks writes, inside RPCs too), then Starter
+- `tenant.market` - `'us'` (English, pays RitmoPass through Stripe: `tenant_billing`) or `'sv'` (Spanish, prepays through Wompi payment links: `wompi_billing` + `wompi_payment`, routes in `app/api/billing/wompi/`, `lib/wompi/`). Fixed at creation. An unpaid sv studio gets 10 days of grace, then a read-only month (a trigger blocks writes, inside RPCs too), then Starter
 - `settings` - Generic key/value store (default class prices, private-lesson studio fee, studio timezone)
 - `deletion_requests` - Log of account-deletion requests (Play Store compliance)
 
@@ -110,7 +110,7 @@ The application manages these main entities (see `api/db.sql`):
 
 **Current status: no student-facing mobile app exists yet.** The description below documents how the push infrastructure is designed to work once such an app exists (or for any future client that registers an Expo push token) — it is not describing a currently-shipping app.
 
-Students would receive push notifications on a future aka Move mobile app (iOS + Android). That app would register an Expo push token on login and save it to the profiles.push_token column in Supabase.
+Students would receive push notifications on a future RitmoPass mobile app (iOS + Android). That app would register an Expo push token on login and save it to the profiles.push_token column in Supabase.
 
 To send a push notification from any server-side route or action:
 

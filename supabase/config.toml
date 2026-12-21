@@ -220,7 +220,7 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
-# aka Move's sign-up and password-reset emails, Spanish or English by the
+# RitmoPass's sign-up and password-reset emails, Spanish or English by the
 # account's metadata locale. The cloud project needs them pasted in by hand
 # (Authentication → Emails). Restart the local stack after changing them.
 [auth.email.template.confirmation]

@@ -39,7 +39,7 @@ const clocks = [];
 async function newClock(name) {
   const clock = await stripe.testHelpers.testClocks.create({
     frozen_time: Math.floor(Date.now() / 1000),
-    name: `akamove ${name}`.slice(0, 300),
+    name: `ritmopass ${name}`.slice(0, 300),
   });
   clocks.push(clock.id);
   return clock;

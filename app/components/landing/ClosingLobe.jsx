@@ -35,7 +35,7 @@ function ClosingLobe({ onStartFree }) {
             alt={t("logoAlt")}
           />
           <span className="font-display text-sm tracking-wide text-white/90">
-            aka Move
+            RitmoPass
           </span>
         </div>
         <p className="text-xs text-white/80">

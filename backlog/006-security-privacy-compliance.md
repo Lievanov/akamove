@@ -6,7 +6,7 @@ depends_on: []
 # Security, abuse limits, privacy & legal compliance
 
 ## Goal
-Make aka Move safe to put in front of paying studios: no known vulnerabilities, no
+Make RitmoPass safe to put in front of paying studios: no known vulnerabilities, no
 endpoint a bot can abuse to run up cloud costs, a clear story for the personal data we
 hold (much of it about minors), and the legal documents a SaaS that bills by subscription
 needs. Must be finished before production launch (→ 005).
@@ -230,7 +230,7 @@ test budget.
 - [ ] `[blocker]` **Privacy Policy** page: what we collect (staff accounts, student names, emails, phone,
       date of birth, payments), why, subprocessors (Supabase, Google/Firebase, Stripe, Expo,
       email provider), retention, rights requests, contact. Linked from footer, sign-up, login.
-      Must also say that **every studio's schedule is public** in the aka Move mobile app
+      Must also say that **every studio's schedule is public** in the RitmoPass mobile app
       (studio name, locations and addresses, classes, times, levels, prices) and visible to
       anyone, signed in or not (backlog 003, migration 024) — and the same in the Terms for studios
 - [ ] `[blocker]` **Terms of Service**: subscription + auto-renewal terms, trial terms, cancellation and

@@ -53,7 +53,7 @@ const products = await stripe.products.list({ limit: 100 }).autoPagingToArray({ 
 
 const productIds = {};
 for (const plan of PAID_PLANS) {
-  const name = `aka Move ${PLAN_NAMES[plan]}`;
+  const name = `RitmoPass ${PLAN_NAMES[plan]}`;
   let product = products.find((p) => p.metadata?.akamove_plan === plan);
   if (!product) {
     product = await stripe.products.create({
@@ -121,7 +121,7 @@ for (const plan of PAID_PLANS) {
 // and runs the cancel survey.
 
 const portalSettings = {
-  business_profile: { headline: "aka Move — manage your billing" },
+  business_profile: { headline: "RitmoPass — manage your billing" },
   default_return_url: `${appUrl}/dashboard/settings/membership`,
   features: {
     payment_method_update: { enabled: true },

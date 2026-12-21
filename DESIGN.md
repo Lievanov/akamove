@@ -1,5 +1,5 @@
 ---
-name: aka Move
+name: RitmoPass
 description: Studio-management dashboard and public site for dance studios
 colors:
   brand-pink: "#E8195E"
@@ -54,13 +54,13 @@ components:
     padding: "10px 16px"
 ---
 
-# Design System: aka Move
+# Design System: RitmoPass
 
 ## Overview
 
 **Creative North Star: "The Studio Floor"**
 
-aka Move runs two registers on one shared token set. The dashboard (Operate) is a fast, neutral working surface — white and near-white fields, brand-dark text, brand-pink used sparingly as the single accent on buttons, focus rings, and active states. The public marketing site (Persuade) is a light theme built from the same palette: sections alternate between plain white and brand-cream as the paper ground, with brand-pink used as the vibrant, full-bleed punctuation color on select sections (Front Desk, Green Room, Closing) rather than as a small accent. Brand-dark never fills a whole section on the public site — it stays a text and small-element color there, same as in the dashboard. Nothing about the palette changes between the two registers — only how much of the surface pink is allowed to own, and whether the ground is neutral-restrained (Operate) or alternating light fields (Persuade).
+RitmoPass runs two registers on one shared token set. The dashboard (Operate) is a fast, neutral working surface — white and near-white fields, brand-dark text, brand-pink used sparingly as the single accent on buttons, focus rings, and active states. The public marketing site (Persuade) is a light theme built from the same palette: sections alternate between plain white and brand-cream as the paper ground, with brand-pink used as the vibrant, full-bleed punctuation color on select sections (Front Desk, Green Room, Closing) rather than as a small accent. Brand-dark never fills a whole section on the public site — it stays a text and small-element color there, same as in the dashboard. Nothing about the palette changes between the two registers — only how much of the surface pink is allowed to own, and whether the ground is neutral-restrained (Operate) or alternating light fields (Persuade).
 
 Fraunces (serif, distinctive ball terminals and high-contrast strokes) is reserved for display moments: the logo wordmark and Persuade-surface headlines. It never appears in dashboard chrome, form labels, or body copy — that's Source Sans 3 everywhere, at every weight from 300 to 700.
 
@@ -72,7 +72,7 @@ Fraunces (serif, distinctive ball terminals and high-contrast strokes) is reserv
 
 ## Colors
 
-Three brand colors, sourced from the aka Move logo (public/images/am_logo.png), used at different intensities depending on whether the surface is for operating the studio or persuading a visitor to join.
+Three brand colors, sourced from the RitmoPass logo (public/images/am_logo.png), used at different intensities depending on whether the surface is for operating the studio or persuading a visitor to join.
 
 ### Primary
 - **Signal Pink** (`#E8195E`): the one accent. On Operate surfaces: primary buttons, focus rings, active/selected states, links on hover. On Persuade surfaces: a full section field in its own right (Front Desk, Green Room, Closing lobes), plus the featured pricing tier's card background.

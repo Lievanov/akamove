@@ -92,7 +92,7 @@ function QrCamera({ active, onCode, onError }) {
 }
 
 // Front-desk check-in: scan the QR a student shows from their punch pass
-// in the aka Move app, confirm, and the punch is recorded (migration 026).
+// in the RitmoPass app, confirm, and the punch is recorded (migration 026).
 export default function CheckInPage() {
   const t = useTranslations("checkin");
   const tc = useTranslations("common");

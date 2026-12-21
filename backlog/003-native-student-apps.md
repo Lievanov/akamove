@@ -6,7 +6,7 @@ depends_on: []
 # Native student apps (iOS / Android)
 
 ## Goal
-A student-facing mobile app (iOS + Android) for aka Move studios: find studios and their
+A student-facing mobile app (iOS + Android) for RitmoPass studios: find studios and their
 schedules, and keep track of their own classes, punch passes and payments. Lives in `mobile/`.
 `profiles.push_token` and the account deletion flow already anticipate this app. The old
 `app/api/notifications/*` routes were removed (006, C1) and need rebuilding.
