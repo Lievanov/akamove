@@ -60,7 +60,7 @@ function ClassesByPayment({ studentId, currentPaymentId }) {
             {payments.map((row) => (
               <TableRow
                 key={row.id}
-                className={cn(row.id === currentPaymentId && "bg-brand-coral/10")}
+                className={cn(row.id === currentPaymentId && "bg-brand-vermilion/10")}
               >
                 <TableCell>
                   <ClassChips

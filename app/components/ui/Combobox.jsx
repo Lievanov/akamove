@@ -69,7 +69,7 @@ function ComboboxCore({
             type="button"
             disabled={disabled}
             className={cn(
-              "flex min-h-10 w-full items-center justify-between gap-2 rounded-md border bg-white px-3 py-2 text-left text-base sm:text-sm touch:min-h-11 text-brand-dark shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-coral disabled:cursor-not-allowed disabled:bg-brand-dark/5",
+              "flex min-h-10 w-full items-center justify-between gap-2 rounded-md border bg-white px-3 py-2 text-left text-base sm:text-sm touch:min-h-11 text-brand-dark shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-vermilion disabled:cursor-not-allowed disabled:bg-brand-dark/5",
               error ? "border-danger" : "border-brand-dark/20"
             )}
           >
@@ -79,14 +79,14 @@ function ComboboxCore({
                   {selectedOptions.map((option) => (
                     <span
                       key={getOptionValue(option)}
-                      className="inline-flex items-center gap-1 rounded-full bg-brand-coral/10 px-2 py-0.5 text-xs text-brand-dark"
+                      className="inline-flex items-center gap-1 rounded-full bg-brand-vermilion/10 px-2 py-0.5 text-xs text-brand-dark"
                     >
                       {getOptionLabel(option)}
                       <span
                         role="button"
                         tabIndex={-1}
                         onClick={(e) => removeChip(option, e)}
-                        className="rounded-full hover:bg-brand-coral/20"
+                        className="rounded-full hover:bg-brand-vermilion/20"
                       >
                         <X className="h-3 w-3" />
                       </span>
@@ -124,11 +124,11 @@ function ComboboxCore({
                     key={getOptionValue(option)}
                     value={getOptionLabel(option)}
                     onSelect={() => handleSelect(option)}
-                    className="flex cursor-pointer items-center justify-between rounded px-3 py-2 text-sm touch:py-3 text-brand-dark data-[selected=true]:bg-brand-coral/10"
+                    className="flex cursor-pointer items-center justify-between rounded px-3 py-2 text-sm touch:py-3 text-brand-dark data-[selected=true]:bg-brand-vermilion/10"
                   >
                     {getOptionLabel(option)}
                     {isSelected(option) && (
-                      <Check className="h-4 w-4 text-brand-coral-deep" />
+                      <Check className="h-4 w-4 text-brand-vermilion-deep" />
                     )}
                   </Command.Item>
                 ))}

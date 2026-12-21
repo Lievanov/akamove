@@ -33,7 +33,7 @@ function FieldLabel({ htmlFor, hasError, required, children }) {
     >
       {children}
       {required && (
-        <span className="ml-0.5 text-brand-coral-deep" aria-hidden="true">
+        <span className="ml-0.5 text-brand-vermilion-deep" aria-hidden="true">
           *
         </span>
       )}

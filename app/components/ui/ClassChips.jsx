@@ -71,7 +71,7 @@ function ClassChips({ colorIds, classes, router, periodId, openInNewTab = false 
           key={`${className}-${colorIds[index]}-${index}`}
           href={buildClassesUrl(className)}
           {...(openInNewTab && { target: "_blank", rel: "noopener" })}
-          className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
+          className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion"
         >
           <Chip
             label={className}

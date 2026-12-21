@@ -10,9 +10,9 @@ import { colors } from "../lib/theme";
 
 const headerOptions = {
   headerShown: true,
-  headerTintColor: colors.coralDeep,
+  headerTintColor: colors.vermilionDeep,
   headerTitleStyle: { color: colors.dark },
-  headerStyle: { backgroundColor: colors.sand },
+  headerStyle: { backgroundColor: colors.bone },
   headerShadowVisible: false,
   headerBackButtonDisplayMode: "minimal",
 };
@@ -33,14 +33,14 @@ function RootStack() {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.sand }}>
-        <ActivityIndicator color={colors.coralDeep} />
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.bone }}>
+        <ActivityIndicator color={colors.vermilionDeep} />
       </View>
     );
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.sand } }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bone } }}>
       <Stack.Protected guard={Boolean(session)}>
         <Stack.Screen name="index" />
         <Stack.Screen name="passes" options={{ ...headerOptions, title: t("titles.passes") }} />

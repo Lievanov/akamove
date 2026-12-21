@@ -10,25 +10,25 @@ module.exports = {
       },
       colors: {
         brand: {
-          // RitmoPass "Pacífico" (2026-12-21, DESIGN.md): three colors.
-          // Teal is the brand's own surface (public site sections, the
-          // wordmark); coral is the action (buttons, focus, active state);
-          // sand is the warm paper ground. `dark` is the ink, teal darkened
-          // to near-black.
-          teal: "#0E5B63",
-          "teal-deep": "#0A464D",
-          // Coral for large shapes and fills without text. With white text
-          // or as small text use coral-deep (4.9:1 on white).
-          coral: "#E8673F",
-          "coral-deep": "#C24A26",
-          "coral-deeper": "#A83E1F",
-          dark: "#0B2A2F",
-          sand: "#F5EEE4",
+          // RitmoPass palette (2026-12-21, DESIGN.md): bottle green, bone and
+          // vermilion. Green is the brand's own surface (public site
+          // sections, the wordmark); vermilion is the action (buttons,
+          // focus, active state); bone is the warm paper ground. `dark` is
+          // the ink, green darkened to near-black.
+          green: "#0F372B",
+          "green-deep": "#0A2820",
+          // Vermilion for large shapes and fills without text. With white
+          // text or as small text use vermilion-deep (5.7:1 on white).
+          vermilion: "#E8392B",
+          "vermilion-deep": "#C42A1E",
+          "vermilion-deeper": "#A82217",
+          dark: "#0B1F18",
+          bone: "#EFE7DA",
         },
         // Status colors: only for success / warning / danger feedback,
         // never decoration. Warm, slightly desaturated so they sit with the
         // brand palette; danger is a raspberry red so it never reads as
-        // brand coral. DEFAULT is the ink (≥4.5:1 on white and on `soft`),
+        // brand vermilion. DEFAULT is the ink (≥4.5:1 on white and on `soft`),
         // `soft` the tinted fill.
         success: { DEFAULT: "#1F7A4D", soft: "#E6F3EB" },
         warning: { DEFAULT: "#8F5300", soft: "#FCF0DC" },

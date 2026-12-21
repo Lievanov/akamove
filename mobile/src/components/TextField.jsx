@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
     color: colors.dark,
     backgroundColor: colors.white,
   },
-  focused: { borderColor: colors.coralDeep },
+  focused: { borderColor: colors.vermilionDeep },
   invalid: { borderColor: colors.danger },
   error: { fontSize: 13, color: colors.danger },
 });

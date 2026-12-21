@@ -265,7 +265,7 @@ function PunchPassesByStudent({ studentId, studentName, onChange }) {
             aria-valuenow={entriesUsed(current)}
           >
             <div
-              className="h-full rounded-full bg-brand-coral-deep"
+              className="h-full rounded-full bg-brand-vermilion-deep"
               style={{ width: `${(entriesUsed(current) / current.total_entries) * 100}%` }}
             />
           </div>

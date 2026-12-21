@@ -22,18 +22,18 @@ const lead = "mt-4 max-w-xl text-lg leading-relaxed text-brand-dark/70";
 export function Opening({ onStartFree }) {
   const t = useTranslations("landing");
   return (
-    <section className="relative overflow-hidden bg-brand-teal text-brand-sand">
+    <section className="relative overflow-hidden bg-brand-green text-brand-bone">
       <div className="relative mx-auto max-w-7xl lg:min-h-[min(92svh,56rem)]">
         <div className="relative z-10 px-6 pt-12 sm:px-10 lg:max-w-[33rem] lg:pt-20">
           <h1 className="font-display text-[clamp(2.3rem,8.5vw,3.6rem)] font-bold leading-[1.02] tracking-[-0.025em] [text-wrap:balance]">
             {t.rich("opening.title", { nb: (chunks) => <span className="whitespace-nowrap">{chunks}</span> })}
           </h1>
-          <p className="mt-5 max-w-md text-lg leading-relaxed text-brand-sand/85">{t("opening.body")}</p>
+          <p className="mt-5 max-w-md text-lg leading-relaxed text-brand-bone/85">{t("opening.body")}</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
             <Button size="lg" onClick={onStartFree}>
               {t("startFree")}
             </Button>
-            <p className="text-sm text-brand-sand/80">{t("opening.free")}</p>
+            <p className="text-sm text-brand-bone/80">{t("opening.free")}</p>
           </div>
         </div>
         <StudioHero className="mt-4 pb-8 sm:-mt-2 lg:absolute lg:bottom-6 lg:right-[-7%] lg:mt-0 lg:w-[74%] lg:pb-0" />
@@ -59,12 +59,12 @@ export function Flow() {
       visual: (
         <div className="w-full max-w-[17rem] rounded-2xl border border-brand-dark/10 bg-white p-5 shadow-sm">
           <p className="flex items-center gap-2 text-sm font-semibold text-brand-dark">
-            <ScanLine className="h-4 w-4 text-brand-teal" aria-hidden="true" />
+            <ScanLine className="h-4 w-4 text-brand-green" aria-hidden="true" />
             {t("flow.deskTitle")}
           </p>
           <p className="mt-4 text-xl font-bold text-brand-dark">{t("flow.deskWho")}</p>
           <p className="text-sm text-brand-dark/65">{t("flow.deskPass")}</p>
-          <span className="mt-4 flex h-10 items-center justify-center rounded-md bg-brand-coral-deep text-sm font-medium text-white">
+          <span className="mt-4 flex h-10 items-center justify-center rounded-md bg-brand-vermilion-deep text-sm font-medium text-white">
             {t("flow.deskConfirm")}
           </span>
         </div>
@@ -73,13 +73,13 @@ export function Flow() {
     {
       key: "done",
       visual: (
-        <div className="w-full max-w-[17rem] rounded-2xl bg-brand-teal p-5 text-brand-sand">
+        <div className="w-full max-w-[17rem] rounded-2xl bg-brand-green p-5 text-brand-bone">
           <p className="flex items-center gap-2 text-sm font-semibold">
             <Check className="h-4 w-4" aria-hidden="true" strokeWidth={2.5} />
             {t("flow.deskWho")}
           </p>
           <p className="mt-3 text-3xl font-extrabold">{t("flow.deskLeft")}</p>
-          <p className="mt-1 text-sm text-brand-sand/80">{t("flow.deskPass")}</p>
+          <p className="mt-1 text-sm text-brand-bone/80">{t("flow.deskPass")}</p>
         </div>
       ),
     },
@@ -116,14 +116,14 @@ const ROSTER = [
 export function Compare() {
   const t = useTranslations("landing");
   return (
-    <section className="bg-brand-sand py-24">
+    <section className="bg-brand-bone py-24">
       <div className={wrap}>
         <h2 className={cn(h2, "max-w-3xl")}>{t("compare.heading")}</h2>
         <div className="mt-12 grid overflow-hidden rounded-3xl border border-brand-dark/10 md:grid-cols-[0.8fr_1.2fr]">
           <figure className="flex flex-col bg-[#FBF7F1] p-6 sm:p-8">
             <div aria-hidden="true" className="flex-1 space-y-5 pt-2">
               {ROSTER.map((row, i) => (
-                <div key={row.name} className="flex items-end gap-3 border-b border-brand-teal/25 pb-1">
+                <div key={row.name} className="flex items-end gap-3 border-b border-brand-green/25 pb-1">
                   <span className="font-[cursive] text-lg text-brand-dark/70" style={{ transform: `rotate(${i % 2 ? 1 : -1.2}deg)` }}>
                     {row.name.split(" ")[0]}
                   </span>
@@ -187,7 +187,7 @@ function ChoiceGroup({ label, options, value, onChange }) {
         {options.map((option) => (
           <label
             key={option.value}
-            className="cursor-pointer rounded-full border border-brand-dark/15 bg-white px-4 py-2 text-sm font-medium text-brand-dark has-[:checked]:border-brand-teal has-[:checked]:bg-brand-teal has-[:checked]:text-brand-sand has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-coral"
+            className="cursor-pointer rounded-full border border-brand-dark/15 bg-white px-4 py-2 text-sm font-medium text-brand-dark has-[:checked]:border-brand-green has-[:checked]:bg-brand-green has-[:checked]:text-brand-bone has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-vermilion"
           >
             <input
               type="radio"
@@ -246,17 +246,17 @@ export function SellDemo() {
           <p className="mt-6 text-sm text-brand-dark/60">{t("sell.sampleNote")}</p>
         </div>
 
-        <div className="rounded-3xl bg-brand-sand p-6 sm:p-8" aria-live="polite">
+        <div className="rounded-3xl bg-brand-bone p-6 sm:p-8" aria-live="polite">
           <p className="text-lg font-bold text-brand-dark">{t("sell.student")}</p>
           <p className="mt-1 text-brand-dark/75">
             {t("sell.preview", { count: pass.count, price: formatMoney(pass.price), method: tMethods(method) })}
           </p>
           <div className="mt-6 rounded-2xl bg-white p-5">
             <p className="flex items-baseline gap-2">
-              <span className="text-5xl font-extrabold text-brand-coral-deep">{pass.count}</span>
+              <span className="text-5xl font-extrabold text-brand-vermilion-deep">{pass.count}</span>
               <span className="text-brand-dark/65">{t("sell.unit")}</span>
             </p>
-            <div className="mt-3 h-2 rounded bg-brand-coral-deep" />
+            <div className="mt-3 h-2 rounded bg-brand-vermilion-deep" />
           </div>
           {recorded ? (
             <p className="mt-6 flex items-start gap-2 font-medium text-success">
@@ -282,7 +282,7 @@ export function SellDemo() {
 export function History() {
   const t = useTranslations("landing");
   return (
-    <section className="bg-brand-sand py-24">
+    <section className="bg-brand-bone py-24">
       <div className={cn(wrap, "grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-center")}>
         <div>
           <h2 className={h2}>{t("history.heading")}</h2>
@@ -296,7 +296,7 @@ export function History() {
             </p>
             <p>
               <span className="block text-xs font-semibold text-brand-dark/55">{t("history.now")}</span>
-              <span className="text-4xl font-extrabold text-brand-coral-deep">{t("history.classes", { count: 6 })}</span>
+              <span className="text-4xl font-extrabold text-brand-vermilion-deep">{t("history.classes", { count: 6 })}</span>
             </p>
           </div>
           <ul className="divide-y divide-brand-dark/8">
@@ -324,7 +324,7 @@ export function Kinds() {
         <h2 className={h2}>{t("kinds.heading")}</h2>
         <p className={lead}>{t("kinds.body")}</p>
         <div className="mt-12 grid gap-12 lg:grid-cols-[1.1fr_0.9fr]">
-          <Tabs defaultValue="salsa" className="rounded-3xl bg-brand-sand p-5 sm:p-7">
+          <Tabs defaultValue="salsa" className="rounded-3xl bg-brand-bone p-5 sm:p-7">
             <p className="mb-3 text-sm font-semibold text-brand-dark/60">{t("kinds.sampleLabel")}</p>
             <TabsList className="border-brand-dark/15">
               {KINDS.map((kind) => (
@@ -365,7 +365,7 @@ export function Edge() {
   const t = useTranslations("landing");
   const [sold, setSold] = useState(false);
   return (
-    <section className="bg-brand-sand py-24">
+    <section className="bg-brand-bone py-24">
       <div className={cn(wrap, "grid gap-12 lg:grid-cols-[1fr_auto_1fr] lg:items-center")}>
         <div>
           <h2 className={h2}>{t("edge.heading")}</h2>
@@ -400,14 +400,14 @@ export function Schedule() {
   const t = useTranslations("landing");
   const { formatMoney } = useFormat();
   return (
-    <section className="bg-brand-teal py-24 text-brand-sand">
+    <section className="bg-brand-green py-24 text-brand-bone">
       <div className={wrap}>
         <h2 className="font-display text-[2.1rem] font-bold leading-[1.08] tracking-[-0.02em] sm:text-5xl">{t("schedule.heading")}</h2>
-        <p className="mt-4 max-w-xl text-lg leading-relaxed text-brand-sand/85">{t("schedule.body")}</p>
+        <p className="mt-4 max-w-xl text-lg leading-relaxed text-brand-bone/85">{t("schedule.body")}</p>
       </div>
       <div className="mt-12 overflow-x-auto">
         <div className="mx-auto grid w-max min-w-full grid-flow-col gap-4 px-6 sm:px-10 lg:justify-center">
-          <div className="w-72 rounded-3xl bg-brand-sand p-6 text-brand-dark">
+          <div className="w-72 rounded-3xl bg-brand-bone p-6 text-brand-dark">
             <p className="text-xs font-semibold text-brand-dark/60">{t("schedule.prices")}</p>
             {PRICES.map((price, i) => (
               <p key={price} className="mt-3 flex justify-between border-b border-brand-dark/10 pb-2">
@@ -417,7 +417,7 @@ export function Schedule() {
             ))}
           </div>
           {["mon", "wed"].map((day) => (
-            <div key={day} className="w-80 rounded-3xl bg-brand-sand p-6 text-brand-dark">
+            <div key={day} className="w-80 rounded-3xl bg-brand-bone p-6 text-brand-dark">
               <p className="text-xs font-semibold text-brand-dark/60">{t(`schedule.days.${day}`)}</p>
               {["a", "b", "c"].map((row) => (
                 <div key={row} className="mt-3 flex gap-4 border-b border-brand-dark/10 pb-3">
@@ -432,7 +432,7 @@ export function Schedule() {
           ))}
         </div>
       </div>
-      <p className={cn(wrap, "mt-6 text-sm text-brand-sand/75")}>{t("schedule.sampleLabel")}</p>
+      <p className={cn(wrap, "mt-6 text-sm text-brand-bone/75")}>{t("schedule.sampleLabel")}</p>
     </section>
   );
 }
@@ -441,19 +441,19 @@ export function Schedule() {
 export function Closing({ onStartFree }) {
   const t = useTranslations("landing");
   return (
-    <footer className="bg-brand-dark text-brand-sand">
+    <footer className="bg-brand-dark text-brand-bone">
       <div className={cn(wrap, "py-24")}>
         <h2 className="max-w-3xl font-display text-[2.4rem] font-bold leading-[1.05] tracking-[-0.025em] sm:text-6xl">
           {t("closing.title")}
         </h2>
-        <p className="mt-5 text-lg text-brand-sand/80">{t("closing.body")}</p>
+        <p className="mt-5 text-lg text-brand-bone/80">{t("closing.body")}</p>
         <Button size="lg" className="mt-9" onClick={onStartFree}>
           {t("startFree")}
         </Button>
       </div>
-      <div className={cn(wrap, "flex flex-wrap items-center justify-between gap-4 border-t border-brand-sand/15 py-6 text-sm text-brand-sand/70")}>
+      <div className={cn(wrap, "flex flex-wrap items-center justify-between gap-4 border-t border-brand-bone/15 py-6 text-sm text-brand-bone/70")}>
         <span>{t("closing.footer", { year: new Date().getFullYear() })}</span>
-        <a href="/delete-account" className="underline-offset-4 hover:text-brand-sand hover:underline">
+        <a href="/delete-account" className="underline-offset-4 hover:text-brand-bone hover:underline">
           {t("closing.deleteAccount")}
         </a>
       </div>

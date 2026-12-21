@@ -53,7 +53,7 @@ function PricingLobe({ onStartFree }) {
             {tPricing("toggle.year")}
             <span
               className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                isYearly ? "bg-brand-coral-deep text-white" : "bg-brand-coral/15 text-brand-coral-deeper"
+                isYearly ? "bg-brand-vermilion-deep text-white" : "bg-brand-vermilion/15 text-brand-vermilion-deeper"
               }`}
             >
               {tPricing("toggle.save", { percent: Math.round(YEARLY_DISCOUNT * 100) })}
@@ -92,8 +92,8 @@ function PricingLobe({ onStartFree }) {
                 key={tier.name}
                 className={`flex flex-col rounded-3xl border p-7 ${
                   isSolid
-                    ? "border-brand-teal bg-brand-teal text-brand-sand"
-                    : "border-brand-dark/12 bg-brand-sand/50"
+                    ? "border-brand-green bg-brand-green text-brand-bone"
+                    : "border-brand-dark/12 bg-brand-bone/50"
                 }`}
               >
                 <h3 className="text-lg font-semibold">{tier.name}</h3>
@@ -102,7 +102,7 @@ function PricingLobe({ onStartFree }) {
                   {cadenceLabel && (
                     <span
                       className={`text-sm ${
-                        isSolid ? "text-brand-sand/75" : "text-brand-dark/50"
+                        isSolid ? "text-brand-bone/75" : "text-brand-dark/50"
                       }`}
                     >
                       {cadenceLabel}
@@ -112,7 +112,7 @@ function PricingLobe({ onStartFree }) {
                 {annualNote && (
                   <p
                     className={`mt-0.5 text-xs ${
-                      isSolid ? "text-brand-sand/75" : "text-brand-dark/50"
+                      isSolid ? "text-brand-bone/75" : "text-brand-dark/50"
                     }`}
                   >
                     {annualNote}
@@ -120,7 +120,7 @@ function PricingLobe({ onStartFree }) {
                 )}
                 <p
                   className={`mt-1 text-sm ${
-                    isSolid ? "text-brand-sand/85" : "text-brand-dark/60"
+                    isSolid ? "text-brand-bone/85" : "text-brand-dark/60"
                   }`}
                 >
                   {tier.cap}
@@ -131,11 +131,11 @@ function PricingLobe({ onStartFree }) {
                     <li key={feature} className="flex items-start gap-2">
                       <Check
                         className={`mt-0.5 h-4 w-4 shrink-0 ${
-                          isSolid ? "text-brand-sand" : "text-brand-teal"
+                          isSolid ? "text-brand-bone" : "text-brand-green"
                         }`}
                         strokeWidth={2.25}
                       />
-                      <span className={isSolid ? "text-brand-sand" : "text-brand-dark/80"}>
+                      <span className={isSolid ? "text-brand-bone" : "text-brand-dark/80"}>
                         {feature}
                       </span>
                     </li>

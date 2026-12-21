@@ -6,7 +6,7 @@ import { cn } from "./utils/cn";
 const TONES = {
   neutral: "bg-brand-dark/10 text-brand-dark",
   strong: "bg-brand-dark/70 text-white",
-  accent: "bg-brand-coral-deep text-white",
+  accent: "bg-brand-vermilion-deep text-white",
   success: "bg-success-soft text-success",
   warning: "bg-warning-soft text-warning",
   danger: "bg-danger-soft text-danger",

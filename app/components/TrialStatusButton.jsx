@@ -83,10 +83,10 @@ const TrialStatusButton = () => {
           type="button"
           onClick={() => setOpen(true)}
           className={cn(
-            "flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral focus-visible:ring-offset-2",
+            "flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion focus-visible:ring-offset-2",
             endingSoon
-              ? "bg-brand-coral-deep text-white hover:bg-brand-coral-deeper"
-              : "border border-brand-coral/40 bg-brand-sand/50 text-brand-coral-deep hover:bg-brand-sand"
+              ? "bg-brand-vermilion-deep text-white hover:bg-brand-vermilion-deeper"
+              : "border border-brand-vermilion/40 bg-brand-bone/50 text-brand-vermilion-deep hover:bg-brand-bone"
           )}
         >
           <Sparkles className="h-4 w-4 shrink-0" />
@@ -95,7 +95,7 @@ const TrialStatusButton = () => {
         {setupUnfinished && (
           <Link
             href="/dashboard"
-            className="mt-2 block w-full rounded-md px-3 py-1.5 text-left hover:bg-brand-dark/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
+            className="mt-2 block w-full rounded-md px-3 py-1.5 text-left hover:bg-brand-dark/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion"
           >
             <span className="flex items-center justify-between text-xs font-medium text-brand-dark/70">
               {t("setupProgress", { completed: setup.completed, total: setup.total })}
@@ -103,7 +103,7 @@ const TrialStatusButton = () => {
             </span>
             <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-brand-dark/10">
               <span
-                className="block h-full rounded-full bg-brand-coral transition-all duration-500"
+                className="block h-full rounded-full bg-brand-vermilion transition-all duration-500"
                 style={{ width: `${(setup.completed / setup.total) * 100}%` }}
               />
             </span>

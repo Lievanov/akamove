@@ -66,7 +66,7 @@ function HelpMenu() {
               onClick={() => choose(onSelect)}
               className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-brand-dark hover:bg-brand-dark/5 focus:outline-none focus-visible:bg-brand-dark/5"
             >
-              <Icon className="h-4 w-4 shrink-0 text-brand-coral-deep" />
+              <Icon className="h-4 w-4 shrink-0 text-brand-vermilion-deep" />
               {label}
             </button>
           ))}

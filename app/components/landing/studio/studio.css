@@ -1,10 +1,10 @@
-/* Isometric studio hero: kit tokens remapped to the Pacífico palette. */
+/* Isometric studio hero: kit tokens remapped to the RitmoPass palette. */
 .rp-studio{
-  --anatomy-paper:#0E5B63;--anatomy-face:#12666E;--anatomy-top:#15707A;
-  --anatomy-shade-0:#08393E;--anatomy-shade-1:#0A4248;--anatomy-shade-2:#0C4C53;--anatomy-shade-3:#0E555C;
-  --anatomy-lit-top:#E8673F;--anatomy-lit-shade:#C24A26;
-  --anatomy-hi:#F5EEE4;--anatomy-mid:#93BDBA;--anatomy-lo:#4E8E90;--anatomy-faint:#2E757B;--anatomy-lit:#E8673F;
-  --anatomy-halo:#04262A;--anatomy-halo-opacity:.75;--anatomy-dot:#F5EEE4;
+  --anatomy-paper:#0F372B;--anatomy-face:#134235;--anatomy-top:#174B3D;
+  --anatomy-shade-0:#071F18;--anatomy-shade-1:#09251D;--anatomy-shade-2:#0B2C23;--anatomy-shade-3:#0D3228;
+  --anatomy-lit-top:#E8392B;--anatomy-lit-shade:#C42A1E;
+  --anatomy-hi:#EFE7DA;--anatomy-mid:#9AB5A6;--anatomy-lo:#4C7A66;--anatomy-faint:#245744;--anatomy-lit:#E8392B;
+  --anatomy-halo:#04140F;--anatomy-halo-opacity:.75;--anatomy-dot:#EFE7DA;
   --anatomy-weight:.6px;
   --anatomy-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
@@ -37,26 +37,26 @@
 .rp-studio .pr-shade{fill:var(--anatomy-shade-1)}
 .rp-studio .pr-ring{fill:none;stroke:var(--anatomy-lo);stroke-width:.6px}
 .rp-studio .pr-edge{fill:none;stroke:var(--anatomy-mid);stroke-width:.6px;stroke-linejoin:round}
-.rp-studio .lf .pr-fill{fill:#2F8A6E}.rp-studio .lf .pr-shade{fill:#1F6B55}.rp-studio .lf .pr-edge{stroke:#93BDBA}
+.rp-studio .lf .pr-fill{fill:#3E8A5C}.rp-studio .lf .pr-shade{fill:#2B6B45}.rp-studio .lf .pr-edge{stroke:#9AB5A6}
 /* glass, window, screen */
-.rp-studio .rp-glass{fill:#1B7480}
-.rp-studio .rp-sheen{fill:#F5EEE4;opacity:.09}
-.rp-studio .rp-window{fill:#BFD9D3}
-.rp-studio .rp-hill{fill:#5F9C95}
-.rp-studio .rp-screen{fill:#0B2A2F;stroke:var(--anatomy-mid);stroke-width:.6px}
-.rp-studio .rp-qr{fill:#F5EEE4}
-.rp-studio .rp-led{fill:#E8673F}
-/* mannequins: sanded wood, the active station's in coral */
-.rp-studio .mq-fill{fill:#EDE3D3}
-.rp-studio .mq-shade{fill:#D3C3AB}
-.rp-studio .mq-edge{fill:none;stroke:#0B2A2F;stroke-width:.7px;stroke-linejoin:round}
-.rp-studio .mq-lit .mq-fill{fill:#EE7A55}
-.rp-studio .mq-lit .mq-shade{fill:#C24A26}
-.rp-studio .rp-phone{fill:#0B2A2F;stroke:#F5EEE4;stroke-width:.6px;stroke-linejoin:round}
-.rp-studio .rp-ok{fill:none;stroke:#F5EEE4;stroke-width:1.6px;stroke-linecap:round;stroke-linejoin:round;vector-effect:none;opacity:0;transition:opacity .2s}
+.rp-studio .rp-glass{fill:#1D5546}
+.rp-studio .rp-sheen{fill:#EFE7DA;opacity:.09}
+.rp-studio .rp-window{fill:#CBDCCF}
+.rp-studio .rp-hill{fill:#5D8B73}
+.rp-studio .rp-screen{fill:#08201A;stroke:var(--anatomy-mid);stroke-width:.6px}
+.rp-studio .rp-qr{fill:#EFE7DA}
+.rp-studio .rp-led{fill:#E8392B}
+/* mannequins: sanded wood, the active station's in vermilion */
+.rp-studio .mq-fill{fill:#EAE0D0}
+.rp-studio .mq-shade{fill:#D0C0A8}
+.rp-studio .mq-edge{fill:none;stroke:#0B1F18;stroke-width:.7px;stroke-linejoin:round}
+.rp-studio .mq-lit .mq-fill{fill:#EC4B3D}
+.rp-studio .mq-lit .mq-shade{fill:#C42A1E}
+.rp-studio .rp-phone{fill:#0B1F18;stroke:#EFE7DA;stroke-width:.6px;stroke-linejoin:round}
+.rp-studio .rp-ok{fill:none;stroke:#EFE7DA;stroke-width:1.6px;stroke-linecap:round;stroke-linejoin:round;vector-effect:none;opacity:0;transition:opacity .2s}
 .rp-studio .rp-qr{transition:opacity .2s}
 .rp-studio svg[data-checkin] .rp-ok{opacity:1}
 .rp-studio svg[data-checkin] .rp-qr{opacity:0}
-.rp-studio svg[data-checkin] .rp-screen{fill:#0A464D}
-.rp-studio .rp-led{fill:#4E8E90;transition:fill .2s}
-.rp-studio svg[data-checkin] .rp-led{fill:#E8673F}
+.rp-studio svg[data-checkin] .rp-screen{fill:#0A2820}
+.rp-studio .rp-led{fill:#4C7A66;transition:fill .2s}
+.rp-studio svg[data-checkin] .rp-led{fill:#E8392B}

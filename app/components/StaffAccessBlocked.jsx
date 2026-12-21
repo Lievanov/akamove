@@ -36,9 +36,9 @@ function StaffAccessBlocked() {
   };
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-brand-sand/30 px-4 py-10">
+    <main className="flex min-h-dvh items-center justify-center bg-brand-bone/30 px-4 py-10">
       <div className="w-full max-w-md rounded-lg border border-brand-dark/10 bg-white p-6 text-center shadow-sm sm:p-8">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand-sand text-brand-coral-deep">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand-bone text-brand-vermilion-deep">
           <Lock className="h-5 w-5" aria-hidden="true" />
         </div>
         <h1 className="text-xl font-semibold text-brand-dark">

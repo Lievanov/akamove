@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 function AuthLayout({ title, subtitle, children, footer }) {
   const t = useTranslations("auth");
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-brand-sand/40 px-4 py-12">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-brand-bone/40 px-4 py-12">
       <Link href="/" aria-label={t("home")} className="mb-6">
         <Wordmark size="xl" />
       </Link>

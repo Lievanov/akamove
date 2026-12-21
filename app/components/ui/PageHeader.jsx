@@ -21,7 +21,7 @@ function PageHeader({ title, breadcrumbs, actions }) {
                   <li key={crumb.href} className="flex items-center gap-1">
                     <Link
                       href={crumb.href}
-                      className="rounded hover:text-brand-coral-deep hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
+                      className="rounded hover:text-brand-vermilion-deep hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion"
                     >
                       {crumb.label}
                     </Link>

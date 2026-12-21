@@ -130,7 +130,7 @@ function CancelMembershipDialog({ open, onOpenChange, tenantId, planName, period
                     key={value}
                     className={cn(
                       "flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-sm text-brand-dark hover:bg-brand-dark/5 touch:py-3",
-                      reason === value && "bg-brand-coral/10 hover:bg-brand-coral/10"
+                      reason === value && "bg-brand-vermilion/10 hover:bg-brand-vermilion/10"
                     )}
                   >
                     <input
@@ -139,7 +139,7 @@ function CancelMembershipDialog({ open, onOpenChange, tenantId, planName, period
                       value={value}
                       checked={reason === value}
                       onChange={() => setReason(value)}
-                      className="h-4 w-4 accent-brand-coral-deep"
+                      className="h-4 w-4 accent-brand-vermilion-deep"
                     />
                     {t(`reasons.${value}`)}
                   </label>

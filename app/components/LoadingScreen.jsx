@@ -13,7 +13,7 @@ function LoadingScreen({ label }) {
       className="flex min-h-screen flex-col items-center justify-center gap-4 bg-white"
     >
       <div className="relative flex h-16 w-16 items-center justify-center">
-        <span className="absolute inset-0 animate-spin rounded-full border-2 border-brand-coral/15 border-t-brand-coral motion-reduce:animate-none" />
+        <span className="absolute inset-0 animate-spin rounded-full border-2 border-brand-vermilion/15 border-t-brand-vermilion motion-reduce:animate-none" />
         <Monogram size={40} />
       </div>
       <p className="text-sm text-brand-dark/60">{label ?? t("gettingReady")}</p>

@@ -13,13 +13,13 @@ export default function Button({ title, onPress, variant = "primary", loading = 
       style={({ pressed }) => [
         styles.base,
         styles[variant],
-        pressed && variant === "primary" && { backgroundColor: colors.coralDeeper },
+        pressed && variant === "primary" && { backgroundColor: colors.vermilionDeeper },
         pressed && variant !== "primary" && { opacity: 0.7 },
         isDisabled && { opacity: 0.6 },
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={variant === "primary" ? colors.white : colors.coralDeep} />
+        <ActivityIndicator color={variant === "primary" ? colors.white : colors.vermilionDeep} />
       ) : (
         <View style={styles.content}>
           {icon}
@@ -39,11 +39,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   content: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  primary: { backgroundColor: colors.coralDeep },
+  primary: { backgroundColor: colors.vermilionDeep },
   secondary: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
   link: { minHeight: 40, paddingHorizontal: space.xs },
   label: { fontSize: 16, fontWeight: "600" },
   primaryLabel: { color: colors.white },
   secondaryLabel: { color: colors.dark },
-  linkLabel: { color: colors.coralDeep, fontSize: 15 },
+  linkLabel: { color: colors.vermilionDeep, fontSize: 15 },
 });

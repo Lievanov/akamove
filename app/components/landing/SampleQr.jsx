@@ -7,7 +7,7 @@ export function SampleQr({ label, className }) {
   return (
     <svg viewBox={`-2 -2 ${SIZE + 4} ${SIZE + 4}`} role="img" aria-label={label} className={className} shapeRendering="crispEdges">
       <rect x="-2" y="-2" width={SIZE + 4} height={SIZE + 4} fill="#FFFFFF" />
-      <path d={PATH} fill="#0B2A2F" />
+      <path d={PATH} fill="#0B1F18" />
     </svg>
   );
 }

@@ -18,7 +18,7 @@ function PlanCard({ plan, interval, current, badge, action }) {
     <li
       className={cn(
         "flex flex-col rounded-lg border bg-white p-5",
-        current ? "border-brand-coral-deep ring-1 ring-brand-coral-deep" : "border-brand-dark/10"
+        current ? "border-brand-vermilion-deep ring-1 ring-brand-vermilion-deep" : "border-brand-dark/10"
       )}
     >
       <div className="flex items-start justify-between gap-2">
@@ -42,7 +42,7 @@ function PlanCard({ plan, interval, current, badge, action }) {
       <ul className="mt-4 flex-1 space-y-1.5">
         {plan.features.map((feature) => (
           <li key={feature} className="flex items-start gap-2 text-sm text-brand-dark">
-            <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-coral-deep" aria-hidden="true" />
+            <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-vermilion-deep" aria-hidden="true" />
             {feature}
           </li>
         ))}

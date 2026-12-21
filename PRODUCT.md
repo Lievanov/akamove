@@ -42,7 +42,7 @@ Purpose-built for dance studios specifically (not a generic scheduling/CRM tool)
 
 - Name: **RitmoPass** (renamed from aka Move on 2026-12-21). No drawn logo yet: a typographic wordmark stands in (`app/components/brand/Wordmark.jsx`, see DESIGN.md).
 - Font: Public Sans for body and headlines.
-- Brand colors ("Pacífico", 2026-12-21): `brand.teal` `#0E5B63`, `brand.coral` `#E8673F` (with text: `coral-deep` `#C24A26`), `brand.sand` `#F5EEE4`, ink `brand.dark` `#0B2A2F`. Public Sans for all type.
+- Brand colors (2026-12-21): `brand.green` `#0F372B`, `brand.vermilion` `#E8392B` (with text: `vermilion-deep` `#C42A1E`), `brand.bone` `#EFE7DA`, ink `brand.dark` `#0B1F18`. Public Sans for all type.
 
 ## Evidence on Hand
 

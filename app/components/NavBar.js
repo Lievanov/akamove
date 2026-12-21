@@ -30,7 +30,7 @@ function LocaleSwitch() {
           aria-pressed={locale === value}
           aria-label={value === "es" ? "Español" : "English"}
           onClick={() => setLocale(value, { save: false })}
-          className={`rounded px-2 py-1 uppercase focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral ${
+          className={`rounded px-2 py-1 uppercase focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion ${
             locale === value ? "bg-brand-dark text-white" : "text-brand-dark/60 hover:text-brand-dark"
           }`}
         >
@@ -51,7 +51,7 @@ function ResponsiveAppBar() {
     <header className="sticky top-0 z-40 border-b border-brand-dark/10 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/75">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <div className="flex items-center gap-6">
-          <a href="/" rel="home" className="rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral">
+          <a href="/" rel="home" className="rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion">
             <Wordmark size="lg" />
           </a>
           <nav className="hidden md:flex md:items-center md:gap-1">

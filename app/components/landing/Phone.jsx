@@ -11,7 +11,7 @@ export function Phone({ children, className }) {
         className
       )}
     >
-      <div className="flex min-h-[27rem] justify-center flex-col gap-3 overflow-hidden rounded-[1.9rem] bg-brand-sand px-4 pb-5 pt-7">
+      <div className="flex min-h-[27rem] justify-center flex-col gap-3 overflow-hidden rounded-[1.9rem] bg-brand-bone px-4 pb-5 pt-7">
         {children}
       </div>
     </div>
@@ -30,14 +30,14 @@ export function PassScreen({ t, remaining = 7 }) {
           </span>
         </div>
         <p className="flex items-baseline gap-2">
-          <span className="text-4xl font-extrabold text-brand-coral-deep">{remaining}</span>
+          <span className="text-4xl font-extrabold text-brand-vermilion-deep">{remaining}</span>
           <span className="text-sm text-brand-dark/65">{t("sample.of")}</span>
         </p>
-        <div className="h-2 overflow-hidden rounded bg-brand-sand">
-          <div className="h-full rounded bg-brand-coral-deep" style={{ width: `${remaining * 10}%` }} />
+        <div className="h-2 overflow-hidden rounded bg-brand-bone">
+          <div className="h-full rounded bg-brand-vermilion-deep" style={{ width: `${remaining * 10}%` }} />
         </div>
         <p className="text-xs text-brand-dark/60">{t("sample.dates")}</p>
-        <span className="mt-1 flex h-10 items-center justify-center rounded-lg bg-brand-coral-deep text-sm font-semibold text-white">
+        <span className="mt-1 flex h-10 items-center justify-center rounded-lg bg-brand-vermilion-deep text-sm font-semibold text-white">
           {t("sample.checkIn")}
         </span>
       </div>

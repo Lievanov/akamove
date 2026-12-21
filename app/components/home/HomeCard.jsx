@@ -27,7 +27,7 @@ function HomeCard({ title, subtitle, href, linkLabel, className, children }) {
         {href && (
           <Link
             href={href}
-            className="inline-flex shrink-0 items-center gap-1 rounded text-xs font-medium text-brand-coral-deep hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
+            className="inline-flex shrink-0 items-center gap-1 rounded text-xs font-medium text-brand-vermilion-deep hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion"
           >
             {linkLabel ?? t("viewAll")}
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -57,7 +57,7 @@ function CardError({ onRetry }) {
       <button
         type="button"
         onClick={onRetry}
-        className="font-semibold underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
+        className="font-semibold underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion"
       >
         {t("tryAgain")}
       </button>

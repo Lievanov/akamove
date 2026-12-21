@@ -23,7 +23,7 @@ function SortableHead({ label, property, orderBy, order, onSort }) {
       <button
         type="button"
         onClick={() => onSort(property)}
-        className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-brand-dark/60 hover:text-brand-dark rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
+        className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-brand-dark/60 hover:text-brand-dark rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion"
       >
         {label}
         {active &&

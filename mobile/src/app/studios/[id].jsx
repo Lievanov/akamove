@@ -58,12 +58,12 @@ export default function StudioSchedule() {
       <ScrollView
         style={styles.screen}
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.coralDeep} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.vermilionDeep} />}
       >
         {error ? <Notice>{t(error)}</Notice> : null}
 
         {schedule === undefined && !error ? (
-          <ActivityIndicator color={colors.coralDeep} style={{ marginTop: space.xl }} />
+          <ActivityIndicator color={colors.vermilionDeep} style={{ marginTop: space.xl }} />
         ) : null}
 
         {schedule === null ? (
@@ -186,10 +186,10 @@ function Chip({ label, selected, onPress }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.sand },
+  screen: { flex: 1, backgroundColor: colors.bone },
   content: { padding: space.lg, gap: space.md },
   title: { fontSize: 26, fontWeight: "700", color: colors.dark },
-  subtitle: { fontSize: 15, color: colors.coralDeep, fontWeight: "600", marginTop: space.xs },
+  subtitle: { fontSize: 15, color: colors.vermilionDeep, fontWeight: "600", marginTop: space.xs },
   card: { backgroundColor: colors.white, borderRadius: radius.lg, padding: space.lg, gap: space.md },
   sectionTitle: { fontSize: 13, fontWeight: "700", color: colors.muted, textTransform: "uppercase", letterSpacing: 0.5 },
   priceRow: { flexDirection: "row", justifyContent: "space-between" },
@@ -208,6 +208,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.white,
   },
-  chipSelected: { backgroundColor: colors.coralDeep, borderColor: colors.coralDeep },
+  chipSelected: { backgroundColor: colors.vermilionDeep, borderColor: colors.vermilionDeep },
   chipLabel: { fontSize: 14, fontWeight: "600", color: colors.dark },
 });

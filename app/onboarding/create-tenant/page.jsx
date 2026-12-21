@@ -207,7 +207,7 @@ function CreateTenant() {
         <button
           type="button"
           onClick={handleBackToHome}
-          className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm text-brand-dark/60 hover:bg-brand-dark/5 hover:text-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
+          className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm text-brand-dark/60 hover:bg-brand-dark/5 hover:text-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion"
         >
           <LogOut className="h-4 w-4" />
           {t("notReady")}
@@ -234,7 +234,7 @@ function CreateTenant() {
             <button
               type="button"
               onClick={() => setStaffDialogOpen(true)}
-              className="rounded font-medium text-brand-coral-deep underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral focus-visible:ring-offset-2"
+              className="rounded font-medium text-brand-vermilion-deep underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion focus-visible:ring-offset-2"
             >
               {t("staffLink")}
             </button>
@@ -346,8 +346,8 @@ function CreateTenant() {
             {!trialUsed && (
               <div className="mt-6">
                 {startingTrial && (
-                  <div className="rounded-lg border-2 border-brand-coral bg-brand-sand/40 p-5">
-                    <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-brand-coral-deep">
+                  <div className="rounded-lg border-2 border-brand-vermilion bg-brand-bone/40 p-5">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-brand-vermilion-deep">
                       <Sparkles className="h-3.5 w-3.5" />
                       {t("trial.free", { days: TRIAL_DAYS })}
                     </p>
@@ -378,7 +378,7 @@ function CreateTenant() {
                           className="flex items-start gap-1.5 text-sm text-brand-dark/80"
                         >
                           <Check
-                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-coral-deep"
+                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-vermilion-deep"
                             strokeWidth={2.5}
                           />
                           <span>{feature.label}</span>
@@ -400,7 +400,7 @@ function CreateTenant() {
                         <button
                           type="button"
                           onClick={() => setShowCodeInput(true)}
-                          className="rounded text-sm font-medium text-brand-coral-deep underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
+                          className="rounded text-sm font-medium text-brand-vermilion-deep underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion"
                         >
                           {t("trial.codePrompt")}
                         </button>
@@ -452,9 +452,9 @@ function CreateTenant() {
                             aria-checked={selected}
                             onClick={() => field.onChange(plan.value)}
                             className={cn(
-                              "flex flex-col rounded-lg border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral focus-visible:ring-offset-2",
+                              "flex flex-col rounded-lg border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion focus-visible:ring-offset-2",
                               selected
-                                ? "border-brand-coral ring-2 ring-brand-coral/20"
+                                ? "border-brand-vermilion ring-2 ring-brand-vermilion/20"
                                 : "border-brand-dark/10 hover:border-brand-dark/25"
                             )}
                           >
@@ -466,7 +466,7 @@ function CreateTenant() {
                                 className={cn(
                                   "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border",
                                   selected
-                                    ? "border-brand-coral-deep bg-brand-coral-deep text-white"
+                                    ? "border-brand-vermilion-deep bg-brand-vermilion-deep text-white"
                                     : "border-brand-dark/20"
                                 )}
                               >
@@ -491,7 +491,7 @@ function CreateTenant() {
                                   className="flex items-start gap-1.5 text-xs text-brand-dark/70"
                                 >
                                   <Check
-                                    className="mt-0.5 h-3 w-3 shrink-0 text-brand-coral-deep"
+                                    className="mt-0.5 h-3 w-3 shrink-0 text-brand-vermilion-deep"
                                     strokeWidth={2.5}
                                   />
                                   <span>{feature}</span>

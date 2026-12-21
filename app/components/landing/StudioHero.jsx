@@ -16,7 +16,7 @@ import {
 } from "./studio/scene.mjs";
 
 // The landing page's opening picture: an isometric model studio where one
-// person (a wooden mannequin, in coral) scans their pass at the check-in
+// person (a wooden mannequin, in vermilion) scans their pass at the check-in
 // kiosk, then takes each class in turn (salsa, yoga, pilates, weights),
 // fading out of one station and into the next. The buttons jump to a step;
 // pause stops it.
@@ -151,10 +151,10 @@ export default function StudioHero({ className }) {
               aria-pressed={step === name}
               onClick={() => jump(name)}
               className={cn(
-                "rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-sand focus-visible:ring-offset-2 focus-visible:ring-offset-brand-teal",
+                "rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-bone focus-visible:ring-offset-2 focus-visible:ring-offset-brand-green",
                 step === name
-                  ? "border-brand-coral bg-brand-coral text-brand-dark"
-                  : "border-brand-sand/30 text-brand-sand/85 hover:border-brand-sand/60 hover:text-brand-sand",
+                  ? "border-brand-vermilion-deep bg-brand-vermilion-deep text-white"
+                  : "border-brand-bone/30 text-brand-bone/85 hover:border-brand-bone/60 hover:text-brand-bone",
               )}
             >
               {t(`steps.${name}`)}
@@ -165,7 +165,7 @@ export default function StudioHero({ className }) {
           type="button"
           onClick={() => setPaused((p) => !p)}
           aria-pressed={paused}
-          className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-full border border-brand-sand/30 text-brand-sand/85 hover:border-brand-sand/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-sand"
+          className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-full border border-brand-bone/30 text-brand-bone/85 hover:border-brand-bone/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-bone"
         >
           {paused ? (
             <Play className="h-3.5 w-3.5" aria-hidden="true" />

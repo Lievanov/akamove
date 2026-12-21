@@ -195,9 +195,9 @@ const DashboardNavbar = () => {
                 data-tour={`nav-${tab.path.split("/")[2] ?? "main"}`}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "mx-1 mb-1 flex w-[calc(100%-8px)] items-center justify-between rounded-md px-3 py-2 text-left text-sm touch:py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral focus-visible:ring-offset-1",
+                  "mx-1 mb-1 flex w-[calc(100%-8px)] items-center justify-between rounded-md px-3 py-2 text-left text-sm touch:py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion focus-visible:ring-offset-1",
                   isActive
-                    ? "bg-brand-coral-deep font-medium text-white"
+                    ? "bg-brand-vermilion-deep font-medium text-white"
                     : "text-brand-dark hover:bg-brand-dark/5"
                 )}
               >
@@ -231,9 +231,9 @@ const DashboardNavbar = () => {
                 setMenuOpen(false);
                 setAddNoteOpen(true);
               }}
-              className="flex w-full items-center gap-2 rounded-md border border-brand-dark/15 px-3 py-2 text-sm font-medium touch:py-3 text-brand-dark hover:bg-brand-dark/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
+              className="flex w-full items-center gap-2 rounded-md border border-brand-dark/15 px-3 py-2 text-sm font-medium touch:py-3 text-brand-dark hover:bg-brand-dark/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion"
             >
-              <FilePlus2 className="h-4 w-4 text-brand-coral-deep" />
+              <FilePlus2 className="h-4 w-4 text-brand-vermilion-deep" />
               {t("addNote")}
             </button>
           </div>
@@ -257,7 +257,7 @@ const DashboardNavbar = () => {
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-brand-dark/70 touch:py-3 hover:bg-brand-dark/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
+          className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-brand-dark/70 touch:py-3 hover:bg-brand-dark/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion"
         >
           <LogOut className="h-4 w-4" />
           {t("logOut")}
@@ -294,7 +294,7 @@ const DashboardNavbar = () => {
         </RadixDialog.Trigger>
         <Link
           href="/dashboard"
-          className="flex items-center gap-2 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
+          className="flex items-center gap-2 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion"
         >
           <Wordmark size="md" />
         </Link>

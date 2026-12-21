@@ -1,8 +1,8 @@
 import { cn } from "@/app/components/ui/utils/cn";
 
 // RitmoPass's typographic wordmark (no drawn logo yet, DESIGN.md): the
-// name in Public Sans 800, "Pass" in coral. On teal or ink use
-// tone="onDark" (coral text fails contrast there, so both halves go sand).
+// name in Public Sans 800, "Pass" in vermilion. On green or ink use
+// tone="onDark" (vermilion text fails contrast there, so both halves go bone).
 const SIZES = {
   sm: "text-sm",
   md: "text-lg",
@@ -16,12 +16,12 @@ export function Wordmark({ size = "md", tone = "default", className }) {
       className={cn(
         "font-display font-extrabold leading-none tracking-[-0.02em]",
         SIZES[size],
-        tone === "onDark" ? "text-brand-sand" : "text-brand-dark",
+        tone === "onDark" ? "text-brand-bone" : "text-brand-dark",
         className
       )}
     >
       Ritmo
-      <span className={tone === "onDark" ? "text-brand-sand/75" : "text-brand-coral-deep"}>Pass</span>
+      <span className={tone === "onDark" ? "text-brand-bone/75" : "text-brand-vermilion-deep"}>Pass</span>
     </span>
   );
 }
@@ -33,7 +33,7 @@ export function Monogram({ size = 32, className }) {
       aria-hidden="true"
       style={{ width: size, height: size, fontSize: size * 0.6 }}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-[28%] bg-brand-teal font-display font-extrabold leading-none text-brand-sand",
+        "inline-flex shrink-0 items-center justify-center rounded-[28%] bg-brand-green font-display font-extrabold leading-none text-brand-bone",
         className
       )}
     >

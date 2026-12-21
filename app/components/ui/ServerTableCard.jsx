@@ -62,7 +62,7 @@ function ServerTableCard({
             retry: (chunks) => (
               <button
                 type="button"
-                className="rounded font-semibold underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
+                className="rounded font-semibold underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion"
                 onClick={table.refresh}
               >
                 {chunks}
@@ -113,6 +113,6 @@ function ServerTableCard({
 
 // Shared link styles for table cells.
 const rowLinkClass =
-  "rounded font-medium text-brand-dark hover:text-brand-coral-deep hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral";
+  "rounded font-medium text-brand-dark hover:text-brand-vermilion-deep hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion";
 
 export { ServerTableCard, rowLinkClass };
