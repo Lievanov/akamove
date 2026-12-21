@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState, useMemo } from "react";
+import { Wordmark } from "@/app/components/brand/Wordmark";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import Image from "next/image";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { LogOut, FilePlus2, MapPin, Building2, Menu, X } from "lucide-react";
 import supabase, { getUser } from "@/lib/supabase/client";
@@ -124,8 +124,7 @@ const DashboardNavbar = () => {
     <>
       {/* Header */}
       <div className="flex items-center gap-2 border-b border-brand-dark/10 px-4 py-3">
-        <Image src="/images/am_logo.png" width={28} height={28} alt="RitmoPass" />
-        <span className="flex-1 text-sm font-semibold text-brand-dark">RitmoPass</span>
+        <span className="flex-1"><Wordmark size="md" /></span>
         {!isDesktop && (
           <RadixDialog.Close aria-label={t("closeMenu")} className={cn(iconButtonClass, "-mr-2")}>
             <X className="h-5 w-5" />
@@ -196,9 +195,9 @@ const DashboardNavbar = () => {
                 data-tour={`nav-${tab.path.split("/")[2] ?? "main"}`}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "mx-1 mb-1 flex w-[calc(100%-8px)] items-center justify-between rounded-md px-3 py-2 text-left text-sm touch:py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink focus-visible:ring-offset-1",
+                  "mx-1 mb-1 flex w-[calc(100%-8px)] items-center justify-between rounded-md px-3 py-2 text-left text-sm touch:py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral focus-visible:ring-offset-1",
                   isActive
-                    ? "bg-brand-pink-deep font-medium text-white"
+                    ? "bg-brand-coral-deep font-medium text-white"
                     : "text-brand-dark hover:bg-brand-dark/5"
                 )}
               >
@@ -232,9 +231,9 @@ const DashboardNavbar = () => {
                 setMenuOpen(false);
                 setAddNoteOpen(true);
               }}
-              className="flex w-full items-center gap-2 rounded-md border border-brand-dark/15 px-3 py-2 text-sm font-medium touch:py-3 text-brand-dark hover:bg-brand-dark/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
+              className="flex w-full items-center gap-2 rounded-md border border-brand-dark/15 px-3 py-2 text-sm font-medium touch:py-3 text-brand-dark hover:bg-brand-dark/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
             >
-              <FilePlus2 className="h-4 w-4 text-brand-pink-deep" />
+              <FilePlus2 className="h-4 w-4 text-brand-coral-deep" />
               {t("addNote")}
             </button>
           </div>
@@ -258,7 +257,7 @@ const DashboardNavbar = () => {
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-brand-dark/70 touch:py-3 hover:bg-brand-dark/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
+          className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-brand-dark/70 touch:py-3 hover:bg-brand-dark/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
         >
           <LogOut className="h-4 w-4" />
           {t("logOut")}
@@ -295,10 +294,9 @@ const DashboardNavbar = () => {
         </RadixDialog.Trigger>
         <Link
           href="/dashboard"
-          className="flex items-center gap-2 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
+          className="flex items-center gap-2 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
         >
-          <Image src="/images/am_logo.png" width={28} height={28} alt="" />
-          <span className="text-sm font-semibold text-brand-dark">RitmoPass</span>
+          <Wordmark size="md" />
         </Link>
         {selectedLocation && (
           <span className="ml-auto mr-2 flex min-w-0 items-center gap-1 text-xs text-brand-dark/60">

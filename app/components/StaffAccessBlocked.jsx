@@ -1,7 +1,7 @@
 "use client";
 import { useTranslations } from "next-intl";
+import { Wordmark } from "@/app/components/brand/Wordmark";
 import { useState } from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Lock, LogOut, RefreshCw } from "lucide-react";
 import supabase from "@/lib/supabase/client";
@@ -36,9 +36,9 @@ function StaffAccessBlocked() {
   };
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-brand-cream/30 px-4 py-10">
+    <main className="flex min-h-dvh items-center justify-center bg-brand-sand/30 px-4 py-10">
       <div className="w-full max-w-md rounded-lg border border-brand-dark/10 bg-white p-6 text-center shadow-sm sm:p-8">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand-cream text-brand-pink-deep">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand-sand text-brand-coral-deep">
           <Lock className="h-5 w-5" aria-hidden="true" />
         </div>
         <h1 className="text-xl font-semibold text-brand-dark">
@@ -77,8 +77,7 @@ function StaffAccessBlocked() {
         </div>
 
         <div className="mt-6 flex items-center justify-center gap-2 border-t border-brand-dark/10 pt-4">
-          <Image src="/images/am_logo.png" width={20} height={20} alt="" />
-          <span className="text-xs text-brand-dark/60">RitmoPass</span>
+          <Wordmark size="sm" />
         </div>
       </div>
     </main>

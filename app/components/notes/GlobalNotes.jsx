@@ -75,7 +75,7 @@ function GlobalNotes({ currentUser, open: controlledOpen, onClose: controlledOnC
     <>
       {!controlled && (
         <IconButton aria-label={t("button")} onClick={handleClickOpen}>
-          <FileText className="h-5 w-5 text-brand-pink-deep" />
+          <FileText className="h-5 w-5 text-brand-coral-deep" />
         </IconButton>
       )}
       <Dialog open={open} onOpenChange={(isOpen) => !isOpen && handleClose()}>

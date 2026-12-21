@@ -86,7 +86,7 @@ function Tour({ open, steps, onClose }) {
         <div className="fixed inset-0 z-[60]" aria-hidden="true">
           {rect ? (
             <div
-              className="pointer-events-none fixed rounded-lg ring-2 ring-brand-pink transition-all duration-200"
+              className="pointer-events-none fixed rounded-lg ring-2 ring-brand-coral transition-all duration-200"
               style={{
                 top: rect.top - SPOTLIGHT_PADDING,
                 left: rect.left - SPOTLIGHT_PADDING,
@@ -118,7 +118,7 @@ function Tour({ open, steps, onClose }) {
             aria-label={step.title}
             className="z-[70] w-80 max-w-[calc(100vw-32px)] rounded-lg bg-white p-5 shadow-xl focus:outline-none"
           >
-            <p className="text-xs font-semibold uppercase tracking-wide text-brand-pink-deep">
+            <p className="text-xs font-semibold uppercase tracking-wide text-brand-coral-deep">
               {t("progress", { step: index + 1, total: activeSteps.length })}
             </p>
             <h2 className="mt-1 text-base font-semibold text-brand-dark">

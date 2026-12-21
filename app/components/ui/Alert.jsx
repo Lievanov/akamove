@@ -14,7 +14,7 @@ const STYLES = {
   success: "bg-success-soft text-success border-success/20",
   error: "bg-danger-soft text-danger border-danger/20",
   warning: "bg-warning-soft text-warning border-warning/25",
-  info: "bg-brand-pink/10 text-brand-dark border-brand-pink/20",
+  info: "bg-brand-coral/10 text-brand-dark border-brand-coral/20",
 };
 
 function Alert({ severity = "info", children, onClose, className }) {
@@ -36,7 +36,7 @@ function Alert({ severity = "info", children, onClose, className }) {
           type="button"
           aria-label={t("dismiss")}
           onClick={onClose}
-          className="shrink-0 rounded p-0.5 hover:bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
+          className="shrink-0 rounded p-0.5 hover:bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
         >
           <X className="h-4 w-4" />
         </button>

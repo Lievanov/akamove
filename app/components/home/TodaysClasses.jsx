@@ -25,7 +25,7 @@ function ClassRow({ item, periodId }) {
       </span>
       <Link
         href={`/dashboard/classes/${item.classId}?periodId=${periodId}`}
-        className="flex min-w-0 flex-1 items-center gap-2 rounded text-sm text-brand-dark hover:text-brand-pink-deep hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
+        className="flex min-w-0 flex-1 items-center gap-2 rounded text-sm text-brand-dark hover:text-brand-coral-deep hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
       >
         <span
           className={cn(

@@ -1821,95 +1821,252 @@
     "startFree": "Empieza gratis",
     "logoAlt": "Logo de RitmoPass",
     "nav": {
-      "features": "Funciones",
+      "features": "Cómo funciona",
       "pricing": "Precios",
       "toggleMenu": "Abrir o cerrar el menú",
       "language": "Idioma",
       "logIn": "Iniciar sesión"
     },
-    "hero": {
-      "title1": "Olvídate de la hoja.",
-      "title2": "Muévete a la nube.",
-      "body": "Estudiantes, clases, pagos y todo lo demás con lo que funciona tu estudio: fuera del portapapeles y en un solo lugar pensado para cómo trabajan de verdad las academias de baile.",
-      "seeInside": "Mira lo que incluye"
+    "opening": {
+      "title": "Pases, <nb>check-in</nb> y pagos para tu estudio.",
+      "body": "Para gimnasios, pilates, yoga, baile y salsa en El Salvador: las clases, entradas y pagos de cada alumno en un solo lugar.",
+      "free": "Gratis hasta 25 estudiantes.",
+      "sampleLabel": "El pase de clases de un alumno en la app de RitmoPass (ejemplo)"
     },
-    "frontDesk": {
-      "label": "Recepción",
-      "heading": "Donde antes vivía la hoja",
-      "description": "Las clases, los pagos y el historial de cada estudiante, en una ficha en lugar de un portapapeles.",
-      "features": {
-        "students": {
-          "title": "Estudiantes",
-          "description": "Lista, clases y datos de contacto en un solo lugar: con buscador en vez de grapas."
-        },
-        "payments": {
-          "title": "Pagos",
-          "description": "Registra pagos por clase y período, aplica créditos y lleva el historial de cada estudiante."
-        }
+    "sample": {
+      "pass": "Pase de 10 clases",
+      "inUse": "En uso",
+      "of": "de 10 clases disponibles",
+      "dates": "Comprado el 1 oct · Vence el 31 dic",
+      "checkIn": "Hacer check-in",
+      "showDesk": "Muestra esto en la recepción",
+      "refreshes": "Este código cambia cada minuto.",
+      "qrAlt": "Código QR de check-in de ejemplo"
+    },
+    "flow": {
+      "heading": "Así entra un alumno",
+      "body": "Sin lista que marcar ni tarjetas que perforar: el pase lleva su propia cuenta.",
+      "show": {
+        "title": "Muestra su código",
+        "body": "El alumno abre su pase en la app y toca Check-in. El código cambia cada minuto."
+      },
+      "scan": {
+        "title": "La recepción lo escanea",
+        "body": "Desde la página de Check-in, con la cámara de la computadora o la tablet de la recepción."
+      },
+      "done": {
+        "title": "La clase se descuenta sola",
+        "body": "RitmoPass anota la entrada y muestra cuántas clases le quedan."
+      },
+      "deskTitle": "Check-in",
+      "deskWho": "Ana López",
+      "deskPass": "Pase de 10 clases",
+      "deskLeft": "Le quedan 6 clases",
+      "deskConfirm": "Confirmar check-in"
+    },
+    "compare": {
+      "heading": "Del cuaderno de la recepción a una sola lista",
+      "before": "Antes: el cuaderno. ¿Pagó este mes? ¿Cuántas clases le quedan?",
+      "after": "Ahora: cada alumno con sus clases, pagos y pase al día.",
+      "cols": {
+        "student": "Estudiante",
+        "class": "Clase",
+        "payment": "Pago",
+        "pass": "Pase"
+      },
+      "paid": "Pagado",
+      "pending": "Pendiente",
+      "classesLeft": "Quedan {count}",
+      "noPass": "—"
+    },
+    "sell": {
+      "heading": "Vende un pase en segundos",
+      "body": "Elige el pase y cómo te pagaron. El saldo del alumno se actualiza al instante.",
+      "sampleNote": "Ejemplo con precios inventados: no se cobra nada.",
+      "student": "Carlos Méndez",
+      "passLabel": "Pase",
+      "methodLabel": "Método de pago",
+      "passOption": "{count} clases · {price}",
+      "preview": "Pase de {count} clases · {price} · {method}",
+      "record": "Registrar pago",
+      "recorded": "Registrado. Carlos ya puede hacer check-in con su pase nuevo.",
+      "reset": "Empezar de nuevo",
+      "unit": "clases disponibles"
+    },
+    "history": {
+      "heading": "Cada clase, anotada",
+      "body": "Si alguien pregunta, ahí está: qué día vino, a qué clase y cuántas le quedan. Una entrada anotada por error se corrige o se deshace.",
+      "before": "Antes",
+      "now": "Ahora",
+      "classes": "{count} clases",
+      "entries": {
+        "a": "lun, 12 oct · 6:02 p. m. · Salsa nivel 2 · Sede Escalón",
+        "b": "jue, 8 oct · 6:05 p. m. · Salsa nivel 2 · Sede Escalón",
+        "c": "lun, 5 oct · 5:58 p. m. · Salsa nivel 2 · Sede Santa Tecla"
       }
     },
-    "floor": {
-      "label": "El salón",
-      "heading": "Cada clase, cada nivel, en orden",
-      "description": "Las clases tienen niveles y se ordenan por tipo. Los períodos guardan el horario, las sedes y los precios que sostienen todo lo demás.",
+    "kinds": {
+      "heading": "Para cualquier tipo de estudio",
+      "body": "Fuerza en la mañana, salsa en la noche: clases, niveles y horarios funcionan igual.",
+      "sampleLabel": "Semana de ejemplo",
+      "tabs": {
+        "gym": "Gimnasio",
+        "pilates": "Pilates",
+        "yoga": "Yoga",
+        "dance": "Baile",
+        "salsa": "Salsa"
+      },
+      "level": "Nivel {level}",
       "features": {
         "classes": {
-          "title": "Clases",
-          "description": "Tipos de clase y niveles, ordenados como de verdad los enseña tu estudio."
+          "title": "Clases y niveles",
+          "body": "Ordenados como los enseñas."
         },
-        "periods": {
-          "title": "Períodos",
-          "description": "Cada ciclo tiene su propio horario por sede, para que el martes de una sede no choque con el de otra."
-        }
-      }
-    },
-    "office": {
-      "label": "La oficina",
-      "heading": "Los números, sin la hoja de cálculo",
-      "description": "Un solo reporte de ingresos por período entre clases, clases privadas y eventos. Y tú decides quién puede verlo.",
-      "features": {
-        "reporting": {
-          "title": "Reportes",
-          "description": "Ingresos del período por rango de fechas, de clases, clases privadas y eventos a la vez."
+        "locations": {
+          "title": "Horarios por sede",
+          "body": "Cada sede con su propio horario en cada período."
         },
-        "roles": {
-          "title": "Roles",
-          "description": "El personal de recepción tiene las herramientas del día a día. Los dueños se quedan con la configuración de dinero y el equipo del estudio."
-        }
-      }
-    },
-    "greenRoom": {
-      "label": "Camerino",
-      "heading": "Todo lo demás con lo que funciona tu estudio",
-      "description": "Clases privadas, eventos, sedes, instructores y notas: lo que no cabe en un horario semanal.",
-      "features": {
-        "events": {
-          "title": "Eventos",
-          "description": "Precio del día y precio anticipado, aparte de los pagos de las clases."
+        "passes": {
+          "title": "Pases de clases",
+          "body": "Paquetes de clases con vencimiento, descontados en cada check-in."
         },
         "privateLessons": {
           "title": "Clases privadas",
-          "description": "Se venden en paquetes y se usan una a una, aparte del horario de clases."
+          "body": "Se venden en paquetes y se usan una a una."
         },
-        "locations": {
-          "title": "Sedes",
-          "description": "Cada sede tiene su propio horario de clases por período."
+        "events": {
+          "title": "Eventos",
+          "body": "Precio anticipado y precio del día."
         },
-        "instructorsNotes": {
-          "title": "Instructores y notas",
-          "description": "Instructores asignados a cada clase, y notas sobre un estudiante sin salir de su página."
+        "reports": {
+          "title": "Reportes",
+          "body": "Ingresos del período por clases, clases privadas y eventos."
+        },
+        "roles": {
+          "title": "Roles",
+          "body": "La recepción tiene lo del día a día; los dueños, la configuración de dinero."
+        }
+      },
+      "rows": {
+        "gym": {
+          "a": {
+            "name": "Entrenamiento funcional",
+            "when": "lun, mié, vie · 6:00 a. m."
+          },
+          "b": {
+            "name": "HIIT",
+            "when": "mar, jue · 6:30 p. m."
+          },
+          "c": {
+            "name": "Fuerza",
+            "when": "sáb · 8:00 a. m."
+          }
+        },
+        "pilates": {
+          "a": {
+            "name": "Pilates mat",
+            "when": "lun, mié · 7:00 a. m."
+          },
+          "b": {
+            "name": "Reformer",
+            "when": "mar, jue · 5:30 p. m."
+          },
+          "c": {
+            "name": "Pilates suave",
+            "when": "sáb · 9:00 a. m."
+          }
+        },
+        "yoga": {
+          "a": {
+            "name": "Vinyasa",
+            "when": "lun, mié, vie · 6:00 p. m."
+          },
+          "b": {
+            "name": "Hatha",
+            "when": "mar · 7:00 a. m."
+          },
+          "c": {
+            "name": "Yoga restaurativo",
+            "when": "dom · 9:00 a. m."
+          }
+        },
+        "dance": {
+          "a": {
+            "name": "Baile urbano",
+            "when": "mar, jue · 7:00 p. m."
+          },
+          "b": {
+            "name": "Contemporáneo",
+            "when": "lun · 6:00 p. m."
+          },
+          "c": {
+            "name": "Bachata",
+            "when": "mié · 8:00 p. m."
+          }
+        },
+        "salsa": {
+          "a": {
+            "name": "Salsa en línea",
+            "when": "lun, jue · 7:00 p. m."
+          },
+          "b": {
+            "name": "Casino",
+            "when": "mar · 7:30 p. m."
+          },
+          "c": {
+            "name": "Salsa básica",
+            "when": "sáb · 10:00 a. m."
+          }
+        }
+      }
+    },
+    "edge": {
+      "heading": "Cuando ya no quedan clases",
+      "body": "Sin un pase con clases disponibles, la app no genera el código. La recepción le vende uno nuevo y el alumno entra a su clase.",
+      "phone": "No tienes un pase con clases disponibles en este estudio. Pregunta en la recepción por uno nuevo.",
+      "sellNew": "Vender pase nuevo",
+      "sold": "Listo: le quedan 12 clases."
+    },
+    "schedule": {
+      "heading": "Tu horario, a la vista de todos",
+      "body": "El horario y los precios de tu estudio son públicos en la app de RitmoPass, con o sin cuenta.",
+      "sampleLabel": "Horario de ejemplo",
+      "prices": "Precios",
+      "allLocations": "Todas las sedes",
+      "priceRow": "{count} clases",
+      "days": {
+        "mon": "Lunes",
+        "wed": "Miércoles"
+      },
+      "rows": {
+        "a": {
+          "time": "6:00 p. m.",
+          "name": "Salsa básica",
+          "meta": "Nivel 1 · Escalón"
+        },
+        "b": {
+          "time": "7:00 p. m.",
+          "name": "Salsa en línea",
+          "meta": "Nivel 2 · Escalón"
+        },
+        "c": {
+          "time": "7:30 p. m.",
+          "name": "Casino",
+          "meta": "Nivel 1 · Santa Tecla"
         }
       }
     },
     "pricing": {
       "label": "Precios",
       "heading": "Precios según tus estudiantes, no a ojo",
-      "body": "Empieza gratis. Crece hacia lo que tu estudio de verdad necesita. Sin contratos largos: cancela cuando quieras.",
+      "body": "Empieza gratis. Paga mes a mes o por año con Wompi, sin contratos largos.",
       "billedYearly": "{amount} facturado anualmente"
     },
     "closing": {
-      "body": "Gratis para estudios de hasta 25 estudiantes. Sin portapapeles.",
-      "footer": "© {year} RitmoPass. Hecho con cariño para cada clase."
+      "title": "Que entren. Nosotros llevamos la cuenta.",
+      "body": "Gratis para estudios de hasta 25 estudiantes.",
+      "footer": "© {year} RitmoPass.",
+      "deleteAccount": "Eliminar una cuenta"
     }
   },
   "deleteAccount": {

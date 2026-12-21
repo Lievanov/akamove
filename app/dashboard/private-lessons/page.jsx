@@ -47,7 +47,7 @@ const fetchLessons = async ({ from, to, search }) => {
 function Spinner() {
   const t = useTranslations("privateLessons");
   return (
-    <div className="h-5 w-5 animate-spin rounded-full border-2 border-brand-dark/20 border-t-brand-pink motion-reduce:animate-none" role="status" aria-label={t("loadingHistory")} />
+    <div className="h-5 w-5 animate-spin rounded-full border-2 border-brand-dark/20 border-t-brand-coral motion-reduce:animate-none" role="status" aria-label={t("loadingHistory")} />
   );
 }
 

@@ -281,10 +281,10 @@ function ResendLink({ state, onResend }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.cream },
+  safe: { flex: 1, backgroundColor: colors.sand },
   scroll: { flexGrow: 1, justifyContent: "center", padding: space.lg },
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: space.lg },
-  brand: { fontSize: 18, fontWeight: "700", color: colors.pinkDeep },
+  brand: { fontSize: 18, fontWeight: "700", color: colors.coralDeep },
   title: { fontSize: 28, fontWeight: "700", color: colors.dark },
   subtitle: { fontSize: 16, lineHeight: 22, color: colors.muted, marginTop: space.sm },
   form: { gap: space.md, marginTop: space.lg },

@@ -17,7 +17,7 @@ function CheckboxCore({ checked, onCheckedChange, disabled, label, className }) 
         checked={!!checked}
         onCheckedChange={onCheckedChange}
         disabled={disabled}
-        className="flex h-4 w-4 items-center justify-center rounded border border-brand-dark/30 bg-white data-[state=checked]:border-brand-pink data-[state=checked]:bg-brand-pink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
+        className="flex h-4 w-4 items-center justify-center rounded border border-brand-dark/30 bg-white data-[state=checked]:border-brand-coral data-[state=checked]:bg-brand-coral focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
       >
         <RadixCheckbox.Indicator>
           <Check className="h-3 w-3 text-white" />

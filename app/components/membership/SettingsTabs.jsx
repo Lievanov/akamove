@@ -30,9 +30,9 @@ function SettingsTabs() {
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "inline-flex items-center border-b-2 px-3 py-2.5 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink touch:py-3",
+                  "inline-flex items-center border-b-2 px-3 py-2.5 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral touch:py-3",
                   active
-                    ? "border-brand-pink text-brand-dark"
+                    ? "border-brand-coral text-brand-dark"
                     : "border-transparent text-brand-dark/60 hover:text-brand-dark"
                 )}
               >

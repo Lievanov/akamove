@@ -36,7 +36,7 @@ function DrawerContent({ title, description, className, children, ...props }) {
           <RadixDialog.Close asChild>
             <button
               aria-label={t("close")}
-              className="rounded-full p-1 text-brand-dark/60 hover:bg-brand-dark/10 hover:text-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
+              className="rounded-full p-1 text-brand-dark/60 hover:bg-brand-dark/10 hover:text-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
             >
               <X className="h-4 w-4" />
             </button>

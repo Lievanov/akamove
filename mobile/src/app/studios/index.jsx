@@ -55,7 +55,7 @@ export default function Studios() {
             clearButtonMode="while-editing"
           />
           {error ? <Notice>{t(error)}</Notice> : null}
-          {studios === null && !error ? <ActivityIndicator color={colors.pinkDeep} /> : null}
+          {studios === null && !error ? <ActivityIndicator color={colors.coralDeep} /> : null}
         </View>
       }
       ListEmptyComponent={
@@ -82,11 +82,11 @@ export default function Studios() {
 }
 
 const styles = StyleSheet.create({
-  list: { flex: 1, backgroundColor: colors.cream },
+  list: { flex: 1, backgroundColor: colors.sand },
   content: { padding: space.lg, gap: space.md },
   card: { backgroundColor: colors.white, borderRadius: radius.lg, padding: space.lg, gap: space.xs },
   name: { fontSize: 18, fontWeight: "700", color: colors.dark },
   meta: { fontSize: 15, color: colors.muted },
-  period: { fontSize: 14, color: colors.pinkDeep, fontWeight: "600", marginTop: space.xs },
+  period: { fontSize: 14, color: colors.coralDeep, fontWeight: "600", marginTop: space.xs },
   empty: { fontSize: 15, color: colors.muted, textAlign: "center", marginTop: space.lg },
 });

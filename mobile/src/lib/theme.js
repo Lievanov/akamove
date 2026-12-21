@@ -1,18 +1,20 @@
-// Brand tokens, mirrored from the web app's tailwind.config.js.
+// Brand tokens, mirrored from the web app's tailwind.config.js
+// (RitmoPass "Pacífico": teal, coral, sand).
 export const colors = {
-  pink: "#E8195E",
-  // Use for filled controls with labels and small pink text (WCAG AA).
-  pinkDeep: "#D71656",
-  pinkDeeper: "#C21350",
-  dark: "#1B0E1E",
-  cream: "#F7E7E2",
+  teal: "#0E5B63",
+  coral: "#E8673F",
+  // Use for filled controls with labels and small coral text (WCAG AA).
+  coralDeep: "#C24A26",
+  coralDeeper: "#A83E1F",
+  dark: "#0B2A2F",
+  sand: "#F5EEE4",
   white: "#FFFFFF",
-  muted: "#6B5E6E",
-  border: "#E3D6DA",
+  muted: "#55686B",
+  border: "#DCE3E2",
   success: "#1F7A4D",
   successSoft: "#E6F3EB",
-  danger: "#B42318",
-  dangerSoft: "#FCEBE8",
+  danger: "#A51D4A",
+  dangerSoft: "#FBE8EE",
 };
 
 export const radius = { md: 10, lg: 16 };

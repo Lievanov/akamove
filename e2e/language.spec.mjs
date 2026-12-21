@@ -56,16 +56,16 @@ test("onboarding: El Salvador is the country, the US is not offered yet", async 
 
 test("signed out, the EN/ES switch changes the site and is remembered", async ({ page }) => {
   await page.goto(`${EN}/`);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Forget the sheet.");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Class passes, check-in and payments");
   await page.getByRole("button", { name: "Español" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Olvídate de la hoja.");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Pases, check-in y pagos");
   await page.reload();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Olvídate de la hoja.");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Pases, check-in y pagos");
   await page.goto(`${EN}/delete-account`);
   await expect(page.getByRole("heading", { name: "Eliminar tu cuenta" })).toBeVisible();
   await page.goto(`${EN}/`);
   await page.getByRole("button", { name: "English" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Forget the sheet.");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Class passes, check-in and payments");
 });
 
 test("onboarding: an El Salvador studio run in English, kept on another device", async ({ page, browser }) => {

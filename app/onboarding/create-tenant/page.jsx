@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Wordmark } from "@/app/components/brand/Wordmark";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import { useForm, Controller } from "react-hook-form";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, LogOut, Sparkles } from "lucide-react";
@@ -202,13 +202,12 @@ function CreateTenant() {
     <div className="flex min-h-screen flex-col">
       <header className="flex items-center justify-between border-b border-brand-dark/10 bg-white px-4 py-3 sm:px-6">
         <div className="flex items-center gap-2">
-          <Image src="/images/am_logo.png" width={28} height={28} alt="RitmoPass" />
-          <span className="text-sm font-semibold text-brand-dark">RitmoPass</span>
+          <Wordmark size="md" />
         </div>
         <button
           type="button"
           onClick={handleBackToHome}
-          className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm text-brand-dark/60 hover:bg-brand-dark/5 hover:text-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
+          className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm text-brand-dark/60 hover:bg-brand-dark/5 hover:text-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
         >
           <LogOut className="h-4 w-4" />
           {t("notReady")}
@@ -235,7 +234,7 @@ function CreateTenant() {
             <button
               type="button"
               onClick={() => setStaffDialogOpen(true)}
-              className="rounded font-medium text-brand-pink-deep underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink focus-visible:ring-offset-2"
+              className="rounded font-medium text-brand-coral-deep underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral focus-visible:ring-offset-2"
             >
               {t("staffLink")}
             </button>
@@ -347,8 +346,8 @@ function CreateTenant() {
             {!trialUsed && (
               <div className="mt-6">
                 {startingTrial && (
-                  <div className="rounded-lg border-2 border-brand-pink bg-brand-cream/40 p-5">
-                    <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-brand-pink-deep">
+                  <div className="rounded-lg border-2 border-brand-coral bg-brand-sand/40 p-5">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-brand-coral-deep">
                       <Sparkles className="h-3.5 w-3.5" />
                       {t("trial.free", { days: TRIAL_DAYS })}
                     </p>
@@ -379,7 +378,7 @@ function CreateTenant() {
                           className="flex items-start gap-1.5 text-sm text-brand-dark/80"
                         >
                           <Check
-                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-pink-deep"
+                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-coral-deep"
                             strokeWidth={2.5}
                           />
                           <span>{feature.label}</span>
@@ -401,7 +400,7 @@ function CreateTenant() {
                         <button
                           type="button"
                           onClick={() => setShowCodeInput(true)}
-                          className="rounded text-sm font-medium text-brand-pink-deep underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
+                          className="rounded text-sm font-medium text-brand-coral-deep underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
                         >
                           {t("trial.codePrompt")}
                         </button>
@@ -453,9 +452,9 @@ function CreateTenant() {
                             aria-checked={selected}
                             onClick={() => field.onChange(plan.value)}
                             className={cn(
-                              "flex flex-col rounded-lg border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink focus-visible:ring-offset-2",
+                              "flex flex-col rounded-lg border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral focus-visible:ring-offset-2",
                               selected
-                                ? "border-brand-pink ring-2 ring-brand-pink/20"
+                                ? "border-brand-coral ring-2 ring-brand-coral/20"
                                 : "border-brand-dark/10 hover:border-brand-dark/25"
                             )}
                           >
@@ -467,7 +466,7 @@ function CreateTenant() {
                                 className={cn(
                                   "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border",
                                   selected
-                                    ? "border-brand-pink-deep bg-brand-pink-deep text-white"
+                                    ? "border-brand-coral-deep bg-brand-coral-deep text-white"
                                     : "border-brand-dark/20"
                                 )}
                               >
@@ -492,7 +491,7 @@ function CreateTenant() {
                                   className="flex items-start gap-1.5 text-xs text-brand-dark/70"
                                 >
                                   <Check
-                                    className="mt-0.5 h-3 w-3 shrink-0 text-brand-pink-deep"
+                                    className="mt-0.5 h-3 w-3 shrink-0 text-brand-coral-deep"
                                     strokeWidth={2.5}
                                   />
                                   <span>{feature}</span>

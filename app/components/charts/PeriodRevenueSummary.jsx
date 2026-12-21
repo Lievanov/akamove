@@ -10,8 +10,8 @@ const SummaryRow = ({ label, amount, selected, onClick, formatMoney }) => (
     onClick={onClick}
     aria-pressed={!!selected}
     className={cn(
-      "flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left hover:bg-brand-dark/5 touch:py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink",
-      selected && "bg-brand-pink/10"
+      "flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left hover:bg-brand-dark/5 touch:py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral",
+      selected && "bg-brand-coral/10"
     )}
   >
     <span className="text-sm text-brand-dark">{label}</span>

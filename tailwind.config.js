@@ -10,23 +10,29 @@ module.exports = {
       },
       colors: {
         brand: {
-          pink: "#E8195E",
-          // Signal Pink nudged darker so white text on it — and pink text
-          // on white — clears WCAG AA (5.1:1 vs 4.4:1). Use for filled
-          // controls with labels and for small pink text.
-          "pink-deep": "#D71656",
-          "pink-deeper": "#C21350",
-          dark: "#1B0E1E",
-          cream: "#F7E7E2",
+          // RitmoPass "Pacífico" (2026-12-21, DESIGN.md): three colors.
+          // Teal is the brand's own surface (public site sections, the
+          // wordmark); coral is the action (buttons, focus, active state);
+          // sand is the warm paper ground. `dark` is the ink, teal darkened
+          // to near-black.
+          teal: "#0E5B63",
+          "teal-deep": "#0A464D",
+          // Coral for large shapes and fills without text. With white text
+          // or as small text use coral-deep (4.9:1 on white).
+          coral: "#E8673F",
+          "coral-deep": "#C24A26",
+          "coral-deeper": "#A83E1F",
+          dark: "#0B2A2F",
+          sand: "#F5EEE4",
         },
         // Status colors: only for success / warning / danger feedback,
         // never decoration. Warm, slightly desaturated so they sit with the
-        // brand palette; danger is a deep brick red so it never reads as
-        // brand pink. DEFAULT is the ink (≥4.5:1 on white and on `soft`),
+        // brand palette; danger is a raspberry red so it never reads as
+        // brand coral. DEFAULT is the ink (≥4.5:1 on white and on `soft`),
         // `soft` the tinted fill.
         success: { DEFAULT: "#1F7A4D", soft: "#E6F3EB" },
         warning: { DEFAULT: "#8F5300", soft: "#FCF0DC" },
-        danger: { DEFAULT: "#B42318", soft: "#FCEBE8" },
+        danger: { DEFAULT: "#A51D4A", soft: "#FBE8EE" },
         // Categorical colors for telling class types apart (ClassChips).
         // Soft fill + dark ink pairs at matched lightness; data only.
         category: {
@@ -42,7 +48,7 @@ module.exports = {
       },
       fontFamily: {
         sans: ["var(--font-sans)"],
-        display: ["var(--font-display)"],
+        display: ["var(--font-sans)"],
       },
     },
   },

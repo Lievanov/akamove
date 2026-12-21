@@ -8,9 +8,9 @@ import { colors, radius, space } from "../lib/theme";
 
 const STATUS_COLORS = {
   in_use: { color: colors.success, backgroundColor: colors.successSoft },
-  queued: { color: colors.dark, backgroundColor: colors.cream },
+  queued: { color: colors.dark, backgroundColor: colors.sand },
   expired: { color: colors.danger, backgroundColor: colors.dangerSoft },
-  used_up: { color: colors.muted, backgroundColor: colors.cream },
+  used_up: { color: colors.muted, backgroundColor: colors.sand },
 };
 
 // One punch pass: balance, status and dates. With `showHistory`, its
@@ -105,13 +105,13 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   balanceRow: { flexDirection: "row", alignItems: "baseline", gap: space.sm },
-  remaining: { fontSize: 36, fontWeight: "800", color: colors.pinkDeep },
+  remaining: { fontSize: 36, fontWeight: "800", color: colors.coralDeep },
   balanceText: { fontSize: 15, color: colors.muted },
-  track: { height: 8, borderRadius: 4, backgroundColor: colors.cream, overflow: "hidden" },
-  fill: { height: "100%", borderRadius: 4, backgroundColor: colors.pinkDeep },
+  track: { height: 8, borderRadius: 4, backgroundColor: colors.sand, overflow: "hidden" },
+  fill: { height: "100%", borderRadius: 4, backgroundColor: colors.coralDeep },
   meta: { fontSize: 14, color: colors.muted },
   toggle: { minHeight: 40, justifyContent: "center" },
-  toggleText: { fontSize: 15, fontWeight: "600", color: colors.pinkDeep },
+  toggleText: { fontSize: 15, fontWeight: "600", color: colors.coralDeep },
   entry: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: space.sm, gap: 2 },
   entryDate: { fontSize: 15, fontWeight: "600", color: colors.dark },
 });

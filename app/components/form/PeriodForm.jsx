@@ -42,7 +42,7 @@ const SectionHeader = ({ children }) => (
 );
 
 const InlineLink = ({ href, children }) => (
-  <Link href={href} className="font-medium text-brand-pink-deep underline-offset-2 hover:underline">
+  <Link href={href} className="font-medium text-brand-coral-deep underline-offset-2 hover:underline">
     {children}
   </Link>
 );
@@ -189,7 +189,7 @@ const PeriodForm = ({
                     {PERIOD_CLASSES_OPTIONS.map((option) => (
                       <label
                         key={option.value}
-                        className="flex cursor-pointer items-center gap-2 rounded-md border border-brand-dark/10 px-3 py-2 text-sm text-brand-dark has-[:checked]:border-brand-pink has-[:checked]:bg-brand-pink/5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-pink"
+                        className="flex cursor-pointer items-center gap-2 rounded-md border border-brand-dark/10 px-3 py-2 text-sm text-brand-dark has-[:checked]:border-brand-coral has-[:checked]:bg-brand-coral/5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-coral"
                       >
                         <input
                           type="radio"
@@ -197,7 +197,7 @@ const PeriodForm = ({
                           value={option.value}
                           checked={classesMode === option.value}
                           onChange={() => changeClassesMode(option.value)}
-                          className="accent-brand-pink focus:outline-none"
+                          className="accent-brand-coral focus:outline-none"
                         />
                         {tModes(option.value)}
                       </label>
@@ -325,7 +325,7 @@ const PeriodForm = ({
                             {(schedule[loc.id] ?? []).map((slot, idx) => (
                               <div
                                 key={idx}
-                                className="grid grid-cols-2 gap-2 rounded-md border border-brand-dark/10 px-2 py-2 hover:border-brand-pink/40 sm:flex sm:items-center"
+                                className="grid grid-cols-2 gap-2 rounded-md border border-brand-dark/10 px-2 py-2 hover:border-brand-coral/40 sm:flex sm:items-center"
                               >
                                 <div className="sm:w-36 sm:shrink-0">
                                   <Select

@@ -15,7 +15,7 @@ Both roles log in via Google OAuth (Supabase Auth) and work from this dashboard 
 
 ## Product Purpose
 
-RitmoPass is a platform for dance studios: managing classes, private lessons, students, payments, and events. This dashboard is the studio-side management tool — admins and staff use it to run the studio's day-to-day operations (enroll/track students, schedule classes per period and location, record payments and credits, manage instructors, run one-off private lessons, host events with day-of vs. advance pricing, and see revenue/attendance reports).
+RitmoPass is a platform for gyms, pilates, yoga, dance and salsa studios (El Salvador first): managing classes, private lessons, students, payments, and events. This dashboard is the studio-side management tool — admins and staff use it to run the studio's day-to-day operations (enroll/track students, schedule classes per period and location, record payments and credits, manage instructors, run one-off private lessons, host events with day-of vs. advance pricing, and see revenue/attendance reports).
 
 ## Positioning
 
@@ -40,13 +40,13 @@ Purpose-built for dance studios specifically (not a generic scheduling/CRM tool)
 
 ## Brand Commitments
 
-- Name: **RitmoPass** (renamed from aka Move on 2026-12-21). Logo asset at `public/images/am_logo.png` is still the old aka Move mark (dark aubergine circle, pink "aka" and cream "Move" wordmarks): it needs a RitmoPass replacement.
-- Body font: Source Sans 3. Display/logo-adjacent font: Fraunces (not for body copy or form UI).
-- Brand colors (estimated from the logo, defined as Tailwind tokens `brand.pink` `#E8195E`, `brand.dark` `#1B0E1E`, `brand.cream` `#F7E7E2`) — worth a real color-picker check against the logo if pixel-accurate brand color ever matters.
+- Name: **RitmoPass** (renamed from aka Move on 2026-12-21). No drawn logo yet: a typographic wordmark stands in (`app/components/brand/Wordmark.jsx`, see DESIGN.md).
+- Font: Public Sans for body and headlines.
+- Brand colors ("Pacífico", 2026-12-21): `brand.teal` `#0E5B63`, `brand.coral` `#E8673F` (with text: `coral-deep` `#C24A26`), `brand.sand` `#F5EEE4`, ink `brand.dark` `#0B2A2F`. Public Sans for all type.
 
 ## Evidence on Hand
 
-- Logo: `public/images/am_logo.png`.
+- Logo: none yet (wordmark + `app/icon.svg` monogram).
 - No customer testimonials, case studies, press, or marketing copy on hand — this is an internal operations dashboard, not a marketing surface.
 
 ## Product Principles

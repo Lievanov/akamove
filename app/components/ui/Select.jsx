@@ -26,7 +26,7 @@ function SelectCore({
       <RadixSelect.Trigger
         {...triggerProps}
         className={cn(
-          "flex w-full items-center justify-between rounded-md border bg-white px-3 py-2 text-base sm:text-sm touch:min-h-11 text-brand-dark shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-pink disabled:cursor-not-allowed disabled:bg-brand-dark/5",
+          "flex w-full items-center justify-between rounded-md border bg-white px-3 py-2 text-base sm:text-sm touch:min-h-11 text-brand-dark shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-coral disabled:cursor-not-allowed disabled:bg-brand-dark/5",
           error ? "border-danger" : "border-brand-dark/20"
         )}
       >
@@ -43,7 +43,7 @@ function SelectCore({
                 key={option.value}
                 value={String(option.value)}
                 disabled={option.disabled}
-                className="relative flex cursor-pointer select-none items-center rounded px-8 py-2 text-sm touch:py-3 text-brand-dark outline-none data-[highlighted]:bg-brand-pink/10 data-[disabled]:cursor-not-allowed data-[disabled]:text-brand-dark/40"
+                className="relative flex cursor-pointer select-none items-center rounded px-8 py-2 text-sm touch:py-3 text-brand-dark outline-none data-[highlighted]:bg-brand-coral/10 data-[disabled]:cursor-not-allowed data-[disabled]:text-brand-dark/40"
               >
                 <RadixSelect.ItemIndicator className="absolute left-2 inline-flex items-center">
                   <Check className="h-4 w-4" />

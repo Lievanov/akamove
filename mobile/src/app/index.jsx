@@ -52,7 +52,7 @@ export default function Home() {
     <SafeAreaView style={styles.safe}>
       <ScrollView
         contentContainerStyle={styles.scroll}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.pinkDeep} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.coralDeep} />}
       >
         <Text style={styles.title} accessibilityRole="header">
           {firstName ? t("home.hi", { name: firstName }) : t("home.hiThere")}
@@ -61,7 +61,7 @@ export default function Home() {
         {studiosError ? <Notice>{t(studiosError)}</Notice> : null}
 
         {studios === null ? (
-          <ActivityIndicator color={colors.pinkDeep} style={{ marginTop: space.xl }} />
+          <ActivityIndicator color={colors.coralDeep} style={{ marginTop: space.xl }} />
         ) : studios.length === 0 ? (
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{t("home.notFoundTitle")}</Text>
@@ -115,14 +115,14 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.cream },
+  safe: { flex: 1, backgroundColor: colors.sand },
   scroll: { flexGrow: 1, padding: space.lg, gap: space.lg },
   title: { fontSize: 28, fontWeight: "700", color: colors.dark },
   section: { fontSize: 14, fontWeight: "600", color: colors.muted, textTransform: "uppercase", letterSpacing: 0.5 },
   card: { backgroundColor: colors.white, borderRadius: radius.lg, padding: space.lg, gap: space.sm },
   cardTitle: { fontSize: 18, fontWeight: "700", color: colors.dark },
   body: { fontSize: 15, lineHeight: 21, color: colors.muted },
-  cardLink: { fontSize: 15, fontWeight: "600", color: colors.pinkDeep },
+  cardLink: { fontSize: 15, fontWeight: "600", color: colors.coralDeep },
   email: { fontSize: 16, fontWeight: "600", color: colors.dark },
   footer: { marginTop: "auto", gap: space.sm },
   signedInAs: { fontSize: 13, color: colors.muted, textAlign: "center" },

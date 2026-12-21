@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Monogram } from "@/app/components/brand/Wordmark";
 import { useTranslations } from "next-intl";
 
 // Full-page branded loader for route handoffs (OAuth return → dashboard
@@ -13,8 +13,8 @@ function LoadingScreen({ label }) {
       className="flex min-h-screen flex-col items-center justify-center gap-4 bg-white"
     >
       <div className="relative flex h-16 w-16 items-center justify-center">
-        <span className="absolute inset-0 animate-spin rounded-full border-2 border-brand-pink/15 border-t-brand-pink motion-reduce:animate-none" />
-        <Image src="/images/am_logo.png" width={40} height={40} alt="" priority />
+        <span className="absolute inset-0 animate-spin rounded-full border-2 border-brand-coral/15 border-t-brand-coral motion-reduce:animate-none" />
+        <Monogram size={40} />
       </div>
       <p className="text-sm text-brand-dark/60">{label ?? t("gettingReady")}</p>
     </div>

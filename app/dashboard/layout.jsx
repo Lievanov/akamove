@@ -89,7 +89,7 @@ function LayoutContent({ children }) {
       <OnboardingProvider>
         <a
           href="#main-content"
-          className="sr-only z-[80] rounded-md bg-white px-4 py-2 text-sm font-medium text-brand-dark shadow-lg focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
+          className="sr-only z-[80] rounded-md bg-white px-4 py-2 text-sm font-medium text-brand-dark shadow-lg focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral"
         >
           {tc("skipToContent")}
         </a>
@@ -98,7 +98,7 @@ function LayoutContent({ children }) {
           <main
             id="main-content"
             tabIndex={-1}
-            className="min-h-0 flex-1 overflow-y-auto bg-brand-cream/30 focus:outline-none"
+            className="min-h-0 flex-1 overflow-y-auto bg-brand-sand/30 focus:outline-none"
           >
             <BillingNotice />
             {allowed ? children : <Loading />}

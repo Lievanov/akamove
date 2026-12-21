@@ -21,7 +21,7 @@ export default function AuthCallback() {
   if (gaveUp) return <Redirect href="/sign-in" />;
   return (
     <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-      <ActivityIndicator color={colors.pinkDeep} />
+      <ActivityIndicator color={colors.coralDeep} />
     </View>
   );
 }

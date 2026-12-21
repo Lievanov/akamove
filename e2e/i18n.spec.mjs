@@ -5,6 +5,9 @@ import { adminClient, makeStudent, makeStudio, makeUser } from "./helpers.mjs";
 // Backlog 007: the domain picks the language. sv.localhost stands in for
 // the .sv domain (browsers resolve *.localhost to this machine). Sessions
 // are per origin, so these sign in on sv.localhost themselves.
+// Each test walks several dashboard pages, each compiled on first visit.
+test.describe.configure({ timeout: 60_000 });
+
 const PORT = 3100;
 const SV = `http://sv.localhost:${PORT}`;
 

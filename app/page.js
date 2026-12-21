@@ -6,11 +6,18 @@ import { getUser } from "@/lib/supabase/client";
 import { isStudentOnly } from "@/api/profiles/profiles";
 import NavBar from "./components/NavBar";
 import LoadingScreen from "./components/LoadingScreen";
-import { HeroLobe } from "./components/landing/HeroLobe";
-import { FeatureLobe } from "./components/landing/FeatureLobe";
 import { PricingLobe } from "./components/landing/PricingLobe";
-import { ClosingLobe } from "./components/landing/ClosingLobe";
-import { frontDesk, floor, office, greenRoom } from "./components/landing/sectionsData";
+import {
+  Opening,
+  Flow,
+  Compare,
+  SellDemo,
+  History,
+  Kinds,
+  Edge,
+  Schedule,
+  Closing,
+} from "./components/landing/Sections";
 
 // useLayoutEffect warns during SSR; this runs it only in the browser.
 const useBrowserLayoutEffect =
@@ -76,14 +83,17 @@ function Home() {
     <>
       <NavBar />
       <main>
-        <HeroLobe />
-        <FeatureLobe area={frontDesk} divider={{ shape: "b", nextColor: "cream", parallaxSpeed: "med" }} />
-        <FeatureLobe area={floor} divider={{ shape: "c", nextColor: "white", parallaxSpeed: "slow" }} />
-        <FeatureLobe area={office} divider={{ shape: "d", nextColor: "pink", parallaxSpeed: "med" }} />
-        <FeatureLobe area={greenRoom} divider={{ shape: "e", nextColor: "cream", parallaxSpeed: "slow" }} />
-        <PricingLobe onStartFree={startFree} divider={{ shape: "f", nextColor: "pink", parallaxSpeed: "med" }} />
-        <ClosingLobe onStartFree={startFree} />
+        <Opening onStartFree={startFree} />
+        <Flow />
+        <Compare />
+        <SellDemo />
+        <History />
+        <Kinds />
+        <Edge />
+        <Schedule />
+        <PricingLobe onStartFree={startFree} />
       </main>
+      <Closing onStartFree={startFree} />
     </>
   );
 }

@@ -41,10 +41,10 @@ export default function Passes() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.pinkDeep} />}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.coralDeep} />}
     >
       {error ? <Notice>{t(error)}</Notice> : null}
-      {passes === null && !error ? <ActivityIndicator color={colors.pinkDeep} style={{ marginTop: space.xl }} /> : null}
+      {passes === null && !error ? <ActivityIndicator color={colors.coralDeep} style={{ marginTop: space.xl }} /> : null}
 
       {passes?.length === 0 ? (
         <Text style={styles.empty}>
@@ -74,7 +74,7 @@ export default function Passes() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.cream },
+  screen: { flex: 1, backgroundColor: colors.sand },
   content: { padding: space.lg, gap: space.lg },
   section: { gap: space.md },
   sectionTitle: { fontSize: 14, fontWeight: "600", color: colors.muted, textTransform: "uppercase", letterSpacing: 0.5 },

@@ -16,7 +16,7 @@ function RowMenu({ label, items }) {
 
   const itemClass = (item) =>
     cn(
-      "flex w-full cursor-pointer select-none items-center rounded px-3 py-2 text-sm touch:py-3 outline-none data-[disabled]:pointer-events-none data-[highlighted]:bg-brand-pink/10 data-[disabled]:opacity-40",
+      "flex w-full cursor-pointer select-none items-center rounded px-3 py-2 text-sm touch:py-3 outline-none data-[disabled]:pointer-events-none data-[highlighted]:bg-brand-coral/10 data-[disabled]:opacity-40",
       item.danger ? "text-danger" : "text-brand-dark"
     );
 

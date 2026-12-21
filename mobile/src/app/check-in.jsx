@@ -90,7 +90,7 @@ export default function CheckIn() {
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       {studioName ? <Text style={styles.studio}>{studioName}</Text> : null}
 
-      {status === "loading" ? <ActivityIndicator color={colors.pinkDeep} style={{ marginTop: space.xl }} /> : null}
+      {status === "loading" ? <ActivityIndicator color={colors.coralDeep} style={{ marginTop: space.xl }} /> : null}
 
       {status === "error" ? (
         <>
@@ -140,7 +140,7 @@ export default function CheckIn() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.cream },
+  screen: { flex: 1, backgroundColor: colors.sand },
   content: { padding: space.lg, gap: space.lg, alignItems: "stretch" },
   studio: { fontSize: 15, fontWeight: "600", color: colors.muted, textAlign: "center" },
   title: { fontSize: 24, fontWeight: "700", color: colors.dark, textAlign: "center" },

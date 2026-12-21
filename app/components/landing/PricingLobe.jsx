@@ -5,9 +5,8 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/app/components/ui/Button";
 import { YEARLY_DISCOUNT } from "./sectionsData";
 import { usePricingTiers } from "@/app/components/membership/usePlans";
-import { LobeDivider } from "./LobeDivider";
 
-function PricingLobe({ onStartFree, divider }) {
+function PricingLobe({ onStartFree }) {
   const pricingTiers = usePricingTiers();
   const t = useTranslations("landing");
   const tPricing = useTranslations("pricing");
@@ -18,10 +17,10 @@ function PricingLobe({ onStartFree, divider }) {
     <section
       id="pricing"
       aria-label={t("pricing.label")}
-      className="relative overflow-hidden bg-brand-cream px-6 py-28 text-brand-dark sm:px-10 lg:px-16"
+      className="bg-white px-6 py-24 text-brand-dark sm:px-10"
     >
       <div className="mx-auto max-w-6xl">
-        <h2 className="max-w-2xl font-display text-4xl leading-tight tracking-[-0.02em] sm:text-5xl">
+        <h2 className="max-w-2xl font-display text-[2.1rem] font-bold leading-[1.08] tracking-[-0.02em] sm:text-5xl">
           {t("pricing.heading")}
         </h2>
         <p className="mt-5 max-w-xl text-lg text-brand-dark/70">
@@ -54,7 +53,7 @@ function PricingLobe({ onStartFree, divider }) {
             {tPricing("toggle.year")}
             <span
               className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                isYearly ? "bg-brand-pink text-white" : "bg-brand-pink/15 text-brand-pink"
+                isYearly ? "bg-brand-coral-deep text-white" : "bg-brand-coral/15 text-brand-coral-deeper"
               }`}
             >
               {tPricing("toggle.save", { percent: Math.round(YEARLY_DISCOUNT * 100) })}
@@ -93,17 +92,17 @@ function PricingLobe({ onStartFree, divider }) {
                 key={tier.name}
                 className={`flex flex-col rounded-3xl border p-7 ${
                   isSolid
-                    ? "border-brand-pink bg-brand-pink text-white shadow-[0_20px_45px_-20px_rgba(232,25,94,0.55)]"
-                    : "border-brand-dark/12 bg-white/60"
+                    ? "border-brand-teal bg-brand-teal text-brand-sand"
+                    : "border-brand-dark/12 bg-brand-sand/50"
                 }`}
               >
                 <h3 className="text-lg font-semibold">{tier.name}</h3>
                 <p className="mt-4 flex items-baseline gap-1">
-                  <span className="font-display text-3xl">{priceLabel}</span>
+                  <span className="font-display text-3xl font-bold">{priceLabel}</span>
                   {cadenceLabel && (
                     <span
                       className={`text-sm ${
-                        isSolid ? "text-white/70" : "text-brand-dark/50"
+                        isSolid ? "text-brand-sand/75" : "text-brand-dark/50"
                       }`}
                     >
                       {cadenceLabel}
@@ -113,7 +112,7 @@ function PricingLobe({ onStartFree, divider }) {
                 {annualNote && (
                   <p
                     className={`mt-0.5 text-xs ${
-                      isSolid ? "text-white/70" : "text-brand-dark/50"
+                      isSolid ? "text-brand-sand/75" : "text-brand-dark/50"
                     }`}
                   >
                     {annualNote}
@@ -121,7 +120,7 @@ function PricingLobe({ onStartFree, divider }) {
                 )}
                 <p
                   className={`mt-1 text-sm ${
-                    isSolid ? "text-white/80" : "text-brand-dark/60"
+                    isSolid ? "text-brand-sand/85" : "text-brand-dark/60"
                   }`}
                 >
                   {tier.cap}
@@ -132,11 +131,11 @@ function PricingLobe({ onStartFree, divider }) {
                     <li key={feature} className="flex items-start gap-2">
                       <Check
                         className={`mt-0.5 h-4 w-4 shrink-0 ${
-                          isSolid ? "text-white" : "text-brand-pink"
+                          isSolid ? "text-brand-sand" : "text-brand-teal"
                         }`}
                         strokeWidth={2.25}
                       />
-                      <span className={isSolid ? "text-white/90" : "text-brand-dark/80"}>
+                      <span className={isSolid ? "text-brand-sand" : "text-brand-dark/80"}>
                         {feature}
                       </span>
                     </li>
@@ -145,7 +144,7 @@ function PricingLobe({ onStartFree, divider }) {
 
                 <Button
                   className="mt-7"
-                  variant={isSolid ? "secondary" : "outline"}
+                  variant={isSolid ? "primary" : "outline"}
                   onClick={
                     tier.name === "Serious Business"
                       ? undefined
@@ -160,7 +159,6 @@ function PricingLobe({ onStartFree, divider }) {
         </div>
       </div>
 
-      {divider && <LobeDivider {...divider} />}
     </section>
   );
 }

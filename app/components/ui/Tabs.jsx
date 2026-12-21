@@ -20,7 +20,7 @@ function TabsTrigger({ className, ...props }) {
   return (
     <RadixTabs.Trigger
       className={cn(
-        "flex items-center gap-2 border-b-2 border-transparent px-3 py-2 text-sm font-medium text-brand-dark/60 hover:text-brand-dark data-[state=active]:border-brand-pink data-[state=active]:text-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink",
+        "flex items-center gap-2 border-b-2 border-transparent px-3 py-2 text-sm font-medium text-brand-dark/60 hover:text-brand-dark data-[state=active]:border-brand-coral data-[state=active]:text-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral",
         className
       )}
       {...props}

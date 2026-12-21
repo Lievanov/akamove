@@ -40,7 +40,7 @@ const ActiveInactiveStudents = () => {
       <div className="flex h-3 w-full overflow-hidden rounded-full bg-brand-dark/10">
         {activePct > 0 && (
           <div
-            className="h-full bg-brand-pink"
+            className="h-full bg-brand-coral"
             style={{ width: `${activePct}%` }}
           />
         )}
@@ -53,7 +53,7 @@ const ActiveInactiveStudents = () => {
       </div>
       <div className="mt-3 flex gap-6 text-sm">
         <span className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-brand-pink" />
+          <span className="h-2.5 w-2.5 rounded-full bg-brand-coral" />
           {t("active")} <span className="font-semibold text-brand-dark">{data.active_students}</span>
         </span>
         <span className="flex items-center gap-2">

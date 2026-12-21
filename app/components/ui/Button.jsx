@@ -4,12 +4,12 @@ import { cva } from "class-variance-authority";
 import { cn } from "./utils/cn";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink focus-visible:ring-offset-2",
+  "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral focus-visible:ring-offset-2",
   {
     variants: {
       variant: {
-        primary: "bg-brand-pink-deep text-white hover:bg-brand-pink-deeper",
-        secondary: "bg-brand-dark text-brand-cream hover:bg-brand-dark/90",
+        primary: "bg-brand-coral-deep text-white hover:bg-brand-coral-deeper",
+        secondary: "bg-brand-dark text-brand-sand hover:bg-brand-dark/90",
         outline:
           "border border-brand-dark/20 text-brand-dark hover:bg-brand-dark/5",
         ghost: "text-brand-dark hover:bg-brand-dark/5",

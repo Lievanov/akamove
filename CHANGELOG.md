@@ -6,6 +6,7 @@ All notable changes to the RitmoPass app (formerly aka Move) are documented in t
 
 ### Changed
 
+- **New visual identity ("Pacífico")**: teal `#0E5B63`, coral `#E8673F` (text and filled controls use `#C24A26`) and sand `#F5EEE4`, with ink `#0B2A2F`, replacing the pink palette across the dashboard, mobile app and auth emails (`brand-pink*` → `brand-coral*`, `brand-cream` → `brand-sand`). Danger is now raspberry, so errors don't read as brand coral. Public Sans replaces Source Sans 3 and Fraunces. A typographic wordmark (`app/components/brand/Wordmark.jsx`) and an SVG monogram favicon replace the old logo image. The public landing page is rebuilt for gyms, pilates, yoga, dance and salsa studios in El Salvador, with nine sections built on real product screens (labeled samples). `html, body` now use `overflow-x: clip` so the window, not `<body>`, scrolls.
 - **Rebrand: aka Move → RitmoPass** in every screen, message, email template, the mobile app (name, deep-link scheme `ritmopass://`) and the check-in QR prefix (`ritmopass-checkin:`). Internal identifiers that existing data matches on keep the old name: Stripe metadata (`akamove_plan`, `akamove_billing`), the local Supabase project id and the test email domain.
 
 ## 2026-09-29

@@ -3,17 +3,17 @@
      Paste into Supabase → Authentication → Emails for the cloud project;
      config.toml points the local stack here. -->
 {{ $en := false }}{{ if .Data.locale }}{{ if eq .Data.locale "en" }}{{ $en = true }}{{ end }}{{ end }}
-<div style="font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #2d2a32;">
-  <p style="font-size: 18px; font-weight: 700; color: #E8195E; margin: 0 0 24px;">RitmoPass</p>
+<div style="font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #0B2A2F;">
+  <p style="font-size: 18px; font-weight: 700; color: #0E5B63; margin: 0 0 24px;">Ritmo<span style="color: #C24A26;">Pass</span></p>
 {{ if $en }}
   <h1 style="font-size: 22px; margin: 0 0 12px;">Confirm your email</h1>
   <p style="font-size: 15px; line-height: 1.5;">Tap the button to confirm {{ .Email }} and finish creating your RitmoPass account.</p>
-  <p style="margin: 24px 0;"><a href="{{ .ConfirmationURL }}" style="display: inline-block; background: #E8195E; color: #ffffff; text-decoration: none; font-weight: 600; padding: 12px 20px; border-radius: 8px;">Confirm my email</a></p>
-  <p style="font-size: 13px; line-height: 1.5; color: #6b6570;">If you didn't create an account, you can ignore this email.</p>
+  <p style="margin: 24px 0;"><a href="{{ .ConfirmationURL }}" style="display: inline-block; background: #C24A26; color: #ffffff; text-decoration: none; font-weight: 600; padding: 12px 20px; border-radius: 8px;">Confirm my email</a></p>
+  <p style="font-size: 13px; line-height: 1.5; color: #55686B;">If you didn't create an account, you can ignore this email.</p>
 {{ else }}
   <h1 style="font-size: 22px; margin: 0 0 12px;">Confirma tu correo</h1>
   <p style="font-size: 15px; line-height: 1.5;">Toca el botón para confirmar {{ .Email }} y terminar de crear tu cuenta de RitmoPass.</p>
-  <p style="margin: 24px 0;"><a href="{{ .ConfirmationURL }}" style="display: inline-block; background: #E8195E; color: #ffffff; text-decoration: none; font-weight: 600; padding: 12px 20px; border-radius: 8px;">Confirmar mi correo</a></p>
-  <p style="font-size: 13px; line-height: 1.5; color: #6b6570;">Si no creaste una cuenta, ignora este correo.</p>
+  <p style="margin: 24px 0;"><a href="{{ .ConfirmationURL }}" style="display: inline-block; background: #C24A26; color: #ffffff; text-decoration: none; font-weight: 600; padding: 12px 20px; border-radius: 8px;">Confirmar mi correo</a></p>
+  <p style="font-size: 13px; line-height: 1.5; color: #55686B;">Si no creaste una cuenta, ignora este correo.</p>
 {{ end }}
 </div>

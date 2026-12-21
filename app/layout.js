@@ -1,20 +1,15 @@
-import { Source_Sans_3, Fraunces } from "next/font/google";
+import { Public_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import "./globals.css";
 
-const sourceSans = Source_Sans_3({
-  weight: ["300", "400", "500", "600", "700"],
+// RitmoPass type (DESIGN.md): Public Sans (SIL Open Font License) for
+// everything; headlines use it at heavier weights through font-display.
+const publicSans = Public_Sans({
+  weight: ["400", "500", "600", "700", "800"],
   subsets: ["latin"],
   display: "swap",
   variable: "--font-sans",
-});
-
-const fraunces = Fraunces({
-  weight: ["400", "500", "600"],
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-display",
 });
 
 export async function generateMetadata() {
@@ -28,7 +23,7 @@ export default async function RootLayout({ children }) {
   const locale = await getLocale();
   return (
     <html lang={locale}>
-      <body className={`${sourceSans.variable} ${fraunces.variable}`}>
+      <body className={publicSans.variable}>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>

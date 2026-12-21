@@ -160,7 +160,7 @@ function LoginForm() {
             : t("checkEmail.forgot", { email: sentTo })
         }
         footer={
-          <button type="button" className="font-medium text-brand-pink-deep hover:underline" onClick={() => switchMode("signin")}>
+          <button type="button" className="font-medium text-brand-coral-deep hover:underline" onClick={() => switchMode("signin")}>
             {t("backToSignIn")}
           </button>
         }
@@ -180,19 +180,19 @@ function LoginForm() {
         mode === "signup" ? (
           <>
             {t("haveAccount")}{" "}
-            <button type="button" className="font-medium text-brand-pink-deep hover:underline" onClick={() => switchMode("signin")}>
+            <button type="button" className="font-medium text-brand-coral-deep hover:underline" onClick={() => switchMode("signin")}>
               {t("signin.submit")}
             </button>
           </>
         ) : mode === "signin" ? (
           <>
             {t("newHere")}{" "}
-            <button type="button" className="font-medium text-brand-pink-deep hover:underline" onClick={() => switchMode("signup")}>
+            <button type="button" className="font-medium text-brand-coral-deep hover:underline" onClick={() => switchMode("signup")}>
               {t("createAccountLink")}
             </button>
           </>
         ) : (
-          <button type="button" className="font-medium text-brand-pink-deep hover:underline" onClick={() => switchMode("signin")}>
+          <button type="button" className="font-medium text-brand-coral-deep hover:underline" onClick={() => switchMode("signin")}>
             {t("backToSignIn")}
           </button>
         )
@@ -284,7 +284,7 @@ function ResendLink({ state, onResend }) {
       {t("prompt")}{" "}
       <button
         type="button"
-        className="font-medium text-brand-pink-deep hover:underline disabled:opacity-50"
+        className="font-medium text-brand-coral-deep hover:underline disabled:opacity-50"
         disabled={state === "sending"}
         onClick={onResend}
       >

@@ -13,7 +13,7 @@ function EmptyState({ icon: Icon, title, description, action, className }) {
       )}
     >
       {Icon && (
-        <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-brand-cream text-brand-pink-deep">
+        <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-brand-sand text-brand-coral-deep">
           <Icon className="h-5 w-5" />
         </div>
       )}

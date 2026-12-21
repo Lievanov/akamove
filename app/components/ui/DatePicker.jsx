@@ -27,9 +27,9 @@ const dayPickerClassNames = {
   week: "flex mt-1",
   day: "h-9 w-9 text-center text-sm p-0",
   day_button:
-    "h-9 w-9 rounded-md text-brand-dark hover:bg-brand-pink/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink",
-  today: "font-semibold text-brand-pink-deep",
-  selected: "[&>button]:bg-brand-pink-deep [&>button]:text-white [&>button]:hover:bg-brand-pink-deeper",
+    "h-9 w-9 rounded-md text-brand-dark hover:bg-brand-coral/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral",
+  today: "font-semibold text-brand-coral-deep",
+  selected: "[&>button]:bg-brand-coral-deep [&>button]:text-white [&>button]:hover:bg-brand-coral-deeper",
   outside: "text-brand-dark/30",
   disabled: "text-brand-dark/20 pointer-events-none",
   dropdowns: "flex items-center gap-1",
@@ -59,7 +59,7 @@ function DatePickerCore({
           type="button"
           disabled={disabled}
           className={cn(
-            "flex w-full items-center justify-between rounded-md border bg-white px-3 py-2 text-left text-base sm:text-sm touch:min-h-11 text-brand-dark shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-pink disabled:cursor-not-allowed disabled:bg-brand-dark/5",
+            "flex w-full items-center justify-between rounded-md border bg-white px-3 py-2 text-left text-base sm:text-sm touch:min-h-11 text-brand-dark shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-coral disabled:cursor-not-allowed disabled:bg-brand-dark/5",
             error ? "border-danger" : "border-brand-dark/20"
           )}
         >

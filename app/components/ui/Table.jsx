@@ -34,7 +34,7 @@ function TableBody({ className, ...props }) {
 
 function TableRow({ className, ...props }) {
   return (
-    <tr className={cn("hover:bg-brand-pink/5", className)} {...props} />
+    <tr className={cn("hover:bg-brand-coral/5", className)} {...props} />
   );
 }
 

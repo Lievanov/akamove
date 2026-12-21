@@ -13,12 +13,15 @@
    Pages outside the dashboard shell (which hardcodes its own light
    background) rely on this body default remaining light. */
 
+/* overflow-x: clip, not hidden: hidden on <body> with height 100% makes
+   <body> the scroll container, so the window never scrolls (anchors,
+   scroll restoration and screenshot tools then see an empty page). */
 html,
 body {
   max-width: 100vw;
   height: 100%;
   width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 * {
   padding: 0;
@@ -47,78 +50,6 @@ a {
   z-index: -1;
 }
 
-/* Landing page: hero sheet -> tablet reveal, driven by --reveal (0-1),
-   flipped from 0 to 1 by HeroLobe on the first pixel of scroll. This
-   transition is what actually animates the change. */
-.hero-stage {
-  --reveal: 0;
-}
-
-.hero-sheet,
-.hero-tablet {
-  will-change: transform, opacity;
-  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.hero-sheet {
-  opacity: calc(1 - var(--reveal));
-  transform: rotate(calc(var(--reveal) * -10deg))
-    translateY(calc(var(--reveal) * -22px))
-    scale(calc(1 - var(--reveal) * 0.08));
-}
-
-.hero-tablet {
-  opacity: var(--reveal);
-  transform: translateY(calc((1 - var(--reveal)) * 22px))
-    scale(calc(0.94 + var(--reveal) * 0.06));
-}
-
-/* Landing page: ambient parallax on the organic lobe dividers as they
-   enter view. Purely decorative; unsupported browsers keep a static seam. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .lobe-divider {
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 40%;
-    }
-
-    .lobe-divider--slow {
-      animation-name: lobe-drift-slow;
-    }
-
-    .lobe-divider--med {
-      animation-name: lobe-drift-med;
-    }
-  }
-}
-
-@keyframes lobe-drift-slow {
-  from {
-    transform: translateY(14px) scaleY(0.94);
-  }
-  to {
-    transform: translateY(0) scaleY(1);
-  }
-}
-
-@keyframes lobe-drift-med {
-  from {
-    transform: translateY(24px) scaleY(0.9);
-  }
-  to {
-    transform: translateY(0) scaleY(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-sheet,
-  .hero-tablet {
-    transition: none;
-  }
-}
 
 /* Dashboard loading placeholders (Loading.jsx) stay invisible for the
    first 200ms, so fast loads never flash a skeleton. */

@@ -15,8 +15,8 @@ All components import a shared class-merging helper: `import { cn } from "@/app/
 
 Defined in `tailwind.config.js theme.extend`:
 
-- **Colors** — `brand.pink` (`#E8195E`, primary accent, from the logo ring/wordmark), `brand.dark` (`#1B0E1E`, near-black aubergine, from the logo background), `brand.cream` (`#F7E7E2`, from the logo's "Move" wordmark). Use as `bg-brand-pink`, `text-brand-dark`, etc. These are estimated from the logo PNG — nudge them if a rendered swatch looks visibly off, but keep them centralized here rather than hardcoding hex values in components.
-- **Fonts** — `font-sans` (Source Sans 3, `var(--font-sans)`) is the app default body font, set in `app/layout.js` via `next/font/google`. `font-display` (Fraunces, `var(--font-display)`) is for logo-adjacent/marketing use only — not for body copy or form UI.
+- **Colors** — RitmoPass "Pacífico": `brand.teal` (`#0E5B63`, brand surface), `brand.coral` (`#E8673F`, action; use `brand.coral-deep` `#C24A26` for filled controls with labels and for small text, hover `coral-deeper`), `brand.sand` (`#F5EEE4`, warm ground), `brand.dark` (`#0B2A2F`, ink). Use as `bg-brand-teal`, `text-brand-dark`, etc. Never coral text on teal. Keep them centralized in `tailwind.config.js`; see DESIGN.md.
+- **Fonts** — Public Sans for everything (`app/layout.js`, `next/font/google`, `var(--font-sans)`); `font-display` points at the same family, used at 700–800 for headlines. The wordmark is `app/components/brand/Wordmark.jsx`.
 - **Preflight is enabled** (Tailwind's base CSS reset) — this was intentionally disabled during the MUI→Tailwind migration to avoid corrupting coexisting MUI screens; it was re-enabled once MUI was fully removed. If you see unexpected global element styling (headings, buttons, form controls, lists), it's Preflight's browser-default reset, not a bug.
 - **Tailwind is pinned to v3** (`tailwindcss@^3`), not v4 — this repo's `postcss.config.js` and `tailwind.config.js` use the v3 plugin/config API. Don't let `npm install` float it to v4 without deliberately migrating the config.
 

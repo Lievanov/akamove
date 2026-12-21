@@ -29,7 +29,7 @@ function SetupChecklist() {
       aria-labelledby="setup-checklist-title"
       className="mb-6 overflow-hidden rounded-lg border border-brand-dark/10 bg-white"
     >
-      <div className="bg-brand-cream/50 px-6 py-5">
+      <div className="bg-brand-sand/50 px-6 py-5">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2
@@ -83,7 +83,7 @@ function SetupChecklist() {
             className="h-2 flex-1 overflow-hidden rounded-full bg-white"
           >
             <div
-              className="h-full rounded-full bg-brand-pink transition-all duration-500"
+              className="h-full rounded-full bg-brand-coral transition-all duration-500"
               style={{ width: `${percent}%` }}
             />
           </div>
@@ -102,16 +102,16 @@ function SetupChecklist() {
                 key={step.id}
                 className={cn(
                   "flex items-center gap-4 px-6 py-4",
-                  isNext && "bg-brand-pink/5"
+                  isNext && "bg-brand-coral/5"
                 )}
               >
                 <span
                   className={cn(
                     "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
                     step.done
-                      ? "bg-brand-pink-deep text-white"
+                      ? "bg-brand-coral-deep text-white"
                       : isNext
-                        ? "border-2 border-brand-pink text-brand-pink-deep"
+                        ? "border-2 border-brand-coral text-brand-coral-deep"
                         : "border border-brand-dark/20 text-brand-dark/50"
                   )}
                 >

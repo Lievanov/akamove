@@ -21,7 +21,7 @@ import {
 } from "./HomeCard";
 
 const smallLinkClass =
-  "rounded text-xs font-medium text-brand-pink-deep hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink";
+  "rounded text-xs font-medium text-brand-coral-deep hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-coral";
 
 function RecentPayments() {
   const t = useTranslations("home.recentPayments");

@@ -47,6 +47,9 @@ const PORT = 3100;
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
+  // Dev-server pages compile on first visit; under a full parallel run
+  // that can take longer than the 5 s default.
+  expect: { timeout: 10_000 },
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: [["list"], ["html", { open: "never" }]],

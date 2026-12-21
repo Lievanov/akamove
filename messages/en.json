@@ -1821,95 +1821,252 @@
     "startFree": "Start free",
     "logoAlt": "RitmoPass logo",
     "nav": {
-      "features": "Features",
+      "features": "How it works",
       "pricing": "Pricing",
       "toggleMenu": "Toggle menu",
       "language": "Language",
       "logIn": "Log In"
     },
-    "hero": {
-      "title1": "Forget the sheet.",
-      "title2": "Move to the cloud.",
-      "body": "Students, classes, payments, and everything else your studio runs on — off the clipboard and into one place built for how dance studios actually work.",
-      "seeInside": "See what's inside"
+    "opening": {
+      "title": "Class passes, <nb>check-in</nb> and payments for your studio.",
+      "body": "For gyms, pilates, yoga, dance and salsa studios in El Salvador: every student's classes, visits and payments in one place.",
+      "free": "Free up to 25 students.",
+      "sampleLabel": "A student's class pass in the RitmoPass app (sample)"
     },
-    "frontDesk": {
-      "label": "Front Desk",
-      "heading": "Where the sheet used to live",
-      "description": "Every student's classes, payments, and history — on one card instead of one clipboard.",
-      "features": {
-        "students": {
-          "title": "Students",
-          "description": "Roster, classes, and contact info in one place — searchable instead of stapled."
-        },
-        "payments": {
-          "title": "Payments",
-          "description": "Record payments per class and period, apply credits, and keep a running history per student."
-        }
+    "sample": {
+      "pass": "10-class pass",
+      "inUse": "In use",
+      "of": "of 10 classes left",
+      "dates": "Bought Oct 1 · Expires Dec 31",
+      "checkIn": "Check in",
+      "showDesk": "Show this at the front desk",
+      "refreshes": "This code refreshes every minute.",
+      "qrAlt": "Sample check-in QR code"
+    },
+    "flow": {
+      "heading": "How a student checks in",
+      "body": "No list to tick and no cards to punch: the pass keeps its own count.",
+      "show": {
+        "title": "They show their code",
+        "body": "The student opens their pass in the app and taps Check in. The code changes every minute."
+      },
+      "scan": {
+        "title": "The front desk scans it",
+        "body": "From the Check-in page, with the camera of the computer or tablet at the desk."
+      },
+      "done": {
+        "title": "The class comes off the pass",
+        "body": "RitmoPass records the visit and shows how many classes are left."
+      },
+      "deskTitle": "Check-in",
+      "deskWho": "Ana López",
+      "deskPass": "10-class pass",
+      "deskLeft": "6 classes left",
+      "deskConfirm": "Confirm check-in"
+    },
+    "compare": {
+      "heading": "From the front-desk notebook to one list",
+      "before": "Before: the notebook. Did she pay this month? How many classes are left?",
+      "after": "Now: every student with their classes, payments and pass up to date.",
+      "cols": {
+        "student": "Student",
+        "class": "Class",
+        "payment": "Payment",
+        "pass": "Pass"
+      },
+      "paid": "Paid",
+      "pending": "Pending",
+      "classesLeft": "{count} left",
+      "noPass": "—"
+    },
+    "sell": {
+      "heading": "Sell a pass in seconds",
+      "body": "Pick the pass and how they paid. The student's balance updates right away.",
+      "sampleNote": "Sample with made-up prices: nothing is charged.",
+      "student": "Carlos Méndez",
+      "passLabel": "Pass",
+      "methodLabel": "Payment method",
+      "passOption": "{count} classes · {price}",
+      "preview": "{count}-class pass · {price} · {method}",
+      "record": "Record payment",
+      "recorded": "Recorded. Carlos can check in with his new pass.",
+      "reset": "Start over",
+      "unit": "classes left"
+    },
+    "history": {
+      "heading": "Every class, on record",
+      "body": "If anyone asks, it's there: what day they came, to which class and how many are left. A punch recorded by mistake can be corrected or undone.",
+      "before": "Before",
+      "now": "Now",
+      "classes": "{count} classes",
+      "entries": {
+        "a": "Mon, Oct 12 · 6:02 PM · Salsa level 2 · Escalón location",
+        "b": "Thu, Oct 8 · 6:05 PM · Salsa level 2 · Escalón location",
+        "c": "Mon, Oct 5 · 5:58 PM · Salsa level 2 · Santa Tecla location"
       }
     },
-    "floor": {
-      "label": "The Floor",
-      "heading": "Every class, every level, in order",
-      "description": "Classes are leveled and ordered by type. Periods hold the schedule, locations, and pricing that hold everything else together.",
+    "kinds": {
+      "heading": "For any kind of studio",
+      "body": "Strength in the morning, salsa at night: classes, levels and schedules work the same way.",
+      "sampleLabel": "Sample week",
+      "tabs": {
+        "gym": "Gym",
+        "pilates": "Pilates",
+        "yoga": "Yoga",
+        "dance": "Dance",
+        "salsa": "Salsa"
+      },
+      "level": "Level {level}",
       "features": {
         "classes": {
-          "title": "Classes",
-          "description": "Class types and levels, ordered the way your studio actually teaches them."
+          "title": "Classes and levels",
+          "body": "Ordered the way you teach them."
         },
-        "periods": {
-          "title": "Periods",
-          "description": "Each session term keeps its own schedule per location, so one studio's Tuesday doesn't collide with another's."
-        }
-      }
-    },
-    "office": {
-      "label": "The Office",
-      "heading": "The numbers, without the spreadsheet",
-      "description": "One report for period revenue across classes, private lessons, and events. One set of doors for who gets to open it.",
-      "features": {
-        "reporting": {
-          "title": "Reporting",
-          "description": "Period revenue by date range, pulled from classes, private lessons, and events at once."
+        "locations": {
+          "title": "Schedules per location",
+          "body": "Each location keeps its own schedule every period."
+        },
+        "passes": {
+          "title": "Class passes",
+          "body": "Class bundles with an expiry date, used up at every check-in."
+        },
+        "privateLessons": {
+          "title": "Private lessons",
+          "body": "Sold in bundles and used one at a time."
+        },
+        "events": {
+          "title": "Events",
+          "body": "Advance price and day-of price."
+        },
+        "reports": {
+          "title": "Reports",
+          "body": "Period revenue from classes, private lessons and events."
         },
         "roles": {
           "title": "Roles",
-          "description": "Front-desk staff get the daily tools. Owners keep the money settings and studio roster."
+          "body": "The front desk gets the daily tools; owners keep the money settings."
+        }
+      },
+      "rows": {
+        "gym": {
+          "a": {
+            "name": "Functional training",
+            "when": "Mon, Wed, Fri · 6:00 AM"
+          },
+          "b": {
+            "name": "HIIT",
+            "when": "Tue, Thu · 6:30 PM"
+          },
+          "c": {
+            "name": "Strength",
+            "when": "Sat · 8:00 AM"
+          }
+        },
+        "pilates": {
+          "a": {
+            "name": "Mat pilates",
+            "when": "Mon, Wed · 7:00 AM"
+          },
+          "b": {
+            "name": "Reformer",
+            "when": "Tue, Thu · 5:30 PM"
+          },
+          "c": {
+            "name": "Gentle pilates",
+            "when": "Sat · 9:00 AM"
+          }
+        },
+        "yoga": {
+          "a": {
+            "name": "Vinyasa",
+            "when": "Mon, Wed, Fri · 6:00 PM"
+          },
+          "b": {
+            "name": "Hatha",
+            "when": "Tue · 7:00 AM"
+          },
+          "c": {
+            "name": "Restorative yoga",
+            "when": "Sun · 9:00 AM"
+          }
+        },
+        "dance": {
+          "a": {
+            "name": "Urban dance",
+            "when": "Tue, Thu · 7:00 PM"
+          },
+          "b": {
+            "name": "Contemporary",
+            "when": "Mon · 6:00 PM"
+          },
+          "c": {
+            "name": "Bachata",
+            "when": "Wed · 8:00 PM"
+          }
+        },
+        "salsa": {
+          "a": {
+            "name": "Salsa on1",
+            "when": "Mon, Thu · 7:00 PM"
+          },
+          "b": {
+            "name": "Casino",
+            "when": "Tue · 7:30 PM"
+          },
+          "c": {
+            "name": "Salsa basics",
+            "when": "Sat · 10:00 AM"
+          }
         }
       }
     },
-    "greenRoom": {
-      "label": "Green Room",
-      "heading": "Everything else your studio runs on",
-      "description": "Private lessons, events, locations, instructors, and notes — the parts of the day that don't fit a weekly schedule.",
-      "features": {
-        "events": {
-          "title": "Events",
-          "description": "Day-of and advance pricing, tracked apart from regular class payments."
+    "edge": {
+      "heading": "When the classes run out",
+      "body": "Without a pass with classes left, the app doesn't create a code. The front desk sells a new one and the student goes to class.",
+      "phone": "You don't have a pass with classes left at this studio. Ask the front desk about a new one.",
+      "sellNew": "Sell new pass",
+      "sold": "Done: 12 classes left."
+    },
+    "schedule": {
+      "heading": "Your schedule, out in the open",
+      "body": "Your studio's schedule and prices are public in the RitmoPass app, signed in or not.",
+      "sampleLabel": "Sample schedule",
+      "prices": "Prices",
+      "allLocations": "All locations",
+      "priceRow": "{count} classes",
+      "days": {
+        "mon": "Monday",
+        "wed": "Wednesday"
+      },
+      "rows": {
+        "a": {
+          "time": "6:00 PM",
+          "name": "Salsa basics",
+          "meta": "Level 1 · Escalón"
         },
-        "privateLessons": {
-          "title": "Private Lessons",
-          "description": "Sold in blocks, used one lesson at a time — separate from the recurring class schedule."
+        "b": {
+          "time": "7:00 PM",
+          "name": "Salsa on1",
+          "meta": "Level 2 · Escalón"
         },
-        "locations": {
-          "title": "Locations",
-          "description": "Every physical location keeps its own per-period class schedule."
-        },
-        "instructorsNotes": {
-          "title": "Instructors & Notes",
-          "description": "Instructors assigned per class, and a note on a student without ever leaving their page."
+        "c": {
+          "time": "7:30 PM",
+          "name": "Casino",
+          "meta": "Level 1 · Santa Tecla"
         }
       }
     },
     "pricing": {
       "label": "Pricing",
       "heading": "Priced by students, not by guesswork",
-      "body": "Start free. Grow into what your studio actually needs. No long-term commitments — cancel anytime.",
+      "body": "Start free. Pay monthly or yearly through Wompi, with no long contracts.",
       "billedYearly": "{amount} billed yearly"
     },
     "closing": {
-      "body": "Free for studios up to 25 students. No clipboard required.",
-      "footer": "© {year} RitmoPass. Built with love for every class."
+      "title": "Let them in. We'll keep count.",
+      "body": "Free for studios up to 25 students.",
+      "footer": "© {year} RitmoPass.",
+      "deleteAccount": "Delete an account"
     }
   },
   "deleteAccount": {
