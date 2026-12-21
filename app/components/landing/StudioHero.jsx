@@ -10,16 +10,18 @@ import {
   ORDER,
   STEPS,
   STEP_START,
+  FADE,
   LOOP,
   frameAt,
 } from "./studio/scene.mjs";
 
 // The landing page's opening picture: an isometric model studio where one
 // person (a wooden mannequin, in coral) scans their pass at the check-in
-// kiosk, then takes each class in turn (salsa, yoga, pilates, weights) and
-// comes back. The buttons jump to a step; pause stops it.
+// kiosk, then takes each class in turn (salsa, yoga, pilates, weights),
+// fading out of one station and into the next. The buttons jump to a step;
+// pause stops it.
 
-const STILL_T = STEP_START.yoga + 5.8; // the frame shown under reduced motion (warrior II)
+const STILL_T = STEP_START.yoga + FADE + 5.8; // the frame shown under reduced motion (warrior II)
 const FPS = 40;
 const FIRST = frameAt(0);
 
@@ -76,7 +78,7 @@ export default function StudioHero({ className }) {
   }, []);
 
   const jump = (name) => {
-    clock.current = STEP_START[name] + 0.05;
+    clock.current = STEP_START[name] + FADE + 0.05;
     draw(clock.current);
   };
 

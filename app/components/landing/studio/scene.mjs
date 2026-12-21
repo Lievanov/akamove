@@ -340,8 +340,8 @@ export const STATIC = {
 };
 
 // ---------- Motion ----------
-// One person, all day: they walk in, scan their pass at the kiosk, then
-// take each class in turn (salsa, yoga, pilates, weights) and come back.
+// One person, all day: they scan their pass at the kiosk, then
+// take each class in turn (salsa, yoga, pilates, weights), and start over.
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 // 0 → 1 → 0 bump over [a, b]
 const bump = (t, a, b) => (t <= a || t >= b ? 0 : Math.sin(((t - a) / (b - a)) * Math.PI));
@@ -595,95 +595,39 @@ function scanPose(t) {
 }
 
 // ---------- The timeline ----------
-const SPEED = 52; // world units a second (about 1 m/s)
-const STRIDE = 18;
-const angleTo = (from, to) => {
-  let d = to - from;
-  while (d > Math.PI) d -= Math.PI * 2;
-  while (d < -Math.PI) d += Math.PI * 2;
-  return from + d;
-};
+// No walking between stations: the person fades out where one activity
+// ends and fades in where the next begins.
+export const FADE = 0.6;
 const SEGMENTS = [];
-let cursor = SCAN_AT;
-let facing = SCAN_YAW;
 let total = 0;
 function push(seg) {
   seg.start = total;
   total += seg.dur;
   SEGMENTS.push(seg);
 }
-function turnTo(yaw, step) {
-  const target = angleTo(facing, yaw);
-  if (Math.abs(target - facing) > 0.05) push({ kind: "turn", step, at: cursor, from: facing, to: target, dur: 0.35 + 0.25 * Math.abs(target - facing) });
-  facing = target;
+function station(step, at, yaw, acts) {
+  push({ kind: "fade", step, at, yaw, dir: 1, dur: FADE });
+  for (const [kind, dur] of acts) push({ kind, step, dur });
+  push({ kind: "fade", step, at, yaw, dir: -1, dur: FADE });
 }
-function walk(points, step) {
-  const path = [cursor, ...points];
-  const lens = [];
-  let length = 0;
-  for (let i = 1; i < path.length; i++) {
-    const l = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
-    lens.push(l);
-    length += l;
-  }
-  turnTo(Math.atan2(path[1][1] - path[0][1], path[1][0] - path[0][0]), step);
-  push({ kind: "walk", step, path, lens, length, dur: length / SPEED + 0.5 });
-  const last = path[path.length - 1];
-  const prev = path[path.length - 2];
-  facing = Math.atan2(last[1] - prev[1], last[0] - prev[0]);
-  cursor = last;
-}
-const act = (kind, step, dur) => push({ kind, step, dur });
-
-act("scan", "checkin", SCAN);
-walk([[25, 112], [-30, 20], [-100, -60], SALSA], "salsa");
-turnTo(UP_Y, "salsa");
-act("salsa", "salsa", COUNT * 8 * 2);
-walk([YOGA_C], "yoga");
-turnTo(UP_Y, "yoga");
-act("yoga", "yoga", YOGA_CYCLE);
-walk([[-50, 72], [24, 118], REF_STAND], "pilates");
-turnTo(UP_Y, "pilates");
-act("sitDown", "pilates", 1.1);
-act("lieBack", "pilates", 1.5);
-act("pilates", "pilates", PRESS * 2);
-act("sitUp", "pilates", 1.5);
-act("standUp", "pilates", 1.1);
-walk([[214, REF_STAND[1]], [214, 0], [140, -12], [SQ[0], -62], [SQ[0], SQ[1] + 2]], "weights");
-turnTo(UP_Y, "weights");
-act("unrack", "weights", 1.4);
-act("weights", "weights", SQUAT * 2);
-act("rerack", "weights", 1.4);
-walk([[SQ[0], -60], [40, -12], [26, 100], SCAN_AT], "checkin");
-turnTo(SCAN_YAW, "checkin");
+station("checkin", SCAN_AT, SCAN_YAW, [["scan", SCAN]]);
+station("salsa", SALSA, UP_Y, [["salsa", COUNT * 8 * 2]]);
+station("yoga", YOGA_C, UP_Y, [["yoga", YOGA_CYCLE]]);
+station("pilates", REF_STAND, UP_Y, [
+  ["sitDown", 1.1],
+  ["lieBack", 1.5],
+  ["pilates", PRESS * 2],
+  ["sitUp", 1.5],
+  ["standUp", 1.1],
+]);
+station("weights", [SQ[0], SQ[1] + 2], UP_Y, [
+  ["unrack", 1.4],
+  ["weights", SQUAT * 2],
+  ["rerack", 1.4],
+]);
 export const LOOP = total;
-const facingAtLoopEnd = facing;
-// Where each step's own part begins (the activity, after the walk to it).
-export const STEP_START = Object.fromEntries(STEPS.map((step) => [step, SEGMENTS.find((seg) => seg.step === step && seg.kind !== "walk" && seg.kind !== "turn").start]));
-
-function walkPose(seg, u) {
-  const t = u * seg.dur;
-  const v = t / seg.dur;
-  // ease in and out of the walk, constant pace between
-  const s = seg.length * clamp01(v - (0.62 * Math.sin(2 * Math.PI * v)) / (2 * Math.PI));
-  const pointAt = (dist) => {
-    let d = Math.max(0, Math.min(seg.length, dist));
-    for (let i = 0; i < seg.lens.length; i++) {
-      if (d <= seg.lens[i] || i === seg.lens.length - 1) {
-        const f = seg.lens[i] ? Math.min(1, d / seg.lens[i]) : 0;
-        return [lerp(seg.path[i][0], seg.path[i + 1][0], f), lerp(seg.path[i][1], seg.path[i + 1][1], f)];
-      }
-      d -= seg.lens[i];
-    }
-    return seg.path[seg.path.length - 1];
-  };
-  const at = pointAt(s);
-  const ahead = pointAt(s + 7);
-  const behind = pointAt(s - 7);
-  const yaw = Math.atan2(ahead[1] - behind[1], ahead[0] - behind[0]);
-  const amp = clamp01(Math.min(s, seg.length - s) / 10);
-  return standing(at, yaw, (s / STRIDE) * Math.PI, amp);
-}
+// Where each step begins (its fade-in).
+export const STEP_START = Object.fromEntries(STEPS.map((step) => [step, SEGMENTS.find((seg) => seg.step === step).start]));
 
 // The person's pose and the props' state at time t.
 export function stateAt(time) {
@@ -697,19 +641,14 @@ export function stateAt(time) {
   }
   const local = t - seg.start;
   const u = clamp01(local / seg.dur);
-  const state = { step: seg.step, layer: "free", carriage: CARRIAGE_REST, bar: BAR_HOOK, checkin: false, phone: false };
+  const state = { step: seg.step, layer: "free", opacity: 1, carriage: CARRIAGE_REST, bar: BAR_HOOK, checkin: false, phone: false };
   const blendIn = (pose, from, d = 0.5) => (local < d ? mixPose(from, pose, ease(local / d)) : pose);
   const blendOut = (pose, to, d = 0.5) => (seg.dur - local < d ? mixPose(pose, to, ease(1 - (seg.dur - local) / d)) : pose);
   switch (seg.kind) {
-    case "walk":
-      state.pose = walkPose(seg, u);
-      state.phone = seg.step === "checkin" && u > 0.7;
-      break;
-    case "turn": {
-      const yaw = lerp(seg.from, seg.to, ease(u));
-      const step = Math.abs(seg.to - seg.from) * u * 2.4;
-      state.pose = standing(seg.at, yaw, step, 0.25 * Math.sin(u * Math.PI));
-      state.phone = seg.step === "checkin" && seg.to === facingAtLoopEnd;
+    case "fade": {
+      const e = ease(u);
+      state.opacity = seg.dir > 0 ? e : 1 - e;
+      state.pose = standing(seg.at, seg.yaw);
       break;
     }
     case "scan":
@@ -770,7 +709,7 @@ export function stateAt(time) {
       break;
     }
     default:
-      state.pose = standing(cursor, facing);
+      state.pose = standing(SCAN_AT, SCAN_YAW);
   }
   return state;
 }
@@ -847,7 +786,7 @@ export function frameAt(time) {
       yoga: paint(here("yoga")),
       weights: paint(barbellItems(state.bar, [...here("weights")])),
       pilates: pilatesProps(state, [...here("pilates")]),
-      free: paint(here("free")),
+      free: state.opacity < 1 ? `<g opacity="${state.opacity.toFixed(3)}">${paint(here("free"))}</g>` : paint(here("free")),
     },
   };
 }

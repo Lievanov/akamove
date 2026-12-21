@@ -91,7 +91,7 @@ There's no drawn logo yet. `app/components/brand/Wordmark.jsx` sets "Ritmo" in i
 
 - **Operate (dashboard):** dense, form- and table-first, compact padding, built for scanning and fast entry.
 - **Persuade (public site, `app/components/landing/Sections.jsx`):** nine sections, each answering one question with a real product screen:
-  1. The opening: a full-bleed teal picture of a studio in miniature (`StudioHero`, `app/components/landing/studio/`): an isometric model studio, drawn with the anatomy skill's kit, where one person (a wooden mannequin, in coral) scans their pass on their phone at the check-in kiosk, then walks to each class in turn (salsa, yoga, a pilates reformer, a barbell squat) and comes back, on a loop of about 85 s. Buttons (Check-in, Salsa, Yoga, Pilates, Pesas) jump to a step, a pause button stops it and reduced motion shows one still frame. The name, promise and action sit over its open top-left corner.
+  1. The opening: a full-bleed teal picture of a studio in miniature (`StudioHero`, `app/components/landing/studio/`): an isometric model studio, drawn with the anatomy skill's kit, where one person (a wooden mannequin, in coral) scans their pass on their phone at the check-in kiosk, then takes each class in turn (salsa, yoga, a pilates reformer, a barbell squat), fading out of one station and into the next with no walking, on a loop of about 58 s. Buttons (Check-in, Salsa, Yoga, Pilates, Pesas) jump to a step, a pause button stops it and reduced motion shows one still frame. The name, promise and action sit over its open top-left corner.
   2. How a check-in works.
   3. The notebook next to the roster.
   4. A sample pass sale the reader can change.
