@@ -1832,16 +1832,17 @@
       "body": "Para gimnasios, pilates, yoga, baile y salsa en El Salvador: las clases, entradas y pagos de cada alumno en un solo lugar.",
       "free": "Gratis hasta 25 estudiantes.",
       "studio": {
-        "label": "Ilustración de un estudio en miniatura: una pareja baila salsa, una persona hace yoga, otra entrena en un reformer de pilates y otra hace sentadillas con barra.",
-        "pick": "Ver una actividad",
-        "stations": {
+        "label": "Ilustración de un estudio en miniatura: una persona escanea su pase en el teléfono en el check-in y luego baila salsa, hace yoga, entrena en un reformer de pilates y hace sentadillas con barra.",
+        "pick": "Ir a un momento",
+        "pause": "Pausar la animación",
+        "play": "Reanudar la animación",
+        "steps": {
+          "checkin": "Check-in",
           "salsa": "Salsa",
           "yoga": "Yoga",
           "pilates": "Pilates",
           "weights": "Pesas"
-        },
-        "pause": "Pausar la animación",
-        "play": "Reanudar la animación"
+        }
       }
     },
     "sample": {

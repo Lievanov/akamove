@@ -52,3 +52,11 @@
 .rp-studio .mq-edge{fill:none;stroke:#0B2A2F;stroke-width:.7px;stroke-linejoin:round}
 .rp-studio .mq-lit .mq-fill{fill:#EE7A55}
 .rp-studio .mq-lit .mq-shade{fill:#C24A26}
+.rp-studio .rp-phone{fill:#0B2A2F;stroke:#F5EEE4;stroke-width:.6px;stroke-linejoin:round}
+.rp-studio .rp-ok{fill:none;stroke:#F5EEE4;stroke-width:1.6px;stroke-linecap:round;stroke-linejoin:round;vector-effect:none;opacity:0;transition:opacity .2s}
+.rp-studio .rp-qr{transition:opacity .2s}
+.rp-studio svg[data-checkin] .rp-ok{opacity:1}
+.rp-studio svg[data-checkin] .rp-qr{opacity:0}
+.rp-studio svg[data-checkin] .rp-screen{fill:#0A464D}
+.rp-studio .rp-led{fill:#4E8E90;transition:fill .2s}
+.rp-studio svg[data-checkin] .rp-led{fill:#E8673F}

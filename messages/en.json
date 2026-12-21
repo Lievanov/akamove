@@ -1832,16 +1832,17 @@
       "body": "For gyms, pilates, yoga, dance and salsa studios in El Salvador: every student's classes, visits and payments in one place.",
       "free": "Free up to 25 students.",
       "studio": {
-        "label": "Illustration of a studio in miniature: a couple dances salsa, one person does yoga, another trains on a pilates reformer and another squats with a barbell.",
-        "pick": "Show an activity",
-        "stations": {
+        "label": "Illustration of a studio in miniature: one person scans their pass on their phone at check-in, then dances salsa, does yoga, trains on a pilates reformer and squats with a barbell.",
+        "pick": "Go to a step",
+        "pause": "Pause the animation",
+        "play": "Play the animation",
+        "steps": {
+          "checkin": "Check-in",
           "salsa": "Salsa",
           "yoga": "Yoga",
           "pilates": "Pilates",
           "weights": "Weights"
-        },
-        "pause": "Pause the animation",
-        "play": "Play the animation"
+        }
       }
     },
     "sample": {

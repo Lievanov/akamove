@@ -91,7 +91,7 @@ There's no drawn logo yet. `app/components/brand/Wordmark.jsx` sets "Ritmo" in i
 
 - **Operate (dashboard):** dense, form- and table-first, compact padding, built for scanning and fast entry.
 - **Persuade (public site, `app/components/landing/Sections.jsx`):** nine sections, each answering one question with a real product screen:
-  1. The opening: a full-bleed teal picture of a studio in miniature (`StudioHero`, `app/components/landing/studio/`): an isometric model studio, drawn with the anatomy skill's kit, where wooden mannequins dance salsa, do yoga, train on a pilates reformer and squat a barbell. The station the buttons name is lit coral; a tour moves it every few seconds, pointing at a station lights it, a pause button stops it and reduced motion shows one still frame. The name, promise and action sit over its open top-left corner.
+  1. The opening: a full-bleed teal picture of a studio in miniature (`StudioHero`, `app/components/landing/studio/`): an isometric model studio, drawn with the anatomy skill's kit, where one person (a wooden mannequin, in coral) scans their pass on their phone at the check-in kiosk, then walks to each class in turn (salsa, yoga, a pilates reformer, a barbell squat) and comes back, on a loop of about 85 s. Buttons (Check-in, Salsa, Yoga, Pilates, Pesas) jump to a step, a pause button stops it and reduced motion shows one still frame. The name, promise and action sit over its open top-left corner.
   2. How a check-in works.
   3. The notebook next to the roster.
   4. A sample pass sale the reader can change.
@@ -118,4 +118,4 @@ Buttons and inputs use `rounded-md`. Dialogs use `rounded-lg`. Chips and pills u
 ### Don't:
 - **Don't** put coral text on teal, or teal fills inside the dashboard's working surfaces beyond the wordmark and small accents.
 - **Don't** add a fourth brand color for one chart or banner.
-- **Don't** use stock photos. Use real studio photos when the user supplies them; until then, use type, color, product screens and the studio illustration. Its people are jointed wooden mannequins (sand; the lit one coral), never drawn faces, so they stand for anyone, men and women.
+- **Don't** use stock photos. Use real studio photos when the user supplies them; until then, use type, color, product screens and the studio illustration. Its person is a jointed wooden mannequin (coral), never a drawn face, so they stand for anyone, men and women.

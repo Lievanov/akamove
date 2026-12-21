@@ -35,6 +35,7 @@ const slab = (plan, z, h, steps = 3, bevel = 0) => k.slabOf(plan, z, h, P, steps
 
 // ---------- Station layout ----------
 export const STATIONS = ["salsa", "yoga", "pilates", "weights"];
+export const STEPS = ["checkin", ...STATIONS];
 export const CENTRES = {
   salsa: [-118, -80, 50],
   yoga: [-124, 72, 50],
@@ -320,6 +321,7 @@ function kiosk() {
     }
   }
   out.push(`<path class="rp-qr" d="${qr.join("")}"/>`);
+  out.push(`<path class="rp-ok" d="${k.pathOf([at([-13.2, sy, 55.6]), at([-10.4, sy, 52.6]), at([-5.4, sy, 60])])}"/>`);
   out.push(`<circle class="rp-led" data-part="led" cx="${at([-7, sy, 47.6])[0].toFixed(1)}" cy="${at([-7, sy, 47.6])[1].toFixed(1)}" r="1.6"/>`);
   return out.join("");
 }
@@ -338,168 +340,460 @@ export const STATIC = {
 };
 
 // ---------- Motion ----------
+// One person, all day: they walk in, scan their pass at the kiosk, then
+// take each class in turn (salsa, yoga, pilates, weights) and come back.
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 // 0 → 1 → 0 bump over [a, b]
 const bump = (t, a, b) => (t <= a || t >= b ? 0 : Math.sin(((t - a) / (b - a)) * Math.PI));
 const ramp = (t, a, b) => ease(clamp01((t - a) / (b - a)));
 const yawVec = (yaw) => [Math.cos(yaw), Math.sin(yaw), 0];
+const leftOf = (F) => [-F[1], F[0], 0];
 const Z = [0, 0, 1];
+const BUILD = "a";
+const STAND_Z = 49.4;
+const UP_Y = Math.PI / 2; // facing +y, toward the viewer's left
 
-// Salsa, "on 1": 8 counts, 0.5 s a count. The leader breaks forward on 1,
-// the follower back; every second bar she turns right under his arm.
-const COUNT = 0.5;
-function salsa(t, lit) {
-  const bars = t / (COUNT * 8);
-  const c = (t / COUNT) % 8; // 0..8
-  const turnBar = Math.floor(bars) % 2 === 1;
-  // weight shift of the couple along +x
-  const shift = 3.2 * (bump(c, 0, 3) - bump(c, 4, 7));
-  const man = { at: [-134 + shift, -80, 0], yaw: 0 };
-  const woman = { at: [-102 + shift, -80, 0], yaw: Math.PI };
-  const spin = turnBar ? ramp(c, 4.2, 7) * Math.PI * 2 : 0;
-  const up = turnBar ? Math.min(ramp(c, 3.6, 4.6), 1 - ramp(c, 7, 7.9)) : 0;
-  woman.yaw += spin;
-  // feet
-  const stepM = 8 * bump(c, 0, 3);
-  const backM = 8 * bump(c, 4, 7);
-  const hip = (c2) => Math.sin(c2 * Math.PI) * 1.4;
-  const bodies = [];
-  {
-    const F = yawVec(man.yaw);
-    const Lv = [-F[1], F[0], 0];
-    const pel = add(man.at, [0, 0, 48.6 - 0.8 * Math.abs(Math.sin(c * Math.PI))]);
-    const pelvis = add(pel, mul(Lv, hip(c)));
-    const feet = {
-      l: add(add(man.at, mul(Lv, 5.6)), add(mul(F, stepM), [0, 0, 2.6 + 1.6 * bump(c, 0, 1) + 1.6 * bump(c, 2, 3)])),
-      r: add(add(man.at, mul(Lv, -5.6)), add(mul(F, -backM), [0, 0, 2.6 + 1.6 * bump(c, 4, 5) + 1.6 * bump(c, 6, 7)])),
-    };
-    const joinA = mix([-118 + shift, -80 + 9, 46], [-110 + shift, -76, 98], up); // his left + her right
-    const joinB = [-118 + shift, -80 - 9, 46]; // his right + her left
-    const hands = { l: joinA, r: mix(joinB, add(pelvis, add(mul(F, 9), add(mul(Lv, -12), [0, 0, 6]))), up) };
-    bodies.push(skeleton("a", { pelvis, up: [0, 0, 1], forward: F, chestUp: [0.02 * Math.sin(c * Math.PI), 0, 1], feet, hands, elbowPole: { l: [0.2, 1, -1], r: [0.2, -1, -1] } }));
-    // her
-    const G = yawVec(woman.yaw);
-    const Lw = [-G[1], G[0], 0];
-    const pw = add(woman.at, [0, 0, 45.6 - 0.8 * Math.abs(Math.sin(c * Math.PI))]);
-    const pelvisW = add(pw, mul(Lw, -hip(c)));
-    const footOff = (side, back) => add(add(woman.at, mul(Lw, side * 5.8)), mul(G, back));
-    const feetW = {
-      l: add(footOff(1, 8 * bump(c, 4, 7) * (turnBar ? 0.2 : 1)), [0, 0, 2.4 + 1.6 * bump(c, 4, 5) + 1.6 * bump(c, 6, 7)]),
-      r: add(footOff(-1, -8 * bump(c, 0, 3)), [0, 0, 2.4 + 1.6 * bump(c, 0, 1) + 1.6 * bump(c, 2, 3)]),
-    };
-    const handsW = { r: joinA, l: mix(joinB, add(pelvisW, add(mul(G, 4), add(mul(Lw, 13), [0, 0, 10]))), up) };
-    bodies.push(skeleton("b", { pelvis: pelvisW, up: [0, 0, 1], forward: G, chestUp: [0, 0, 1], feet: feetW, hands: handsW, toes: { l: G, r: G }, elbowPole: { l: add(mul(Lw, 1), [0, 0, -1]), r: add(mul(Lw, -1), [0, 0, -1]) } }));
-  }
-  const items = [...mannequinItems(bodies[0], P, { lit }), ...mannequinItems(bodies[1], P, { lit })];
-  return paint(items);
+// Fill a pose's optional fields so any two poses can be blended.
+function full(p) {
+  const chestUp = p.chestUp ?? p.up ?? Z;
+  return {
+    pelvis: p.pelvis,
+    up: p.up ?? Z,
+    forward: p.forward,
+    chestUp,
+    headUp: p.headUp ?? chestUp,
+    feet: p.feet,
+    hands: p.hands,
+    toes: p.toes ?? { l: p.forward, r: p.forward },
+    elbowPole: p.elbowPole ?? { l: mul(p.forward, -1), r: mul(p.forward, -1) },
+    kneePole: p.kneePole ?? { l: p.forward, r: p.forward },
+  };
+}
+function mixPose(a0, b0, s) {
+  const a = full(a0);
+  const b = full(b0);
+  const v = (x, y) => mix(x, y, s);
+  const n = (x, y) => norm(mix(x, y, s));
+  const pair = (x, y, f) => ({ l: f(x.l, y.l), r: f(x.r, y.r) });
+  return {
+    pelvis: v(a.pelvis, b.pelvis),
+    up: n(a.up, b.up),
+    forward: n(a.forward, b.forward),
+    chestUp: n(a.chestUp, b.chestUp),
+    headUp: n(a.headUp, b.headUp),
+    feet: pair(a.feet, b.feet, v),
+    hands: pair(a.hands, b.hands, v),
+    toes: pair(a.toes, b.toes, n),
+    elbowPole: pair(a.elbowPole, b.elbowPole, n),
+    kneePole: pair(a.kneePole, b.kneePole, n),
+  };
 }
 
-// Yoga: mountain → arms up → warrior II → mountain → tree → mountain.
+// Standing still, or walking with stride phase `phase` and amplitude `amp`.
+function standing(at, yaw, phase = 0, amp = 0) {
+  const F = yawVec(yaw);
+  const Lv = leftOf(F);
+  const swing = Math.sin(phase);
+  const lift = (c) => 2.6 + amp * 3.2 * Math.max(0, c);
+  const pelvis = [at[0], at[1], STAND_Z - amp * 0.9 * Math.abs(Math.cos(phase))];
+  const hand = (side, fwd) => add(add([at[0], at[1], 46.5], mul(Lv, side * 11.6)), mul(F, 1.5 + fwd));
+  return {
+    pelvis,
+    forward: F,
+    chestUp: norm(add(Z, mul(F, 0.04 * amp))),
+    feet: {
+      l: add(add([at[0], at[1], 0], mul(Lv, 5.4)), add(mul(F, amp * 9 * swing), [0, 0, lift(Math.cos(phase))])),
+      r: add(add([at[0], at[1], 0], mul(Lv, -5.4)), add(mul(F, -amp * 9 * swing), [0, 0, lift(-Math.cos(phase))])),
+    },
+    hands: { l: hand(1, -amp * 8 * swing), r: hand(-1, amp * 8 * swing) },
+    elbowPole: { l: add(mul(F, -1), mul(Lv, 0.3)), r: add(mul(F, -1), mul(Lv, -0.3)) },
+  };
+}
+
+// ----- Salsa, on 1, solo: 8 counts of 0.5 s; a right turn every 2nd bar.
+const COUNT = 0.5;
+const SALSA = [-118, -80];
+function salsaPose(t) {
+  const bar = Math.floor(t / (COUNT * 8));
+  const c = (t / COUNT) % 8;
+  const turnBar = bar % 2 === 1;
+  const yaw = UP_Y + (turnBar ? ramp(c, 4.2, 7) * Math.PI * 2 : 0);
+  const up = turnBar ? Math.min(ramp(c, 3.8, 4.6), 1 - ramp(c, 7, 7.8)) : 0;
+  const F = yawVec(yaw);
+  const Lv = leftOf(F);
+  const at = add([SALSA[0], SALSA[1], 0], mul(yawVec(UP_Y), 2.4 * (bump(c, 0, 3) - bump(c, 4, 7))));
+  const pelvis = add(add(at, [0, 0, STAND_Z - 0.6 - 0.8 * Math.abs(Math.sin(c * Math.PI))]), mul(Lv, Math.sin(c * Math.PI) * 1.4));
+  const fwd = 8 * bump(c, 0, 3) * (turnBar ? 1 : 1);
+  const back = 8 * bump(c, 4, 7) * (turnBar ? 0.25 : 1);
+  const lift = (a, b) => 2.6 + 1.6 * bump(c, a, a + 1) + 1.6 * bump(c, b, b + 1);
+  const sway = 3 * Math.sin(c * Math.PI * 0.5);
+  const frame = (side) => add(pelvis, add(add(mul(F, 9 + sway * side * 0.5), mul(Lv, side * 15)), [0, 0, 14 + side * 1.5]));
+  return {
+    pelvis,
+    forward: F,
+    feet: {
+      l: add(add(at, mul(Lv, 5.6)), add(mul(F, fwd), [0, 0, lift(0, 2)])),
+      r: add(add(at, mul(Lv, -5.6)), add(mul(F, -back), [0, 0, lift(4, 6)])),
+    },
+    hands: { l: frame(1), r: mix(frame(-1), add(pelvis, add(mul(Lv, -3), [0, 0, 52])), up) },
+    elbowPole: { l: add(mul(Lv, 1), [0, 0, -1]), r: add(mul(Lv, -1), [0, 0, -1]) },
+  };
+}
+
+// ----- Yoga: mountain → arms up → warrior II → mountain → tree → mountain.
 const YOGA_C = [-124, 72];
 function yogaKey(name) {
   const [cx, cy] = YOGA_C;
   const F = [0, 1, 0];
   const base = { forward: F, up: Z, toes: { l: [-0.25, 1, 0], r: [0.25, 1, 0] }, elbowPole: { l: [-1, 0, -0.6], r: [1, 0, -0.6] }, kneePole: { l: [-0.15, 1, 0], r: [0.15, 1, 0] } };
-  if (name === "mountain") return { ...base, pelvis: [cx, cy, 46.2], feet: { l: [cx - 4.4, cy, 2.4], r: [cx + 4.4, cy, 2.4] }, hands: { l: [cx - 1.2, cy + 7.5, 63], r: [cx + 1.2, cy + 7.5, 63] } };
-  if (name === "up") return { ...base, pelvis: [cx, cy, 46.2], feet: { l: [cx - 4.4, cy, 2.4], r: [cx + 4.4, cy, 2.4] }, hands: { l: [cx - 1, cy + 0.6, 94], r: [cx + 1, cy + 0.6, 94] }, elbowPole: { l: [-1, 0, 0], r: [1, 0, 0] } };
+  const feet = { l: [cx - 4.6, cy, 2.6], r: [cx + 4.6, cy, 2.6] };
+  if (name === "mountain") return { ...base, pelvis: [cx, cy, STAND_Z], feet, hands: { l: [cx - 1.2, cy + 7.8, 65], r: [cx + 1.2, cy + 7.8, 65] } };
+  if (name === "up") return { ...base, pelvis: [cx, cy, STAND_Z], feet, hands: { l: [cx - 1, cy + 0.6, 100], r: [cx + 1, cy + 0.6, 100] }, elbowPole: { l: [-1, 0, 0], r: [1, 0, 0] } };
   if (name === "warrior")
     return {
       ...base,
-      pelvis: [cx - 4, cy, 35],
-      feet: { l: [cx - 42, cy, 2.4], r: [cx + 22, cy, 2.4] },
+      pelvis: [cx - 4, cy, 38],
+      feet: { l: [cx - 44, cy, 2.6], r: [cx + 23, cy, 2.6] },
       toes: { l: [0.1, 1, 0], r: [1, 0, 0] },
       kneePole: { l: [0, 1, 0], r: [1, 0.4, 0] },
-      hands: { l: [cx - 4 - 8.4 - 27, cy, 57.3], r: [cx - 4 + 8.4 + 27, cy, 57.3] },
+      hands: { l: [cx - 4 - 9.6 - 28, cy, 61.6], r: [cx - 4 + 9.6 + 28, cy, 61.6] },
       elbowPole: { l: [0, 0, -1], r: [0, 0, -1] },
     };
-  // tree: stand on the left foot, right sole on the inner left thigh
   return {
     ...base,
-    pelvis: [cx - 2.4, cy, 45.8],
-    feet: { l: [cx - 4.2, cy, 2.4], r: [cx - 4.4, cy + 2.4, 27] },
+    pelvis: [cx - 2.4, cy, 49],
+    feet: { l: [cx - 4.4, cy, 2.6], r: [cx - 4.6, cy + 2.6, 29] },
     toes: { l: [-0.2, 1, 0], r: [0.1, 0.3, -1] },
     kneePole: { l: [0, 1, 0], r: [1, 0.25, 0] },
-    hands: { l: [cx - 3.4, cy + 0.6, 93.4], r: [cx - 1.4, cy + 0.6, 93.4] },
+    hands: { l: [cx - 3.4, cy + 0.6, 99.4], r: [cx - 1.4, cy + 0.6, 99.4] },
     elbowPole: { l: [-1, 0, 0], r: [1, 0, 0] },
   };
 }
 const YOGA_SEQ = [
-  ["mountain", 1.4],
-  ["up", 1.3],
-  ["warrior", 2.6],
-  ["mountain", 1.2],
-  ["tree", 2.8],
+  ["mountain", 1],
+  ["up", 1.1],
+  ["warrior", 2.4],
+  ["mountain", 0.8],
+  ["tree", 2.6],
 ];
-const YOGA_MOVE = 1.5;
-const YOGA_CYCLE = YOGA_SEQ.reduce((s, [, hold]) => s + hold + YOGA_MOVE, 0);
-const mixPose = (a, b, s) => {
-  const v = (x, y) => mix(x, y, s);
-  const pair = (x, y) => ({ l: v(x.l, y.l), r: v(x.r, y.r) });
-  return {
-    pelvis: v(a.pelvis, b.pelvis),
-    forward: v(a.forward, b.forward),
-    up: Z,
-    feet: pair(a.feet, b.feet),
-    hands: pair(a.hands, b.hands),
-    toes: pair(a.toes, b.toes),
-    elbowPole: pair(a.elbowPole, b.elbowPole),
-    kneePole: pair(a.kneePole, b.kneePole),
-  };
-};
-function yoga(t, lit) {
-  let u = t % YOGA_CYCLE;
-  let pose = null;
+const YOGA_MOVE = 1.4;
+const YOGA_CYCLE = YOGA_SEQ.reduce((sum, [, hold]) => sum + hold + YOGA_MOVE, 0);
+function yogaPose(t) {
+  let u = Math.min(t, YOGA_CYCLE - 1e-6);
   for (let i = 0; i < YOGA_SEQ.length; i++) {
     const [name, hold] = YOGA_SEQ[i];
     const next = YOGA_SEQ[(i + 1) % YOGA_SEQ.length][0];
-    if (u < hold) {
-      pose = yogaKey(name);
-      break;
-    }
+    if (u < hold) return full(yogaKey(name));
     u -= hold;
     if (u < YOGA_MOVE) {
       const s = ease(u / YOGA_MOVE);
       const a = yogaKey(name);
       const b = yogaKey(next);
-      pose = mixPose(a, b, s);
-      // lift a foot that travels
+      const pose = mixPose(a, b, s);
       for (const side of ["l", "r"]) {
         const moved = Math.hypot(a.feet[side][0] - b.feet[side][0], a.feet[side][1] - b.feet[side][1]);
         if (moved > 2 && Math.abs(a.feet[side][2] - b.feet[side][2]) < 1) pose.feet[side] = add(pose.feet[side], [0, 0, 5 * Math.sin(s * Math.PI)]);
       }
-      break;
+      return pose;
     }
     u -= YOGA_MOVE;
   }
-  // breathing
-  const breath = Math.sin((t / 4) * Math.PI * 2) * 0.5;
-  pose.pelvis = add(pose.pelvis, [0, 0, breath * 0.3]);
-  pose.chestUp = [0, -0.02 * breath, 1];
-  return paint(mannequinItems(skeleton("b", pose), P, { lit }));
+  return full(yogaKey("mountain"));
 }
 
-// Pilates footwork on the reformer: the legs press the carriage away from
-// the footbar against three springs, then let it back slowly.
+// ----- Pilates footwork: the legs press the carriage away from the footbar
+// against three springs, then let it back slowly.
 const BAR = { x: REF.x1 - 20, z: 50 };
 const ANKLE = { x: REF.x1 - 23.5, z: 47.5 };
 const CAR_TOP = 24;
 const LEG_A = 23.5 + 22.5;
-function pilatesState(t) {
-  const cycle = 4.6;
-  const u = t % cycle;
+const REF_Y = (REF.y0 + REF.y1) / 2;
+const PRESS = 4.6;
+function pressAt(t) {
+  const u = t % PRESS;
   const e = u < 1.7 ? ease(u / 1.7) : u < 2.2 ? 1 : u < 4.1 ? 1 - ease((u - 2.2) / 1.9) : 0;
   const dist = lerp(27, LEG_A * 0.975, e);
   const dz = ANKLE.z - (CAR_TOP + 6);
-  const hipX = ANKLE.x - Math.sqrt(dist * dist - dz * dz);
-  return { e, hipX, pelvisX: hipX - 2.4 };
+  return ANKLE.x - Math.sqrt(dist * dist - dz * dz) - 2.4;
 }
-export const CARRIAGE_REST = pilatesState(0).pelvisX;
-function pilates(t, lit) {
-  const { pelvisX } = pilatesState(t);
+export const CARRIAGE_REST = pressAt(0);
+const REF_STAND = [CARRIAGE_REST - 4, REF.y1 + 12];
+function supine(pelvisX) {
+  const yc = REF_Y;
+  return {
+    pelvis: [pelvisX, yc, CAR_TOP + 6],
+    up: [-1, 0, 0],
+    forward: [0, 0, 1],
+    chestUp: [-1, 0, 0],
+    headUp: [-1, 0, 0.08],
+    feet: { l: [ANKLE.x, yc + 5.2, ANKLE.z], r: [ANKLE.x, yc - 5.2, ANKLE.z] },
+    toes: { l: [0.55, 0, 0.83], r: [0.55, 0, 0.83] },
+    kneePole: { l: [0, 0.15, 1], r: [0, -0.15, 1] },
+    hands: { l: [pelvisX + 2, yc + 14.6, CAR_TOP + 2.4], r: [pelvisX + 2, yc - 14.6, CAR_TOP + 2.4] },
+    elbowPole: { l: [0, 1, 0.4], r: [0, -1, 0.4] },
+  };
+}
+// Sitting on the side of the carriage, facing +y, feet on the floor.
+function seated() {
+  const x = CARRIAGE_REST - 4;
+  const F = [0, 1, 0];
+  return {
+    pelvis: [x, REF.y1 - 9, CAR_TOP + 7],
+    forward: F,
+    chestUp: norm([0, 0.12, 1]),
+    feet: { l: [x - 6, REF.y1 + 14, 2.6], r: [x + 6, REF.y1 + 14, 2.6] },
+    toes: { l: F, r: F },
+    kneePole: { l: [-0.1, 1, 0.3], r: [0.1, 1, 0.3] },
+    hands: { l: [x - 13, REF.y1 - 6, CAR_TOP + 1.4], r: [x + 13, REF.y1 - 6, CAR_TOP + 1.4] },
+    elbowPole: { l: [-1, -0.4, 0], r: [1, -0.4, 0] },
+  };
+}
+
+// ----- Weights: a back squat with a barbell that waits on the J-hooks.
+const SQ = [110, -86];
+const BAR_HOOK = [110, -102.2, 68.1];
+function squatPose(s, barOverride) {
+  const [cx, cy] = SQ;
+  const F = [0, 1, 0];
+  const pelvis = [cx, cy - 6 * s, lerp(STAND_Z - 0.4, 31, s)];
+  const lean = 0.5 * s + 0.06;
+  const chestUp = norm([0, lean, 1]);
+  const neck = add(pelvis, mul(chestUp, 27));
+  const onBack = add(add(neck, mul(chestUp, -3.6)), [0, -4.4, 0]);
+  const bar = barOverride ?? onBack;
+  const pose = {
+    pelvis,
+    forward: F,
+    chestUp,
+    headUp: norm([0, lean * 0.4, 1]),
+    feet: { l: [cx - 10, cy + 1, 3.8], r: [cx + 10, cy + 1, 3.8] },
+    toes: { l: [-0.35, 1, 0], r: [0.35, 1, 0] },
+    kneePole: { l: [-0.4, 1, 0], r: [0.4, 1, 0] },
+    hands: { l: add(bar, [-18, 0.6, 0.3]), r: add(bar, [18, 0.6, 0.3]) },
+    elbowPole: { l: [-0.3, -1, -0.8], r: [0.3, -1, -0.8] },
+  };
+  return { pose, bar, onBack };
+}
+const SQUAT = 4.4;
+const squatDepth = (t) => {
+  const u = t % SQUAT;
+  return u < 1.5 ? ease(u / 1.5) : u < 1.8 ? 1 : u < 3 ? 1 - ease((u - 1.8) / 1.2) : 0;
+};
+
+// ----- Check-in at the kiosk
+// Beside the kiosk, not in front of it, so the screen stays in view.
+const SCAN_AT = [25, 136];
+const SCAN_YAW = Math.atan2(0.42, -1);
+const SCAN = 2.8;
+const PHONE_AT = [4.2, 147.6, 57.5];
+function scanPose(t) {
+  const pose = standing(SCAN_AT, SCAN_YAW);
+  const raise = Math.min(ramp(t, 0.1, 0.7), 1 - ramp(t, 2.2, 2.75));
+  pose.hands.r = mix(pose.hands.r, PHONE_AT, raise);
+  pose.elbowPole.r = mix(pose.elbowPole.r, [1, 0.3, -0.6], raise);
+  return pose;
+}
+
+// ---------- The timeline ----------
+const SPEED = 52; // world units a second (about 1 m/s)
+const STRIDE = 18;
+const angleTo = (from, to) => {
+  let d = to - from;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  return from + d;
+};
+const SEGMENTS = [];
+let cursor = SCAN_AT;
+let facing = SCAN_YAW;
+let total = 0;
+function push(seg) {
+  seg.start = total;
+  total += seg.dur;
+  SEGMENTS.push(seg);
+}
+function turnTo(yaw, step) {
+  const target = angleTo(facing, yaw);
+  if (Math.abs(target - facing) > 0.05) push({ kind: "turn", step, at: cursor, from: facing, to: target, dur: 0.35 + 0.25 * Math.abs(target - facing) });
+  facing = target;
+}
+function walk(points, step) {
+  const path = [cursor, ...points];
+  const lens = [];
+  let length = 0;
+  for (let i = 1; i < path.length; i++) {
+    const l = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
+    lens.push(l);
+    length += l;
+  }
+  turnTo(Math.atan2(path[1][1] - path[0][1], path[1][0] - path[0][0]), step);
+  push({ kind: "walk", step, path, lens, length, dur: length / SPEED + 0.5 });
+  const last = path[path.length - 1];
+  const prev = path[path.length - 2];
+  facing = Math.atan2(last[1] - prev[1], last[0] - prev[0]);
+  cursor = last;
+}
+const act = (kind, step, dur) => push({ kind, step, dur });
+
+act("scan", "checkin", SCAN);
+walk([[25, 112], [-30, 20], [-100, -60], SALSA], "salsa");
+turnTo(UP_Y, "salsa");
+act("salsa", "salsa", COUNT * 8 * 2);
+walk([YOGA_C], "yoga");
+turnTo(UP_Y, "yoga");
+act("yoga", "yoga", YOGA_CYCLE);
+walk([[-50, 72], [24, 118], REF_STAND], "pilates");
+turnTo(UP_Y, "pilates");
+act("sitDown", "pilates", 1.1);
+act("lieBack", "pilates", 1.5);
+act("pilates", "pilates", PRESS * 2);
+act("sitUp", "pilates", 1.5);
+act("standUp", "pilates", 1.1);
+walk([[214, REF_STAND[1]], [214, 0], [140, -12], [SQ[0], -62], [SQ[0], SQ[1] + 2]], "weights");
+turnTo(UP_Y, "weights");
+act("unrack", "weights", 1.4);
+act("weights", "weights", SQUAT * 2);
+act("rerack", "weights", 1.4);
+walk([[SQ[0], -60], [40, -12], [26, 100], SCAN_AT], "checkin");
+turnTo(SCAN_YAW, "checkin");
+export const LOOP = total;
+const facingAtLoopEnd = facing;
+// Where each step's own part begins (the activity, after the walk to it).
+export const STEP_START = Object.fromEntries(STEPS.map((step) => [step, SEGMENTS.find((seg) => seg.step === step && seg.kind !== "walk" && seg.kind !== "turn").start]));
+
+function walkPose(seg, u) {
+  const t = u * seg.dur;
+  const v = t / seg.dur;
+  // ease in and out of the walk, constant pace between
+  const s = seg.length * clamp01(v - (0.62 * Math.sin(2 * Math.PI * v)) / (2 * Math.PI));
+  const pointAt = (dist) => {
+    let d = Math.max(0, Math.min(seg.length, dist));
+    for (let i = 0; i < seg.lens.length; i++) {
+      if (d <= seg.lens[i] || i === seg.lens.length - 1) {
+        const f = seg.lens[i] ? Math.min(1, d / seg.lens[i]) : 0;
+        return [lerp(seg.path[i][0], seg.path[i + 1][0], f), lerp(seg.path[i][1], seg.path[i + 1][1], f)];
+      }
+      d -= seg.lens[i];
+    }
+    return seg.path[seg.path.length - 1];
+  };
+  const at = pointAt(s);
+  const ahead = pointAt(s + 7);
+  const behind = pointAt(s - 7);
+  const yaw = Math.atan2(ahead[1] - behind[1], ahead[0] - behind[0]);
+  const amp = clamp01(Math.min(s, seg.length - s) / 10);
+  return standing(at, yaw, (s / STRIDE) * Math.PI, amp);
+}
+
+// The person's pose and the props' state at time t.
+export function stateAt(time) {
+  const t = ((time % LOOP) + LOOP) % LOOP;
+  let seg = SEGMENTS[SEGMENTS.length - 1];
+  for (const candidate of SEGMENTS) {
+    if (t < candidate.start + candidate.dur) {
+      seg = candidate;
+      break;
+    }
+  }
+  const local = t - seg.start;
+  const u = clamp01(local / seg.dur);
+  const state = { step: seg.step, layer: "free", carriage: CARRIAGE_REST, bar: BAR_HOOK, checkin: false, phone: false };
+  const blendIn = (pose, from, d = 0.5) => (local < d ? mixPose(from, pose, ease(local / d)) : pose);
+  const blendOut = (pose, to, d = 0.5) => (seg.dur - local < d ? mixPose(pose, to, ease(1 - (seg.dur - local) / d)) : pose);
+  switch (seg.kind) {
+    case "walk":
+      state.pose = walkPose(seg, u);
+      state.phone = seg.step === "checkin" && u > 0.7;
+      break;
+    case "turn": {
+      const yaw = lerp(seg.from, seg.to, ease(u));
+      const step = Math.abs(seg.to - seg.from) * u * 2.4;
+      state.pose = standing(seg.at, yaw, step, 0.25 * Math.sin(u * Math.PI));
+      state.phone = seg.step === "checkin" && seg.to === facingAtLoopEnd;
+      break;
+    }
+    case "scan":
+      state.pose = scanPose(local);
+      state.phone = true;
+      state.checkin = local > 1.0 && local < SCAN - 0.15;
+      break;
+    case "salsa":
+      state.layer = "salsa";
+      state.pose = blendOut(blendIn(salsaPose(local), standing(SALSA, UP_Y)), standing(SALSA, UP_Y));
+      break;
+    case "yoga":
+      state.layer = "yoga";
+      state.pose = blendOut(blendIn(yogaPose(local), standing(YOGA_C, UP_Y)), standing(YOGA_C, UP_Y));
+      break;
+    case "sitDown":
+      state.layer = "pilates";
+      state.pose = mixPose(standing(REF_STAND, UP_Y), seated(), ease(u));
+      break;
+    case "lieBack":
+      state.layer = "pilates";
+      state.pose = mixPose(seated(), supine(CARRIAGE_REST), ease(u));
+      break;
+    case "pilates":
+      state.layer = "pilates";
+      state.carriage = pressAt(local);
+      state.pose = supine(state.carriage);
+      break;
+    case "sitUp":
+      state.layer = "pilates";
+      state.pose = mixPose(supine(CARRIAGE_REST), seated(), ease(u));
+      break;
+    case "standUp":
+      state.layer = "pilates";
+      state.pose = mixPose(seated(), standing(REF_STAND, UP_Y), ease(u));
+      break;
+    case "unrack": {
+      state.layer = "weights";
+      const lift = ease(clamp01((u - 0.35) / 0.65));
+      const { onBack } = squatPose(0);
+      state.bar = mix(BAR_HOOK, onBack, lift);
+      state.pose = mixPose(standing([SQ[0], SQ[1] + 2], UP_Y), squatPose(0, state.bar).pose, ease(clamp01(u / 0.45)));
+      break;
+    }
+    case "weights": {
+      state.layer = "weights";
+      const sq = squatPose(squatDepth(local));
+      state.bar = sq.bar;
+      state.pose = sq.pose;
+      break;
+    }
+    case "rerack": {
+      state.layer = "weights";
+      const drop = ease(clamp01(u / 0.65));
+      const { onBack } = squatPose(0);
+      state.bar = mix(onBack, BAR_HOOK, drop);
+      state.pose = mixPose(squatPose(0, state.bar).pose, standing([SQ[0], SQ[1] + 2], UP_Y), ease(clamp01((u - 0.55) / 0.45)));
+      break;
+    }
+    default:
+      state.pose = standing(cursor, facing);
+  }
+  return state;
+}
+
+function personItems(state) {
+  const sk = skeleton(BUILD, full(state.pose));
+  const items = mannequinItems(sk, P, { lit: true });
+  if (state.phone) {
+    // the phone held in the right hand, screen toward the kiosk
+    const w = sk.joints.wR;
+    const c = add(w, mul(norm(sub(w, sk.joints.eR)), 3.4));
+    const corners = [[-2.8, -5], [2.8, -5], [2.8, 5], [-2.8, 5]].map(([dx, dz]) => at(add(c, [dx, -1.2, dz])));
+    items.push({ depth: depth(c) - 1.6, svg: `<path class="rp-phone" d="${k.pathOf(corners, true)}"/>` });
+  }
+  return items;
+}
+
+// ---------- Drawing each layer ----------
+function pilatesProps(state, items) {
+  const pelvisX = state.carriage;
   const { y0, y1 } = REF;
-  const yc = (y0 + y1) / 2;
+  const yc = REF_Y;
   const out = [];
-  // springs from the carriage's foot end to the spring bar
   const from = pelvisX + 8;
   const to = REF.x1 - 12;
   for (const y of [yc - 9, yc, yc + 9]) {
@@ -508,7 +802,6 @@ function pilates(t, lit) {
     out.push(D([at([from, y, 19]), at([to, y, 19])], { size: 0.6, tone: "mid" }));
   }
   out.push(STATIC.reformerRailFront);
-  // the carriage, its pads, headrest and shoulder blocks
   const car = { x: pelvisX - 44, y: y0 + 3, w: 52, d: y1 - y0 - 6, r: 2 };
   out.push(`<path class="iso-halo" d="${k.haloOf(k.insetPlan(car, 3), 20, 0.1, P)}" style="filter:blur(3px)"/>`);
   out.push(S(slab(car, 19.6, 2.4, 3, 0.4), { tone: "mid" }));
@@ -517,106 +810,60 @@ function pilates(t, lit) {
   out.push(S(slab({ x: car.x + 2, y: yc - 7, w: 11, d: 14, r: 2 }, CAR_TOP, 2.2, 3, 0.4), { tone: "mid" }));
   const blocks = [];
   for (const y of [yc - 12.6, yc + 9.4]) blocks.push(S(slab({ x: pelvisX - 28.6, y, w: 3.2, d: 3.2, r: 0.8 }, CAR_TOP, 9, 2, 0.4), { tone: "mid" }));
-  // figure: lying on the back, head toward -x, feet on the bar
-  const pelvis = [pelvisX, yc, CAR_TOP + 6];
-  const pose = {
-    pelvis,
-    up: [-1, 0, 0],
-    forward: [0, 0, 1],
-    headUp: [-1, 0, 0.08],
-    feet: { l: [ANKLE.x, yc + 5.2, ANKLE.z], r: [ANKLE.x, yc - 5.2, ANKLE.z] },
-    toes: { l: [0.55, 0, 0.83], r: [0.55, 0, 0.83] },
-    kneePole: { l: [0, 0.15, 1], r: [0, -0.15, 1] },
-    hands: { l: [pelvisX + 2, yc + 14.6, CAR_TOP + 2.4], r: [pelvisX + 2, yc - 14.6, CAR_TOP + 2.4] },
-    elbowPole: { l: [0, 1, 0.4], r: [0, -1, 0.4] },
-  };
-  const sk = skeleton("a", pose);
-  const items = mannequinItems(sk, P, { lit });
-  // the shoulder blocks stand just past the shoulders
   items.push({ depth: depth([pelvisX - 27, yc - 11, CAR_TOP + 4]) - 0.5, svg: blocks[0] });
   items.push({ depth: depth([pelvisX - 27, yc + 11, CAR_TOP + 4]) + 0.5, svg: blocks[1] });
-  // footbar: two uprights and a padded bar, in front of the feet
   const foot = [];
   for (const y of [y0 + 3, y1 - 3]) foot.push(rodSvg([REF.x1 - 16, y, 20], [BAR.x, y, BAR.z], 1.5, P));
   foot.push(rodSvg([BAR.x, y0 + 1.5, BAR.z], [BAR.x, y1 - 1.5, BAR.z], 2.3, P));
   items.push({ depth: depth([BAR.x, y0 + 3, 35]) - 30, svg: foot[0] });
   items.push({ depth: depth([BAR.x + 1, yc, BAR.z]) + 30, svg: foot[2] + foot[1] });
-  out.push(paint(items));
-  out.push(STATIC.reformerRisersFront);
-  return out.join("");
+  return out.join("") + paint(items) + STATIC.reformerRisersFront;
 }
 
-// Weights: a back squat with a barbell, two plates a side.
-const SQ = [110, -86];
-function weights(t, lit) {
-  const cycle = 4.4;
-  const u = t % cycle;
-  const s = u < 1.5 ? ease(u / 1.5) : u < 1.8 ? 1 : u < 3 ? 1 - ease((u - 1.8) / 1.2) : 0;
-  const [cx, cy] = SQ;
-  const F = [0, 1, 0];
-  const pelvis = [cx, cy - 6 * s, lerp(45.8, 28.5, s)];
-  const lean = 0.5 * s + 0.06;
-  const chestUp = norm([0, lean, 1]);
-  const neck = add(pelvis, mul(chestUp, 25.5));
-  const bar = add(add(neck, mul(chestUp, -3.4)), [0, -4.2, 0]);
-  const hands = { l: add(bar, [-17, 0.6, 0.3]), r: add(bar, [17, 0.6, 0.3]) };
-  const pose = {
-    pelvis,
-    up: Z,
-    forward: F,
-    chestUp,
-    headUp: norm([0, lean * 0.4, 1]),
-    feet: { l: [cx - 9.5, cy + 1, 3.8], r: [cx + 9.5, cy + 1, 3.8] },
-    toes: { l: [-0.35, 1, 0], r: [0.35, 1, 0] },
-    kneePole: { l: [-0.4, 1, 0], r: [0.4, 1, 0] },
-    hands,
-    elbowPole: { l: [-0.3, -1, -0.8], r: [0.3, -1, -0.8] },
-  };
-  const sk = skeleton("b", pose);
-  const items = mannequinItems(sk, P, { lit });
-  // barbell: three bar pieces and four plates, each sorted on its own
+function barbellItems(bar, items) {
   const bx = bar[0];
-  const piece = (x0, x1, r) => rodSvg([x0, bar[1], bar[2]], [x1, bar[1], bar[2]], r, P);
-  items.push({ depth: depth(bar) - 4, svg: piece(bx - 22, bx + 22, 1.1) });
+  const piece = (x0, x1) => rodSvg([x0, bar[1], bar[2]], [x1, bar[1], bar[2]], 1.1, P);
+  items.push({ depth: depth(bar) - 4, svg: piece(bx - 22, bx + 22) });
   for (const side of [-1, 1]) {
     const x0 = bx + side * 22;
     const x1 = bx + side * 56;
-    const near = side > 0 ? 1 : -1;
-    items.push({ depth: depth([bx + side * 30, bar[1], bar[2]]), svg: piece(Math.min(x0, x1), Math.max(x0, x1), 1.1) });
-    const plates = [
-      [bx + side * 40, 12.4, 3.2],
-      [bx + side * 43.6, 10.2, 2.8],
-    ];
-    for (const [x, r, th] of plates) items.push({ depth: depth([x, bar[1], bar[2]]) + near * 0.1, svg: discSvg([x, bar[1], bar[2]], r, th, "x", P, { hub: 2.2 }) });
-    items.push({ depth: depth([bx + side * 47, bar[1], bar[2]]) + near * 0.2, svg: discSvg([bx + side * 46.6, bar[1], bar[2]], 2.6, 2, "x", P) });
+    items.push({ depth: depth([bx + side * 30, bar[1], bar[2]]), svg: piece(Math.min(x0, x1), Math.max(x0, x1)) });
+    for (const [x, r, th] of [[bx + side * 40, 12.4, 3.2], [bx + side * 43.6, 10.2, 2.8]]) items.push({ depth: depth([x, bar[1], bar[2]]) + side * 0.1, svg: discSvg([x, bar[1], bar[2]], r, th, "x", P, { hub: 2.2 }) });
+    items.push({ depth: depth([bx + side * 47, bar[1], bar[2]]) + side * 0.2, svg: discSvg([bx + side * 46.6, bar[1], bar[2]], 2.6, 2, "x", P) });
   }
-  return paint(items);
+  return items;
 }
 
-export function stationFrame(name, t, lit) {
-  if (name === "salsa") return salsa(t, lit);
-  if (name === "yoga") return yoga(t, lit);
-  if (name === "pilates") return pilates(t, lit);
-  return weights(t, lit);
+// The markup of each live layer at time t.
+export const LIVE = ["salsa", "yoga", "weights", "pilates", "free"];
+export function frameAt(time) {
+  const state = stateAt(time);
+  const person = personItems(state);
+  const here = (name) => (state.layer === name ? person : []);
+  return {
+    state,
+    layers: {
+      salsa: paint(here("salsa")),
+      yoga: paint(here("yoga")),
+      weights: paint(barbellItems(state.bar, [...here("weights")])),
+      pilates: pilatesProps(state, [...here("pilates")]),
+      free: paint(here("free")),
+    },
+  };
 }
 
-// Everything at time t, as one SVG body (used for the server render).
-export function sceneBody(t, active) {
-  const live = (name) => `<g data-station="${name}">${stationFrame(name, t, name === active)}</g>`;
-  return [
-    STATIC.base,
-    live("salsa"),
-    STATIC.yogaUnder,
-    live("yoga"),
-    STATIC.yogaOver,
-    STATIC.weightsUnder,
-    live("weights"),
-    STATIC.weightsOver,
-    STATIC.reformerUnder,
-    live("pilates"),
-    STATIC.kiosk,
-  ].join("");
-}
-
-// Re-exported for the client component.
-export { rotate, sub };
+// Paint order of all layers: static (string) or live (name).
+export const ORDER = [
+  ["base", STATIC.base],
+  ["salsa"],
+  ["yogaUnder", STATIC.yogaUnder],
+  ["yoga"],
+  ["yogaOver", STATIC.yogaOver],
+  ["weightsUnder", STATIC.weightsUnder],
+  ["weights"],
+  ["weightsOver", STATIC.weightsOver],
+  ["reformerUnder", STATIC.reformerUnder],
+  ["pilates"],
+  ["kiosk", STATIC.kiosk],
+  ["free"],
+];
