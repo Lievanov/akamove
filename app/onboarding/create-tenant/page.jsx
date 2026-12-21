@@ -15,7 +15,7 @@ import { saveTimezone, guessTimezone } from "@/api/settings/settings";
 import { useTimezoneOptions } from "@/app/components/utils/useTimezoneOptions";
 import { createLocation } from "@/api/location/location";
 import { startCheckout, wompiPay } from "@/api/billing/billing";
-import { MARKETS, marketForLocale } from "@/lib/market";
+import { DEFAULT_MARKET, MARKETS } from "@/lib/market";
 import LanguageSelect from "@/app/components/LanguageSelect";
 import { useLocaleSync, writeLocaleCookie } from "@/app/components/utils/useLocaleChoice";
 import { saveProfileLocale } from "@/api/profiles/profiles";
@@ -42,10 +42,11 @@ function CreateTenant() {
   const router = useRouter();
   const t = useTranslations("onboarding");
   // The studio's country (backlog 008): picked here, fixed after. It sets
-  // payments (Stripe or Wompi) and the default timezone. Pre-selected
-  // from the page's language; the language itself is a separate choice.
+  // payments (Stripe or Wompi) and the default timezone. El Salvador is
+  // the main market; the US shows but is disabled for now (2026-12-21).
+  // The language is a separate choice.
   const pageLocale = useLocale();
-  const [market, setMarket] = useState(() => marketForLocale(pageLocale));
+  const [market, setMarket] = useState(DEFAULT_MARKET);
   const [userId, setUserId] = useState(null);
   useLocaleSync(userId);
   const tErrors = useTranslations("tenantErrors");
@@ -263,7 +264,10 @@ function CreateTenant() {
                           : guess
                     );
                   }}
-                  options={["us", "sv"].map((value) => ({ value, label: t(`countries.${value}`) }))}
+                  options={[
+                    { value: "sv", label: t("countries.sv") },
+                    { value: "us", label: t("countries.usSoon"), disabled: true },
+                  ]}
                 />
                 <div>
                   <LanguageSelect />

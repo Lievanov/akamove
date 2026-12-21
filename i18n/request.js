@@ -9,8 +9,9 @@ export default getRequestConfig(async () => {
   const [requestHeaders, requestCookies] = await Promise.all([headers(), cookies()]);
   const host = requestHeaders.get("x-forwarded-host") || requestHeaders.get("host");
   const override = process.env.MARKET_OVERRIDE;
-  const locale = localeFor({ cookie: requestCookies.get(LOCALE_COOKIE)?.value, host, override });
-  const { timeZone } = MARKETS[marketFromHost(host, override)];
+  const fallback = process.env.DEFAULT_MARKET;
+  const locale = localeFor({ cookie: requestCookies.get(LOCALE_COOKIE)?.value, host, override, fallback });
+  const { timeZone } = MARKETS[marketFromHost(host, override, fallback)];
 
   return {
     locale,

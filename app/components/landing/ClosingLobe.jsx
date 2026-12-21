@@ -1,7 +1,10 @@
+"use client";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { Button } from "@/app/components/ui/Button";
 
 function ClosingLobe({ onStartFree }) {
+  const t = useTranslations("landing");
   return (
     <section
       id="closing"
@@ -9,16 +12,16 @@ function ClosingLobe({ onStartFree }) {
     >
       <div className="mx-auto max-w-3xl text-center">
         <h2 className="font-display text-4xl leading-tight tracking-[-0.02em] sm:text-5xl">
-          Forget the sheet.
+          {t("hero.title1")}
           <br />
-          Move to the cloud.
+          {t("hero.title2")}
         </h2>
         <p className="mx-auto mt-5 max-w-md text-lg text-white/80">
-          Free for studios up to 25 students. No clipboard required.
+          {t("closing.body")}
         </p>
         <div className="mt-9 flex justify-center">
           <Button size="lg" variant="secondary" onClick={() => onStartFree?.()}>
-            Start free
+            {t("startFree")}
           </Button>
         </div>
       </div>
@@ -29,15 +32,14 @@ function ClosingLobe({ onStartFree }) {
             src="/images/am_logo.png"
             width={26}
             height={26}
-            alt="aka Move logo"
+            alt={t("logoAlt")}
           />
           <span className="font-display text-sm tracking-wide text-white/90">
             aka Move
           </span>
         </div>
         <p className="text-xs text-white/80">
-          © {new Date().getFullYear()} aka Move. Built with love for every
-          class.
+          {t("closing.footer", { year: new Date().getFullYear() })}
         </p>
       </div>
     </section>

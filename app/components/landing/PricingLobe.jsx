@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/app/components/ui/Button";
 import { YEARLY_DISCOUNT } from "./sectionsData";
 import { usePricingTiers } from "@/app/components/membership/usePlans";
@@ -8,22 +9,23 @@ import { LobeDivider } from "./LobeDivider";
 
 function PricingLobe({ onStartFree, divider }) {
   const pricingTiers = usePricingTiers();
+  const t = useTranslations("landing");
+  const tPricing = useTranslations("pricing");
   const [billing, setBilling] = useState("monthly");
   const isYearly = billing === "yearly";
 
   return (
     <section
       id="pricing"
-      aria-label="Pricing"
+      aria-label={t("pricing.label")}
       className="relative overflow-hidden bg-brand-cream px-6 py-28 text-brand-dark sm:px-10 lg:px-16"
     >
       <div className="mx-auto max-w-6xl">
         <h2 className="max-w-2xl font-display text-4xl leading-tight tracking-[-0.02em] sm:text-5xl">
-          Priced by students, not by guesswork
+          {t("pricing.heading")}
         </h2>
         <p className="mt-5 max-w-xl text-lg text-brand-dark/70">
-          Start free. Grow into what your studio actually needs. No
-          long-term commitments — cancel anytime.
+          {t("pricing.body")}
         </p>
 
         <div className="mt-8 inline-flex items-center gap-1 rounded-full bg-brand-dark/8 p-1">
@@ -37,7 +39,7 @@ function PricingLobe({ onStartFree, divider }) {
                 : "text-brand-dark/60 hover:text-brand-dark"
             }`}
           >
-            Monthly
+            {tPricing("toggle.month")}
           </button>
           <button
             type="button"
@@ -49,13 +51,13 @@ function PricingLobe({ onStartFree, divider }) {
                 : "text-brand-dark/60 hover:text-brand-dark"
             }`}
           >
-            Yearly
+            {tPricing("toggle.year")}
             <span
               className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                 isYearly ? "bg-brand-pink text-white" : "bg-brand-pink/15 text-brand-pink"
               }`}
             >
-              Save 15%
+              {tPricing("toggle.save", { percent: Math.round(YEARLY_DISCOUNT * 100) })}
             </span>
           </button>
         </div>
@@ -79,7 +81,7 @@ function PricingLobe({ onStartFree, divider }) {
                 );
                 priceLabel = `$${yearlyMonthlyEquivalent}`;
                 cadenceLabel = tier.cadence;
-                annualNote = `$${annualTotal} billed yearly`;
+                annualNote = t("pricing.billedYearly", { amount: `$${annualTotal}` });
               } else {
                 priceLabel = `$${tier.monthlyPrice}`;
                 cadenceLabel = tier.cadence;
@@ -150,7 +152,7 @@ function PricingLobe({ onStartFree, divider }) {
                       : () => onStartFree?.()
                   }
                 >
-                  {tier.name === "Serious Business" ? "Let's talk" : "Start free"}
+                  {tier.name === "Serious Business" ? tPricing("price.letsTalk") : t("startFree")}
                 </Button>
               </div>
             );

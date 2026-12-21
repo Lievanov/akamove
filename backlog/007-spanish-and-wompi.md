@@ -88,7 +88,7 @@ store a paid-through date, remind them before it ends, and each payment moves it
         upgrade and cancel dialogs (survey reasons stay English values, labels translated).
         Stripe Checkout and the billing portal open in the page's language
   - [ ] Charts (axis labels, legends)
-  - [ ] Public pages: landing/pricing (`app/components/landing/`), delete-account
+  - [x] Public pages: landing/pricing (`app/components/landing/`), delete-account (and its route's errors)
 - [ ] Server-side messages (data layer started: `api/tenant` returns error codes): route-handler errors and form validation messages
       (react-hook-form rules) come from message keys, not hardcoded English. Billing routes done:
       `BillingError` takes a `billingErrors.*` key and the response is translated with next-intl's

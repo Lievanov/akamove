@@ -8,9 +8,9 @@ file to `completed/`.
 **Statuses:** `idea` → `next` → `in-progress` → `done`
 
 ## In progress
-- [008 — Choose your country and language](008-language-and-country-choice.md) — per-person language, country at onboarding, Settings (admins) and sidebar (staff) done; waiting on migration 028; next: EN/ES switch on signed-out pages (after the landing page is translated)
+- [008 — Choose your country and language](008-language-and-country-choice.md) — per-person language, country at onboarding, Settings (admins) and sidebar (staff), signed-out EN/ES switch done; Spanish / El Salvador is the default, US disabled in onboarding; waiting on migration 028
 
-- [007 — El Salvador market: Spanish + Wompi SV](007-spanish-and-wompi.md) — phase 1: next-intl, host → language, formatters, UI kit, dashboard shell, Students/Notes, Classes/Periods/Locations/Instructors, Payments/private lessons/events, Check-in, Settings + Membership done; next: Charts, public pages. Phase 4 (Wompi for studios) built and tested with simulated webhooks; left: a run against a Wompi test business, email reminders, DTE
+- [007 — El Salvador market: Spanish + Wompi SV](007-spanish-and-wompi.md) — phase 1: next-intl, host → language, formatters, UI kit, dashboard shell, Students/Notes, Classes/Periods/Locations/Instructors, Payments/private lessons/events, Check-in, Settings + Membership, public pages done; next: Charts. Phase 4 (Wompi for studios) built and tested with simulated webhooks; left: a run against a Wompi test business, email reminders, DTE
 
 - [006 — Security, abuse limits, privacy & legal compliance](006-security-privacy-compliance.md) — Phase 1 code done 2026-10-13; waiting on migrations 018–022 in the cloud project. Blocks 005
 

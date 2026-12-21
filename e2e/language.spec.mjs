@@ -27,30 +27,41 @@ const profileLocale = async (userId) =>
 const studioOf = async (userId) =>
   (await adminClient().from("user_tenant").select("tenant:tenant_id(market)").eq("user_id", userId).single()).data.tenant;
 
-test("onboarding: a US studio run in Spanish", async ({ page }) => {
-  const user = await makeUser("lang-us-es");
+test("onboarding: El Salvador is the country, the US is not offered yet", async ({ page }) => {
+  const user = await makeUser("lang-sv-es");
   await login(page, EN, user.email);
   await expect(page).toHaveURL(/onboarding\/create-tenant/, { timeout: 20_000 });
-  await expect(page.getByRole("combobox", { name: "Country" })).toHaveText("United States");
+  await expect(page.getByRole("combobox", { name: "Country" })).toHaveText("El Salvador");
+  await page.getByRole("combobox", { name: "Country" }).click();
+  await expect(page.getByRole("option", { name: "United States (coming soon)" })).toHaveAttribute("data-disabled", "");
+  await page.keyboard.press("Escape");
 
+  // The language is a separate choice: Spanish, on the English domain.
   await pick(page, "Language", "Español");
   await expect(page.getByRole("heading", { name: "Tu país e idioma" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
-  // Still the US, on the English domain.
-  await expect(page.getByRole("combobox", { name: "País" })).toHaveText("Estados Unidos");
+  await expect(page.getByRole("combobox", { name: "País" })).toHaveText("El Salvador");
 
-  await page.getByLabel("Nombre del estudio").fill("Salsa Indy");
+  await page.getByLabel("Nombre del estudio").fill("Salsa San Miguel");
   await page.getByRole("button", { name: "Comenzar mi prueba gratuita" }).click();
   await expect(page).toHaveURL(/\/dashboard/, { timeout: 20_000 });
   await expect(page.getByRole("heading", { name: /^Hoy/ }).first()).toBeVisible();
-
   expect(await profileLocale(user.id)).toBe("es");
-  expect((await studioOf(user.id)).market).toBe("us");
+  expect((await studioOf(user.id)).market).toBe("sv");
+});
 
-  // Payments are the US ones: Stripe, in Spanish.
-  await page.goto(`${EN}/dashboard/settings/membership`);
-  await expect(page.getByRole("heading", { name: "Tu plan" })).toBeVisible();
-  await expect(page.getByText(/Pagas por adelantado con Wompi/)).toHaveCount(0);
+test("signed out, the EN/ES switch changes the site and is remembered", async ({ page }) => {
+  await page.goto(`${EN}/`);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Forget the sheet.");
+  await page.getByRole("button", { name: "Español" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Olvídate de la hoja.");
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Olvídate de la hoja.");
+  await page.goto(`${EN}/delete-account`);
+  await expect(page.getByRole("heading", { name: "Eliminar tu cuenta" })).toBeVisible();
+  await page.goto(`${EN}/`);
+  await page.getByRole("button", { name: "English" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Forget the sheet.");
 });
 
 test("onboarding: an El Salvador studio run in English, kept on another device", async ({ page, browser }) => {

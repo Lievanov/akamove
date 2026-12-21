@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 import supabaseAdmin from "@/lib/supabase/admin";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -8,11 +9,13 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // processed by an admin. Always responds with success for valid input so
 // the endpoint doesn't reveal whether an account exists.
 export async function POST(request) {
+  // In the request's language (cookie, then domain), like the page.
+  const t = await getTranslations("deleteAccount");
   try {
     const { email, reason } = await request.json();
 
     if (!email || !EMAIL_REGEX.test(email)) {
-      return NextResponse.json({ error: "A valid email is required" }, { status: 400 });
+      return NextResponse.json({ error: t("invalidEmail") }, { status: 400 });
     }
 
     const { error } = await supabaseAdmin.from("deletion_requests").insert({
@@ -24,6 +27,6 @@ export async function POST(request) {
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Error saving deletion request", error);
-    return NextResponse.json({ error: "Failed to submit request" }, { status: 500 });
+    return NextResponse.json({ error: t("failed") }, { status: 500 });
   }
 }

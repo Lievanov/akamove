@@ -42,7 +42,8 @@ function SelectCore({
               <RadixSelect.Item
                 key={option.value}
                 value={String(option.value)}
-                className="relative flex cursor-pointer select-none items-center rounded px-8 py-2 text-sm touch:py-3 text-brand-dark outline-none data-[highlighted]:bg-brand-pink/10"
+                disabled={option.disabled}
+                className="relative flex cursor-pointer select-none items-center rounded px-8 py-2 text-sm touch:py-3 text-brand-dark outline-none data-[highlighted]:bg-brand-pink/10 data-[disabled]:cursor-not-allowed data-[disabled]:text-brand-dark/40"
               >
                 <RadixSelect.ItemIndicator className="absolute left-2 inline-flex items-center">
                   <Check className="h-4 w-4" />

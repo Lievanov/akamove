@@ -23,6 +23,11 @@ sets the text.
   can't open Settings.
 - **Country is fixed** once the studio is created (it picks Stripe or Wompi), as in 007.
 
+## Update (2026-12-21, later)
+- **Spanish and El Salvador are the main market.** The site defaults to Spanish on every
+  host except an `en.` one; onboarding pre-selects El Salvador and shows the United
+  States as a disabled "coming soon" option. US code (Stripe) stays as is.
+
 ## How it works
 - **Where the language comes from, per request** (`i18n/request.js`): the `NEXT_LOCALE`
   cookie, then the domain (`MARKET_OVERRIDE` still forces one). After sign-in the app sets
@@ -62,8 +67,9 @@ sets the text.
 - [ ] Onboarding in El Salvador with Pro Studio yearly goes over Wompi's $1,000 link cap:
       the studio is created and Membership explains; better to steer to monthly in the
       plan picker
-- [ ] Header EN/ES switch on the landing page, login, pricing and delete-account pages
-      (needs those pages translated first: 007 phase 1 "public pages")
+- [x] Header EN/ES switch on the landing page (its nav bar); landing, pricing section and
+      delete-account page translated. The login page has no switch yet (it follows the
+      cookie or the domain)
 - [x] Drop 007 phase 2's "redirect a signed-in user to their studio's market domain":
       the language no longer follows the domain
 - [ ] Supabase Auth: add each domain's URL (and `http://sv.localhost:3000/**` for dev) to

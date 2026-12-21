@@ -305,7 +305,8 @@
     "country": "País",
     "countries": {
       "us": "Estados Unidos",
-      "sv": "El Salvador"
+      "sv": "El Salvador",
+      "usSoon": "Estados Unidos (próximamente)"
     },
     "languageHint": "Cada persona de tu equipo elige el suyo."
   },
@@ -1815,5 +1816,118 @@
   },
   "language": {
     "label": "Idioma"
+  },
+  "landing": {
+    "startFree": "Empieza gratis",
+    "logoAlt": "Logo de aka Move",
+    "nav": {
+      "features": "Funciones",
+      "pricing": "Precios",
+      "toggleMenu": "Abrir o cerrar el menú",
+      "language": "Idioma",
+      "logIn": "Iniciar sesión"
+    },
+    "hero": {
+      "title1": "Olvídate de la hoja.",
+      "title2": "Muévete a la nube.",
+      "body": "Estudiantes, clases, pagos y todo lo demás con lo que funciona tu estudio: fuera del portapapeles y en un solo lugar pensado para cómo trabajan de verdad las academias de baile.",
+      "seeInside": "Mira lo que incluye"
+    },
+    "frontDesk": {
+      "label": "Recepción",
+      "heading": "Donde antes vivía la hoja",
+      "description": "Las clases, los pagos y el historial de cada estudiante, en una ficha en lugar de un portapapeles.",
+      "features": {
+        "students": {
+          "title": "Estudiantes",
+          "description": "Lista, clases y datos de contacto en un solo lugar: con buscador en vez de grapas."
+        },
+        "payments": {
+          "title": "Pagos",
+          "description": "Registra pagos por clase y período, aplica créditos y lleva el historial de cada estudiante."
+        }
+      }
+    },
+    "floor": {
+      "label": "El salón",
+      "heading": "Cada clase, cada nivel, en orden",
+      "description": "Las clases tienen niveles y se ordenan por tipo. Los períodos guardan el horario, las sedes y los precios que sostienen todo lo demás.",
+      "features": {
+        "classes": {
+          "title": "Clases",
+          "description": "Tipos de clase y niveles, ordenados como de verdad los enseña tu estudio."
+        },
+        "periods": {
+          "title": "Períodos",
+          "description": "Cada ciclo tiene su propio horario por sede, para que el martes de una sede no choque con el de otra."
+        }
+      }
+    },
+    "office": {
+      "label": "La oficina",
+      "heading": "Los números, sin la hoja de cálculo",
+      "description": "Un solo reporte de ingresos por período entre clases, clases privadas y eventos. Y tú decides quién puede verlo.",
+      "features": {
+        "reporting": {
+          "title": "Reportes",
+          "description": "Ingresos del período por rango de fechas, de clases, clases privadas y eventos a la vez."
+        },
+        "roles": {
+          "title": "Roles",
+          "description": "El personal de recepción tiene las herramientas del día a día. Los dueños se quedan con la configuración de dinero y el equipo del estudio."
+        }
+      }
+    },
+    "greenRoom": {
+      "label": "Camerino",
+      "heading": "Todo lo demás con lo que funciona tu estudio",
+      "description": "Clases privadas, eventos, sedes, instructores y notas: lo que no cabe en un horario semanal.",
+      "features": {
+        "events": {
+          "title": "Eventos",
+          "description": "Precio del día y precio anticipado, aparte de los pagos de las clases."
+        },
+        "privateLessons": {
+          "title": "Clases privadas",
+          "description": "Se venden en paquetes y se usan una a una, aparte del horario de clases."
+        },
+        "locations": {
+          "title": "Sedes",
+          "description": "Cada sede tiene su propio horario de clases por período."
+        },
+        "instructorsNotes": {
+          "title": "Instructores y notas",
+          "description": "Instructores asignados a cada clase, y notas sobre un estudiante sin salir de su página."
+        }
+      }
+    },
+    "pricing": {
+      "label": "Precios",
+      "heading": "Precios según tus estudiantes, no a ojo",
+      "body": "Empieza gratis. Crece hacia lo que tu estudio de verdad necesita. Sin contratos largos: cancela cuando quieras.",
+      "billedYearly": "{amount} facturado anualmente"
+    },
+    "closing": {
+      "body": "Gratis para estudios de hasta 25 estudiantes. Sin portapapeles.",
+      "footer": "© {year} aka Move. Hecho con cariño para cada clase."
+    }
+  },
+  "deleteAccount": {
+    "title": "Eliminar tu cuenta",
+    "intro": "Usa este formulario para pedir que eliminemos tu cuenta de aka Move. También puedes eliminarla directamente en la app móvil de aka Move, en Perfil → Eliminar cuenta.",
+    "whatTitle": "Qué se elimina",
+    "what": {
+      "login": "Tu cuenta de inicio de sesión y tus credenciales",
+      "profile": "La información de tu perfil",
+      "push": "Tu token de notificaciones"
+    },
+    "retained": "Los registros de pagos e inscripciones se conservan cuando lo exige la contabilidad o la ley. Las solicitudes se procesan en un plazo de 30 días.",
+    "received": "Recibimos tu solicitud. Tu cuenta se eliminará en un plazo de 30 días.",
+    "email": "Correo de la cuenta",
+    "reason": "Motivo (opcional)",
+    "submitting": "Enviando…",
+    "submit": "Solicitar eliminación de la cuenta",
+    "failed": "No se pudo enviar la solicitud",
+    "invalidEmail": "Ingresa un correo electrónico válido"
   }
 }

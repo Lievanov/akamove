@@ -35,6 +35,10 @@ if (process.env.WOMPI_LIVE === "1") {
   testEnv.WOMPI_CLIENT_SECRET ??= "test-wompi-secret";
 }
 
+// Signed out, plain localhost is English in the tests (the app's default
+// is Spanish); sv.localhost is the Spanish one.
+testEnv.DEFAULT_MARKET ??= "us";
+
 // The specs (e.g. isolation.spec) read the same keys.
 for (const [k, v] of Object.entries(testEnv)) process.env[k] ??= v;
 

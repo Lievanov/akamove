@@ -305,7 +305,8 @@
     "country": "Country",
     "countries": {
       "us": "United States",
-      "sv": "El Salvador"
+      "sv": "El Salvador",
+      "usSoon": "United States (coming soon)"
     },
     "languageHint": "Each teammate picks their own."
   },
@@ -1815,5 +1816,118 @@
   },
   "language": {
     "label": "Language"
+  },
+  "landing": {
+    "startFree": "Start free",
+    "logoAlt": "aka Move logo",
+    "nav": {
+      "features": "Features",
+      "pricing": "Pricing",
+      "toggleMenu": "Toggle menu",
+      "language": "Language",
+      "logIn": "Log In"
+    },
+    "hero": {
+      "title1": "Forget the sheet.",
+      "title2": "Move to the cloud.",
+      "body": "Students, classes, payments, and everything else your studio runs on — off the clipboard and into one place built for how dance studios actually work.",
+      "seeInside": "See what's inside"
+    },
+    "frontDesk": {
+      "label": "Front Desk",
+      "heading": "Where the sheet used to live",
+      "description": "Every student's classes, payments, and history — on one card instead of one clipboard.",
+      "features": {
+        "students": {
+          "title": "Students",
+          "description": "Roster, classes, and contact info in one place — searchable instead of stapled."
+        },
+        "payments": {
+          "title": "Payments",
+          "description": "Record payments per class and period, apply credits, and keep a running history per student."
+        }
+      }
+    },
+    "floor": {
+      "label": "The Floor",
+      "heading": "Every class, every level, in order",
+      "description": "Classes are leveled and ordered by type. Periods hold the schedule, locations, and pricing that hold everything else together.",
+      "features": {
+        "classes": {
+          "title": "Classes",
+          "description": "Class types and levels, ordered the way your studio actually teaches them."
+        },
+        "periods": {
+          "title": "Periods",
+          "description": "Each session term keeps its own schedule per location, so one studio's Tuesday doesn't collide with another's."
+        }
+      }
+    },
+    "office": {
+      "label": "The Office",
+      "heading": "The numbers, without the spreadsheet",
+      "description": "One report for period revenue across classes, private lessons, and events. One set of doors for who gets to open it.",
+      "features": {
+        "reporting": {
+          "title": "Reporting",
+          "description": "Period revenue by date range, pulled from classes, private lessons, and events at once."
+        },
+        "roles": {
+          "title": "Roles",
+          "description": "Front-desk staff get the daily tools. Owners keep the money settings and studio roster."
+        }
+      }
+    },
+    "greenRoom": {
+      "label": "Green Room",
+      "heading": "Everything else your studio runs on",
+      "description": "Private lessons, events, locations, instructors, and notes — the parts of the day that don't fit a weekly schedule.",
+      "features": {
+        "events": {
+          "title": "Events",
+          "description": "Day-of and advance pricing, tracked apart from regular class payments."
+        },
+        "privateLessons": {
+          "title": "Private Lessons",
+          "description": "Sold in blocks, used one lesson at a time — separate from the recurring class schedule."
+        },
+        "locations": {
+          "title": "Locations",
+          "description": "Every physical location keeps its own per-period class schedule."
+        },
+        "instructorsNotes": {
+          "title": "Instructors & Notes",
+          "description": "Instructors assigned per class, and a note on a student without ever leaving their page."
+        }
+      }
+    },
+    "pricing": {
+      "label": "Pricing",
+      "heading": "Priced by students, not by guesswork",
+      "body": "Start free. Grow into what your studio actually needs. No long-term commitments — cancel anytime.",
+      "billedYearly": "{amount} billed yearly"
+    },
+    "closing": {
+      "body": "Free for studios up to 25 students. No clipboard required.",
+      "footer": "© {year} aka Move. Built with love for every class."
+    }
+  },
+  "deleteAccount": {
+    "title": "Delete Your Account",
+    "intro": "Use this form to request deletion of your aka Move account. You can also delete your account directly in the aka Move mobile app under Profile → Delete Account.",
+    "whatTitle": "What gets deleted",
+    "what": {
+      "login": "Your login account and credentials",
+      "profile": "Your profile information",
+      "push": "Your push notification token"
+    },
+    "retained": "Payment and enrollment records are retained where required for bookkeeping and legal purposes. Deletion requests are processed within 30 days.",
+    "received": "Your deletion request has been received. Your account will be deleted within 30 days.",
+    "email": "Account email",
+    "reason": "Reason (optional)",
+    "submitting": "Submitting…",
+    "submit": "Request Account Deletion",
+    "failed": "Failed to submit request",
+    "invalidEmail": "A valid email is required"
   }
 }

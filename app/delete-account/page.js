@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Input } from "@/app/components/ui/Input";
 import { Button } from "@/app/components/ui/Button";
 import { Alert } from "@/app/components/ui/Alert";
 
 function DeleteAccountPage() {
+  const t = useTranslations("deleteAccount");
   const [email, setEmail] = useState("");
   const [reason, setReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -23,7 +25,7 @@ function DeleteAccountPage() {
         body: JSON.stringify({ email, reason }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Failed to submit request");
+      if (!response.ok) throw new Error(result.error || t("failed"));
       setSubmitted(true);
     } catch (err) {
       setError(err.message);
@@ -34,37 +36,32 @@ function DeleteAccountPage() {
 
   return (
     <div className="mx-auto max-w-lg px-4 py-12">
-      <h1 className="text-2xl font-semibold text-brand-dark">Delete Your Account</h1>
+      <h1 className="text-2xl font-semibold text-brand-dark">{t("title")}</h1>
       <p className="mt-2 text-sm text-brand-dark/60">
-        Use this form to request deletion of your aka Move account. You
-        can also delete your account directly in the aka Move mobile app under
-        Profile → Delete Account.
+        {t("intro")}
       </p>
 
-      <h2 className="mt-6 text-lg font-semibold text-brand-dark">What gets deleted</h2>
+      <h2 className="mt-6 text-lg font-semibold text-brand-dark">{t("whatTitle")}</h2>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-brand-dark">
-        <li>Your login account and credentials</li>
-        <li>Your profile information</li>
-        <li>Your push notification token</li>
+        <li>{t("what.login")}</li>
+        <li>{t("what.profile")}</li>
+        <li>{t("what.push")}</li>
       </ul>
       <p className="mt-4 text-sm text-brand-dark/60">
-        Payment and enrollment records are retained where required for
-        bookkeeping and legal purposes. Deletion requests are processed within
-        30 days.
+        {t("retained")}
       </p>
 
       {submitted ? (
         <div className="mt-6">
           <Alert severity="success">
-            Your deletion request has been received. Your account will be deleted
-            within 30 days.
+            {t("received")}
           </Alert>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="mt-6 space-y-4 rounded-lg border border-brand-dark/10 p-6">
           <div>
             <label className="mb-1 block text-sm font-medium text-brand-dark">
-              Account email
+              {t("email")}
             </label>
             <Input
               type="email"
@@ -75,7 +72,7 @@ function DeleteAccountPage() {
           </div>
           <div>
             <label className="mb-1 block text-sm font-medium text-brand-dark">
-              Reason (optional)
+              {t("reason")}
             </label>
             <Input
               rows={2}
@@ -86,7 +83,7 @@ function DeleteAccountPage() {
           {error && <Alert severity="error">{error}</Alert>}
           <div className="flex justify-end">
             <Button type="submit" disabled={submitting}>
-              {submitting ? "Submitting…" : "Request Account Deletion"}
+              {submitting ? t("submitting") : t("submit")}
             </Button>
           </div>
         </form>

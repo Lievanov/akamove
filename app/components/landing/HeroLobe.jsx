@@ -2,11 +2,13 @@
 import { useEffect, useRef } from "react";
 import { Button } from "@/app/components/ui/Button";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { LobeDivider } from "./LobeDivider";
 
 function HeroLobe() {
   const sectionRef = useRef(null);
   const router = useRouter();
+  const t = useTranslations("landing");
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -48,14 +50,12 @@ function HeroLobe() {
       <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8">
         <div className="max-w-xl">
           <h1 className="font-display text-[13vw] leading-[0.98] tracking-[-0.03em] text-brand-dark sm:text-6xl lg:text-7xl">
-            Forget the sheet.
+            {t("hero.title1")}
             <br />
-            Move to the cloud.
+            {t("hero.title2")}
           </h1>
           <p className="mt-6 max-w-md text-lg text-brand-dark/70">
-            Students, classes, payments, and everything else your studio runs
-            on — off the clipboard and into one place built for how dance
-            studios actually work.
+            {t("hero.body")}
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-4">
             <Button
@@ -63,13 +63,13 @@ function HeroLobe() {
               variant="primary"
               onClick={() => router.push("/login?mode=signup")}
             >
-              Start free
+              {t("startFree")}
             </Button>
             <a
               href="#front-desk"
               className="text-sm font-medium text-brand-dark/60 underline-offset-4 hover:text-brand-dark hover:underline"
             >
-              See what&apos;s inside
+              {t("hero.seeInside")}
             </a>
           </div>
         </div>
