@@ -115,7 +115,8 @@ store a paid-through date, remind them before it ends, and each payment moves it
       format examples ("November 2026", "Nov 2026") are left in English until then
 - [ ] Per-market app URL: `appUrl()` (Stripe return URLs, `lib/billing/route.js`) uses the single
       `NEXT_PUBLIC_APP_URL`, so a `.sv` studio would come back from Checkout on the English domain
-- [ ] Middleware: redirect a signed-in user to their active studio's market domain
+- [ ] ~~Middleware: redirect a signed-in user to their active studio's market domain~~
+      (dropped: language is a personal choice now, see 008)
 - [ ] Supabase Auth: Site URL + redirect URLs for both domains; Google OAuth redirect URIs
       for both
 - [ ] Per-market pricing in `lib/billing/catalog.mjs` (same amounts for now)

@@ -15,7 +15,7 @@ file to `completed/`.
 - [003 — Native student apps (iOS / Android)](003-native-student-apps.md) — `mobile/` app: auth, studio directory and public schedules done (waiting on migrations 023–024); v1 punch pass balance + QR check-in done (waiting on migrations 025–026); next: my classes, payment history, events, join requests; release blockers and v2 (push, profile) planned
 
 ## Next
-_None._
+- [008 — Choose your country and language](008-language-and-country-choice.md) — per-person language (cookie + `profiles.locale`), country picked in onboarding, language in Settings, EN/ES switch when signed out. Depends on 007
 
 ## Later
 - [004 — Student check-in (app + appless)](004-check-in.md) — depends on 001, 003
