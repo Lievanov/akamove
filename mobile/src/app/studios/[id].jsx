@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { fetchSchedule } from "../../lib/schedules";
-import { formatDateRange, formatPrice, formatTime, priceLabel } from "../../lib/format";
+import { useI18n } from "../../i18n";
 import { colors, radius, space } from "../../lib/theme";
 import Notice from "../../components/Notice";
 
@@ -10,6 +10,7 @@ import Notice from "../../components/Notice";
 // it's already set up), its prices, and its classes by day.
 export default function StudioSchedule() {
   const { id } = useLocalSearchParams();
+  const { t, format } = useI18n();
   // undefined = loading, null = studio has no current schedule.
   const [schedule, setSchedule] = useState(undefined);
   const [error, setError] = useState(null);
@@ -23,7 +24,7 @@ export default function StudioSchedule() {
       setError(null);
     } catch (err) {
       console.error("Error loading schedule", err);
-      setError("We couldn't load this schedule. Pull down to try again.");
+      setError("schedule.loadError");
     }
   }, [id]);
 
@@ -53,20 +54,20 @@ export default function StudioSchedule() {
 
   return (
     <>
-      <Stack.Screen options={{ title: schedule?.studio.name ?? "Schedule" }} />
+      <Stack.Screen options={{ title: schedule?.studio.name ?? t("titles.schedule") }} />
       <ScrollView
         style={styles.screen}
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.pinkDeep} />}
       >
-        {error ? <Notice>{error}</Notice> : null}
+        {error ? <Notice>{t(error)}</Notice> : null}
 
         {schedule === undefined && !error ? (
           <ActivityIndicator color={colors.pinkDeep} style={{ marginTop: space.xl }} />
         ) : null}
 
         {schedule === null ? (
-          <Text style={styles.empty}>This studio doesn't have a schedule posted right now.</Text>
+          <Text style={styles.empty}>{t("schedule.none")}</Text>
         ) : null}
 
         {period ? (
@@ -77,7 +78,7 @@ export default function StudioSchedule() {
               </Text>
               <Text style={styles.subtitle}>
                 {period.name ? `${period.name} · ` : ""}
-                {formatDateRange(period.start_date, period.end_date)}
+                {format.dateRange(period.start_date, period.end_date)}
               </Text>
             </View>
 
@@ -86,7 +87,7 @@ export default function StudioSchedule() {
                 {schedule.periods.map((p, index) => (
                   <Chip
                     key={p.id}
-                    label={p.name || formatDateRange(p.start_date, p.end_date)}
+                    label={p.name || format.dateRange(p.start_date, p.end_date)}
                     selected={period.id === p.id}
                     onPress={() => setPeriodIndex(index)}
                   />
@@ -96,11 +97,13 @@ export default function StudioSchedule() {
 
             {period.prices.length > 0 && (
               <View style={styles.card}>
-                <Text style={styles.sectionTitle}>Prices</Text>
+                <Text style={styles.sectionTitle}>{t("schedule.prices")}</Text>
                 {period.prices.map((price, index) => (
                   <View key={index} style={styles.priceRow}>
-                    <Text style={styles.body}>{priceLabel(index, period.prices.length)}</Text>
-                    <Text style={styles.price}>{formatPrice(price)}</Text>
+                    <Text style={styles.body}>{index === period.prices.length - 1 && period.prices.length > 1
+                        ? t("schedule.classesPlus", { count: index + 1 })
+                        : t("schedule.classes", { count: index + 1 })}</Text>
+                    <Text style={styles.price}>{format.price(price)}</Text>
                   </View>
                 ))}
               </View>
@@ -108,7 +111,7 @@ export default function StudioSchedule() {
 
             {locations.length > 1 && (
               <ChipRow>
-                <Chip label="All locations" selected={!locationId} onPress={() => setLocationId(null)} />
+                <Chip label={t("schedule.allLocations")} selected={!locationId} onPress={() => setLocationId(null)} />
                 {locations.map((location) => (
                   <Chip
                     key={location.id}
@@ -121,18 +124,18 @@ export default function StudioSchedule() {
             )}
 
             {days.length === 0 ? (
-              <Text style={styles.empty}>No classes at this location in this period.</Text>
+              <Text style={styles.empty}>{t("schedule.noClasses")}</Text>
             ) : (
               days.map(({ day, slots }) => (
                 <View key={day} style={styles.card}>
-                  <Text style={styles.sectionTitle}>{day}</Text>
+                  <Text style={styles.sectionTitle}>{t(`days.${day}`)}</Text>
                   {slots.map((slot) => (
                     <View key={slot.id} style={styles.slot}>
-                      <Text style={styles.time}>{formatTime(slot.class_time)}</Text>
+                      <Text style={styles.time}>{format.time(slot.class_time)}</Text>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.className}>{slot.class_name}</Text>
                         <Text style={styles.body}>
-                          {[slot.class_type, slot.level != null && `Level ${slot.level}`, locations.length > 1 && !locationId && slot.location_name]
+                          {[slot.class_type, slot.level != null && t("schedule.level", { level: slot.level }), locations.length > 1 && !locationId && slot.location_name]
                             .filter(Boolean)
                             .join(" · ")}
                         </Text>
@@ -145,7 +148,7 @@ export default function StudioSchedule() {
 
             {locations.length > 0 && (
               <View style={styles.card}>
-                <Text style={styles.sectionTitle}>{locations.length === 1 ? "Location" : "Locations"}</Text>
+                <Text style={styles.sectionTitle}>{t("schedule.locations", { count: locations.length })}</Text>
                 {locations.map((location) => (
                   <View key={location.id}>
                     <Text style={styles.className}>{location.name}</Text>

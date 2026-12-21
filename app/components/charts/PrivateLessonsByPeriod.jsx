@@ -8,9 +8,12 @@ import {
   TableHead,
   TableCell,
 } from "@/app/components/ui/Table";
-import { formatMoney } from "@/app/components/utils/utils";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/app/components/utils/useFormat";
 
 const PrivateLessonsByPeriod = ({ startDate, endDate }) => {
+  const t = useTranslations("charts");
+  const { formatMoney, formatDate } = useFormat();
   const [data, setData] = useState([]);
   const [error, setError] = useState(null);
 
@@ -20,7 +23,7 @@ const PrivateLessonsByPeriod = ({ startDate, endDate }) => {
         const result = await getPrivateLessonsInRange(startDate, endDate);
         setData(result);
       } catch (err) {
-        setError("Failed to fetch data");
+        setError(t("loadFailed"));
         console.error(err);
       }
     };
@@ -35,17 +38,17 @@ const PrivateLessonsByPeriod = ({ startDate, endDate }) => {
   return (
     <div>
       <h3 className="mb-2 text-sm font-semibold text-brand-dark">
-        Private Lessons Purchased This Period
+        {t("privateLessons.title")}
       </h3>
       <div className="rounded-lg border border-brand-dark/10 bg-white p-2">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Student</TableHead>
-              <TableHead>Instructor</TableHead>
-              <TableHead>Date Purchased</TableHead>
-              <TableHead>Lessons</TableHead>
-              <TableHead>Amount</TableHead>
+              <TableHead>{t("student")}</TableHead>
+              <TableHead>{t("privateLessons.instructor")}</TableHead>
+              <TableHead>{t("purchased")}</TableHead>
+              <TableHead>{t("privateLessons.lessons")}</TableHead>
+              <TableHead>{t("amount")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -55,13 +58,13 @@ const PrivateLessonsByPeriod = ({ startDate, endDate }) => {
                   {item.first_name} {item.last_name}
                 </TableCell>
                 <TableCell>{item.instructor_name}</TableCell>
-                <TableCell>{item.date_purchased}</TableCell>
+                <TableCell>{formatDate(item.date_purchased)}</TableCell>
                 <TableCell>{item.lessons_purchased}</TableCell>
                 <TableCell>{formatMoney(item.amount)}</TableCell>
               </TableRow>
             ))}
             <TableRow className="bg-brand-dark/5 font-bold">
-              <TableCell colSpan={4}>Total:</TableCell>
+              <TableCell colSpan={4}>{t("total")}</TableCell>
               <TableCell>
                 {formatMoney(data.reduce((sum, item) => sum + (item.amount || 0), 0))}
               </TableCell>

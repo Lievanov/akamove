@@ -1,0 +1,118 @@
+{
+  "language": "Idioma",
+  "titles": { "passes": "Pases de clases", "checkIn": "Check-in", "studios": "Estudios", "schedule": "Horario" },
+  "auth": {
+    "signin": { "title": "Bienvenido de nuevo", "subtitle": "Inicia sesión para ver tus clases y pases.", "submit": "Iniciar sesión" },
+    "signup": { "title": "Crea tu cuenta", "subtitle": "Usa el correo que tiene registrado tu estudio, así encontramos tus clases.", "submit": "Crear cuenta" },
+    "forgot": { "title": "Restablece tu contraseña", "subtitle": "Te enviaremos un enlace por correo para elegir una nueva.", "submit": "Enviar enlace" },
+    "fields": { "name": "Nombre completo", "email": "Correo electrónico", "password": "Contraseña" },
+    "errors": {
+      "name": "Ingresa tu nombre.",
+      "email": "Ingresa un correo válido.",
+      "passwordMin": "Usa al menos {min} caracteres.",
+      "password": "Ingresa tu contraseña.",
+      "emailNotConfirmed": "Confirma tu correo antes de iniciar sesión: revisa tu bandeja de entrada.",
+      "invalidCredentials": "El correo y la contraseña no coinciden. Si te registraste con Google, usa “Continuar con Google”.",
+      "accountExists": "Ya existe una cuenta con este correo. Inicia sesión, o usa “Continuar con Google” si así te registraste.",
+      "google": "No se pudo iniciar sesión con Google. Inténtalo de nuevo."
+    },
+    "supabaseErrors": {
+      "same_password": "Elige una contraseña distinta a la actual.",
+      "weak_password": "Esa contraseña es muy débil. Prueba una más larga.",
+      "over_email_send_rate_limit": "Se enviaron demasiados correos. Espera unos minutos e inténtalo de nuevo.",
+      "over_request_rate_limit": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+      "email_address_invalid": "Ese correo electrónico no es válido.",
+      "signup_disabled": "Los registros nuevos están desactivados por ahora.",
+      "fallback": "Algo salió mal: {message}"
+    },
+    "google": "Continuar con Google",
+    "or": "o",
+    "forgotLink": "¿Olvidaste tu contraseña?",
+    "newHere": "¿Nuevo en aka Move?",
+    "createAccount": "Crea una cuenta",
+    "haveAccount": "¿Ya tienes una cuenta?",
+    "remembered": "¿Ya la recordaste?",
+    "signInLink": "Inicia sesión",
+    "browse": "Ver horarios de estudios sin una cuenta",
+    "checkEmail": {
+      "title": "Revisa tu correo",
+      "signup": "Enviamos un enlace de confirmación a {email}. Ábrelo en este teléfono para terminar de crear tu cuenta.",
+      "forgot": "Si existe una cuenta para {email}, te llegará un enlace para restablecer la contraseña."
+    },
+    "backToSignIn": "Volver a iniciar sesión",
+    "resend": { "sent": "Enviado: revisa tu bandeja de entrada.", "error": "No se pudo reenviar el correo. Inténtalo de nuevo en un minuto.", "action": "Reenviar correo de confirmación" }
+  },
+  "home": {
+    "hi": "Hola, {name}",
+    "hiThere": "Hola",
+    "studiosError": "No pudimos cargar tus estudios. Desliza hacia abajo para intentarlo de nuevo.",
+    "notFoundTitle": "Aún no te encontramos en ningún estudio",
+    "notFoundBody": "Pídele a tu estudio que te agregue como estudiante con este correo:",
+    "notFoundRefresh": "Luego desliza hacia abajo para actualizar.",
+    "yourStudios": { "one": "Tu estudio", "other": "Tus estudios" },
+    "seeSchedule": "Ver horario",
+    "passes": { "one": "Pase de clases", "other": "Pases de clases" },
+    "noneLeft": "A ninguno de tus pases le quedan clases. Pregúntale a tu estudio por uno nuevo.",
+    "allPasses": "Ver todos los pases y clases usadas",
+    "browse": "Explorar estudios",
+    "signedInAs": "Sesión iniciada como {email}",
+    "signOut": "Cerrar sesión"
+  },
+  "passes": {
+    "loadError": "No pudimos cargar tus pases. Desliza hacia abajo para intentarlo de nuevo.",
+    "empty": "Aún no tienes un pase de clases. Pregunta por uno en la recepción de tu estudio.",
+    "active": "Activos",
+    "past": "Anteriores"
+  },
+  "pass": {
+    "status": { "in_use": "En uso", "queued": "Siguiente", "expired": "Vencido", "used_up": "Agotado" },
+    "left": { "one": "Te queda {remaining} de {total} clase", "other": "Te quedan {remaining} de {total} clases" },
+    "ofTotal": { "one": "de {total} clase disponible", "other": "de {total} clases disponibles" },
+    "bought": "Comprado el {date}",
+    "expired": "Venció el {date}",
+    "expires": "Vence el {date}",
+    "noExpiry": "Sin vencimiento",
+    "checkIn": "Hacer check-in",
+    "show": { "one": "Ver {count} clase usada", "other": "Ver {count} clases usadas" },
+    "hide": { "one": "Ocultar {count} clase usada", "other": "Ocultar {count} clases usadas" },
+    "class": "Clase"
+  },
+  "checkin": {
+    "tryAgain": "Intentar de nuevo",
+    "scanned": "Escaneado",
+    "show": "Muestra esto en la recepción",
+    "confirming": "La recepción está confirmando tu check-in…",
+    "refreshes": "Este código cambia cada minuto. Las capturas de pantalla no funcionan.",
+    "refreshesIn": "Este código cambia cada minuto · {seconds} s. Las capturas de pantalla no funcionan.",
+    "expired": "Este código venció antes de que se confirmara el check-in.",
+    "newCode": "Mostrar un código nuevo",
+    "done": "Check-in listo",
+    "left": { "one": "Te queda {count} clase en {pass}", "other": "Te quedan {count} clases en {pass}" },
+    "doneButton": "Listo",
+    "errors": {
+      "no_active_pass": "No tienes un pase con clases disponibles en este estudio. Pregunta en la recepción por uno nuevo.",
+      "not_a_student": "Este estudio aún no te tiene vinculado como estudiante. Pídeles que te agreguen con tu correo.",
+      "too_many_codes": "Demasiados códigos en poco tiempo. Espera unos minutos e inténtalo de nuevo.",
+      "fallback": "No pudimos crear tu código de check-in. Revisa tu conexión e inténtalo de nuevo."
+    }
+  },
+  "studios": {
+    "search": "Buscar estudios",
+    "searchPlaceholder": "Nombre del estudio o lugar",
+    "loadError": "No pudimos cargar los estudios. Revisa tu conexión e inténtalo de nuevo.",
+    "noMatch": "Ningún estudio coincide con “{search}”.",
+    "none": "Ningún estudio tiene horario publicado todavía."
+  },
+  "schedule": {
+    "loadError": "No pudimos cargar este horario. Desliza hacia abajo para intentarlo de nuevo.",
+    "none": "Este estudio no tiene un horario publicado en este momento.",
+    "prices": "Precios",
+    "classes": { "one": "{count} clase", "other": "{count} clases" },
+    "classesPlus": "{count}+ clases",
+    "allLocations": "Todas las sedes",
+    "noClasses": "No hay clases en esta sede en este período.",
+    "level": "Nivel {level}",
+    "locations": { "one": "Sede", "other": "Sedes" }
+  },
+  "days": { "Monday": "Lunes", "Tuesday": "Martes", "Wednesday": "Miércoles", "Thursday": "Jueves", "Friday": "Viernes", "Saturday": "Sábado", "Sunday": "Domingo" }
+}

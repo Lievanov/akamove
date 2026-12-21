@@ -47,6 +47,10 @@ test("onboarding: El Salvador is the country, the US is not offered yet", async 
   await expect(page).toHaveURL(/\/dashboard/, { timeout: 20_000 });
   await expect(page.getByRole("heading", { name: /^Hoy/ }).first()).toBeVisible();
   expect(await profileLocale(user.id)).toBe("es");
+  // Also in the auth metadata, which picks the language of Supabase's emails.
+  await expect
+    .poll(async () => (await adminClient().auth.admin.getUserById(user.id)).data.user.user_metadata.locale)
+    .toBe("es");
   expect((await studioOf(user.id)).market).toBe("sv");
 });
 

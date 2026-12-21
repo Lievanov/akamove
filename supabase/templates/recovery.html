@@ -1,0 +1,19 @@
+<!-- aka Move auth email. Spanish unless the account's metadata says
+     locale "en" (set at sign-up and whenever the person picks a language).
+     Paste into Supabase → Authentication → Emails for the cloud project;
+     config.toml points the local stack here. -->
+{{ $en := false }}{{ if .Data.locale }}{{ if eq .Data.locale "en" }}{{ $en = true }}{{ end }}{{ end }}
+<div style="font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #2d2a32;">
+  <p style="font-size: 18px; font-weight: 700; color: #E8195E; margin: 0 0 24px;">aka Move</p>
+{{ if $en }}
+  <h1 style="font-size: 22px; margin: 0 0 12px;">Reset your password</h1>
+  <p style="font-size: 15px; line-height: 1.5;">We got a request to change the password for {{ .Email }}. The link works once and expires in an hour.</p>
+  <p style="margin: 24px 0;"><a href="{{ .ConfirmationURL }}" style="display: inline-block; background: #E8195E; color: #ffffff; text-decoration: none; font-weight: 600; padding: 12px 20px; border-radius: 8px;">Choose a new password</a></p>
+  <p style="font-size: 13px; line-height: 1.5; color: #6b6570;">If you didn't ask for this, ignore this email: your password stays the same.</p>
+{{ else }}
+  <h1 style="font-size: 22px; margin: 0 0 12px;">Restablece tu contraseña</h1>
+  <p style="font-size: 15px; line-height: 1.5;">Recibimos una solicitud para cambiar la contraseña de {{ .Email }}. El enlace funciona una sola vez y vence en una hora.</p>
+  <p style="margin: 24px 0;"><a href="{{ .ConfirmationURL }}" style="display: inline-block; background: #E8195E; color: #ffffff; text-decoration: none; font-weight: 600; padding: 12px 20px; border-radius: 8px;">Elegir una nueva contraseña</a></p>
+  <p style="font-size: 13px; line-height: 1.5; color: #6b6570;">Si no lo pediste, ignora este correo: tu contraseña no cambia.</p>
+{{ end }}
+</div>

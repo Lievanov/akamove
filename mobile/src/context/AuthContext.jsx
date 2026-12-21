@@ -13,6 +13,7 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   // null = not loaded yet; [] = signed in but no studio has them.
   const [studios, setStudios] = useState(null);
+  // A message key (home.studiosError), translated where it's shown.
   const [studiosError, setStudiosError] = useState(null);
 
   const refreshStudios = useCallback(async () => {
@@ -20,7 +21,7 @@ export function AuthProvider({ children }) {
     const { data, error } = await supabase.rpc("link_student_account");
     if (error) {
       console.error("Error linking student account", error);
-      setStudiosError("We couldn't load your studios. Pull to try again.");
+      setStudiosError("home.studiosError");
       setStudios((current) => current ?? []);
       return;
     }

@@ -87,6 +87,12 @@ test("classes, periods, locations and instructors are in Spanish", async ({ page
   await page.goto(`${SV}/dashboard/periods`);
   await expect(page.getByRole("heading", { name: "Períodos" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Reporte" }).first()).toBeVisible();
+  // The report's charts.
+  await page.getByRole("link", { name: "Reporte" }).first().click();
+  await expect(page.getByText("Ingresos totales de este período")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: /Clases privadas/ })).toBeVisible();
+  await expect(page.getByText("Estudiantes por clase en este período")).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "Ingresos" })).toBeVisible();
   await page.goto(`${SV}/dashboard/periods/new`);
   await expect(page.getByText("Detalles del período", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Crear período" })).toBeVisible();

@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import supabase, { getUser } from "@/lib/supabase/client";
 import TextInput from "@/app/components/ui/TextInput";
 import { Button } from "@/app/components/ui/Button";
@@ -21,6 +21,7 @@ function LoginForm() {
   const signInWithGoogle = useGoogleSignIn();
   const t = useTranslations("auth");
   const authErrorMessage = useAuthErrorMessage();
+  const locale = useLocale();
 
   const [mode, setMode] = useState(
     searchParams.get("mode") === "signup" ? "signup" : "signin"
@@ -96,7 +97,8 @@ function LoginForm() {
           // The confirmation link lands on the home page, which picks up
           // the session and sends them to /dashboard (→ onboarding).
           emailRedirectTo: `${origin}/`,
-          data: { full_name: full_name.trim() },
+          // locale: the language of the emails Supabase sends them.
+          data: { full_name: full_name.trim(), locale },
         },
       });
       if (error) {

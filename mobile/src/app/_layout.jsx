@@ -4,6 +4,7 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as Linking from "expo-linking";
 import { AuthProvider, useAuth } from "../context/AuthContext";
+import { LocaleProvider, useI18n, useLocaleSync } from "../i18n";
 import { createSessionFromUrl, isAuthUrl } from "../lib/authLinks";
 import { colors } from "../lib/theme";
 
@@ -18,6 +19,8 @@ const headerOptions = {
 
 function RootStack() {
   const { session, loading } = useAuth();
+  const { t } = useI18n();
+  useLocaleSync(session?.user?.id);
 
   // An email confirmation link opened on this phone lands here with the
   // session in the URL.
@@ -40,15 +43,15 @@ function RootStack() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.cream } }}>
       <Stack.Protected guard={Boolean(session)}>
         <Stack.Screen name="index" />
-        <Stack.Screen name="passes" options={{ ...headerOptions, title: "Punch passes" }} />
-        <Stack.Screen name="check-in" options={{ ...headerOptions, title: "Check in", presentation: "modal" }} />
+        <Stack.Screen name="passes" options={{ ...headerOptions, title: t("titles.passes") }} />
+        <Stack.Screen name="check-in" options={{ ...headerOptions, title: t("titles.checkIn"), presentation: "modal" }} />
       </Stack.Protected>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="sign-in" />
       </Stack.Protected>
       <Stack.Screen name="auth-callback" />
       {/* Public: browsable signed in or out (migration 024). */}
-      <Stack.Screen name="studios/index" options={{ ...headerOptions, title: "Studios" }} />
+      <Stack.Screen name="studios/index" options={{ ...headerOptions, title: t("titles.studios") }} />
       <Stack.Screen name="studios/[id]" options={{ ...headerOptions, title: "" }} />
     </Stack>
   );
@@ -56,9 +59,11 @@ function RootStack() {
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <StatusBar style="dark" />
-      <RootStack />
-    </AuthProvider>
+    <LocaleProvider>
+      <AuthProvider>
+        <StatusBar style="dark" />
+        <RootStack />
+      </AuthProvider>
+    </LocaleProvider>
   );
 }

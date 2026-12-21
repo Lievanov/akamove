@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
-import { formatDateTime, formatDay } from "../lib/format";
 import Button from "./Button";
-import { STATUS_LABELS, statusKey } from "../lib/passes";
+import { statusKey } from "../lib/passes";
+import { useI18n } from "../i18n";
 import { colors, radius, space } from "../lib/theme";
 
 const STATUS_COLORS = {
@@ -16,6 +16,7 @@ const STATUS_COLORS = {
 // One punch pass: balance, status and dates. With `showHistory`, its
 // punches can be expanded (open by default for the pass in use).
 export default function PassCard({ pass, showStudio = false, showHistory = false }) {
+  const { t, format } = useI18n();
   const key = statusKey(pass);
   const [open, setOpen] = useState(key === "in_use");
   const usable = pass.status === "active";
@@ -28,17 +29,17 @@ export default function PassCard({ pass, showStudio = false, showHistory = false
           {showStudio ? <Text style={styles.studio}>{pass.studio_name}</Text> : null}
           <Text style={styles.name}>{pass.name}</Text>
         </View>
-        <Text style={[styles.status, STATUS_COLORS[key]]}>{STATUS_LABELS[key]}</Text>
+        <Text style={[styles.status, STATUS_COLORS[key]]}>{t(`pass.status.${key}`)}</Text>
       </View>
 
       <View
         accessible
-        accessibilityLabel={`${pass.remaining} of ${pass.total_entries} classes left`}
+        accessibilityLabel={t("pass.left", { count: pass.total_entries, remaining: pass.remaining, total: pass.total_entries })}
         style={styles.balanceRow}
       >
         <Text style={[styles.remaining, !usable && { color: colors.muted }]}>{pass.remaining}</Text>
         <Text style={styles.balanceText}>
-          of {pass.total_entries} {pass.total_entries === 1 ? "class" : "classes"} left
+          {t("pass.ofTotal", { count: pass.total_entries, total: pass.total_entries })}
         </Text>
       </View>
       <View style={styles.track}>
@@ -46,15 +47,16 @@ export default function PassCard({ pass, showStudio = false, showHistory = false
       </View>
 
       <Text style={styles.meta}>
-        Bought {formatDay(pass.purchased_on)}
+        {t("pass.bought", { date: format.day(pass.purchased_on) })}
+        {" · "}
         {pass.expires_on
-          ? ` · ${pass.status === "expired" ? "Expired" : "Expires"} ${formatDay(pass.expires_on)}`
-          : " · No expiry"}
+          ? t(pass.status === "expired" ? "pass.expired" : "pass.expires", { date: format.day(pass.expires_on) })
+          : t("pass.noExpiry")}
       </Text>
 
       {pass.in_use ? (
         <Button
-          title="Check in"
+          title={t("pass.checkIn")}
           onPress={() =>
             router.push({ pathname: "/check-in", params: { studio: pass.studio_id, studioName: pass.studio_name } })
           }
@@ -70,15 +72,15 @@ export default function PassCard({ pass, showStudio = false, showHistory = false
             style={styles.toggle}
           >
             <Text style={styles.toggleText}>
-              {open ? "Hide" : "Show"} {pass.entries.length} {pass.entries.length === 1 ? "class" : "classes"} used
+              {t(open ? "pass.hide" : "pass.show", { count: pass.entries.length })}
             </Text>
           </Pressable>
           {open
             ? pass.entries.map((entry) => (
                 <View key={entry.id} style={styles.entry}>
-                  <Text style={styles.entryDate}>{formatDateTime(entry.used_at)}</Text>
+                  <Text style={styles.entryDate}>{format.dateTime(entry.used_at)}</Text>
                   <Text style={styles.meta}>
-                    {[entry.class_name, entry.location_name].filter(Boolean).join(" · ") || "Class"}
+                    {[entry.class_name, entry.location_name].filter(Boolean).join(" · ") || t("pass.class")}
                   </Text>
                 </View>
               ))

@@ -1928,6 +1928,52 @@
     "submitting": "Enviando…",
     "submit": "Solicitar eliminación de la cuenta",
     "failed": "No se pudo enviar la solicitud",
-    "invalidEmail": "Ingresa un correo electrónico válido"
+    "invalidEmail": "Ingresa un correo electrónico válido",
+    "signInAgain": "Tu sesión terminó. Vuelve a iniciar sesión e inténtalo de nuevo.",
+    "soleAdmin": "Eres el único administrador de un estudio. Primero haz administrador a otra persona, o contacta a soporte.",
+    "deleteFailed": "No pudimos eliminar tu cuenta. Inténtalo más tarde."
+  },
+  "charts": {
+    "loadFailed": "No se pudieron cargar estos datos.",
+    "total": "Total:",
+    "amount": "Monto",
+    "student": "Estudiante",
+    "purchased": "Fecha de compra",
+    "noData": "Sin datos",
+    "totalStudents": "Total de estudiantes",
+    "active": "Activos",
+    "inactive": "Inactivos",
+    "revenue": {
+      "total": "Ingresos totales de este período",
+      "classes": "Clases",
+      "privateLessons": "Clases privadas",
+      "events": "Eventos",
+      "punchPasses": "Pases de clases"
+    },
+    "classes": {
+      "title": "Estudiantes por clase en este período",
+      "name": "Clase",
+      "students": "Estudiantes",
+      "revenue": "Ingresos"
+    },
+    "events": {
+      "title": "Pagos de eventos en este período",
+      "event": "Evento",
+      "client": "Cliente",
+      "date": "Fecha de pago"
+    },
+    "privateLessons": {
+      "title": "Clases privadas compradas en este período",
+      "instructor": "Instructor",
+      "lessons": "Clases"
+    },
+    "punchPasses": {
+      "title": "Pases de clases vendidos en este período",
+      "pass": "Pase",
+      "method": "Método"
+    },
+    "studentCount": {
+      "title": "Estudiantes inscritos en este período"
+    }
   }
 }

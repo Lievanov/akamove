@@ -73,6 +73,9 @@ export const saveProfileLocale = async (userId, locale) => {
   try {
     const { error } = await supabase.from("profiles").update({ locale }).eq("id", userId);
     if (error) throw error;
+    // Also in the auth metadata: Supabase's email templates read it to
+    // pick the email's language (supabase/templates/).
+    await supabase.auth.updateUser({ data: { locale } }).catch(() => {});
     return true;
   } catch (error) {
     console.error("Error saving profile locale", error);

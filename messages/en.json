@@ -1928,6 +1928,52 @@
     "submitting": "Submitting…",
     "submit": "Request Account Deletion",
     "failed": "Failed to submit request",
-    "invalidEmail": "A valid email is required"
+    "invalidEmail": "A valid email is required",
+    "signInAgain": "Your session ended. Sign in again and retry.",
+    "soleAdmin": "You're the only admin of a studio. Make someone else an admin first, or contact support.",
+    "deleteFailed": "We couldn't delete your account. Try again later."
+  },
+  "charts": {
+    "loadFailed": "Couldn't load this data.",
+    "total": "Total:",
+    "amount": "Amount",
+    "student": "Student",
+    "purchased": "Date purchased",
+    "noData": "No data available",
+    "totalStudents": "Total student count",
+    "active": "Active",
+    "inactive": "Non-active",
+    "revenue": {
+      "total": "Total revenue for this period",
+      "classes": "Classes",
+      "privateLessons": "Private Lessons",
+      "events": "Events",
+      "punchPasses": "Punch Passes"
+    },
+    "classes": {
+      "title": "Students per class this period",
+      "name": "Class",
+      "students": "Students",
+      "revenue": "Revenue"
+    },
+    "events": {
+      "title": "Event payments this period",
+      "event": "Event",
+      "client": "Client",
+      "date": "Payment date"
+    },
+    "privateLessons": {
+      "title": "Private lessons purchased this period",
+      "instructor": "Instructor",
+      "lessons": "Lessons"
+    },
+    "punchPasses": {
+      "title": "Punch passes sold this period",
+      "pass": "Pass",
+      "method": "Method"
+    },
+    "studentCount": {
+      "title": "Students subscribed to this period"
+    }
   }
 }

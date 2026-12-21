@@ -4,9 +4,11 @@ import { fetchMyPasses } from "../lib/passes";
 import { colors, space } from "../lib/theme";
 import PassCard from "../components/PassCard";
 import Notice from "../components/Notice";
+import { useI18n } from "../i18n";
 
 // All of the student's punch passes, active first, with their punches.
 export default function Passes() {
+  const { t } = useI18n();
   const [passes, setPasses] = useState(null);
   const [error, setError] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -17,7 +19,7 @@ export default function Passes() {
       setError(null);
     } catch (err) {
       console.error("Error loading punch passes", err);
-      setError("We couldn't load your punch passes. Pull down to try again.");
+      setError("passes.loadError");
     }
   }, []);
 
@@ -41,18 +43,18 @@ export default function Passes() {
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.pinkDeep} />}
     >
-      {error ? <Notice>{error}</Notice> : null}
+      {error ? <Notice>{t(error)}</Notice> : null}
       {passes === null && !error ? <ActivityIndicator color={colors.pinkDeep} style={{ marginTop: space.xl }} /> : null}
 
       {passes?.length === 0 ? (
         <Text style={styles.empty}>
-          You don't have a punch pass yet. Ask your studio about one at the front desk.
+          {t("passes.empty")}
         </Text>
       ) : null}
 
       {active.length > 0 ? (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Active</Text>
+          <Text style={styles.sectionTitle}>{t("passes.active")}</Text>
           {active.map((pass) => (
             <PassCard key={pass.id} pass={pass} showStudio={multipleStudios} showHistory />
           ))}
@@ -61,7 +63,7 @@ export default function Passes() {
 
       {past.length > 0 ? (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Past</Text>
+          <Text style={styles.sectionTitle}>{t("passes.past")}</Text>
           {past.map((pass) => (
             <PassCard key={pass.id} pass={pass} showStudio={multipleStudios} showHistory />
           ))}

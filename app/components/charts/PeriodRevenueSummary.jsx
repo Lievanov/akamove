@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { getPeriodRevenueSummary } from "@/api/period/period";
 import { cn } from "@/app/components/ui/utils/cn";
-import { formatMoney } from "@/app/components/utils/utils";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/app/components/utils/useFormat";
 
-const SummaryRow = ({ label, amount, selected, onClick }) => (
+const SummaryRow = ({ label, amount, selected, onClick, formatMoney }) => (
   <button
     type="button"
     onClick={onClick}
@@ -19,6 +20,8 @@ const SummaryRow = ({ label, amount, selected, onClick }) => (
 );
 
 const PeriodRevenueSummary = ({ periodId, selectedCategory, onSelectCategory }) => {
+  const t = useTranslations("charts");
+  const { formatMoney } = useFormat();
   const [summary, setSummary] = useState({
     classesRevenue: 0,
     privateLessonsRevenue: 0,
@@ -38,7 +41,7 @@ const PeriodRevenueSummary = ({ periodId, selectedCategory, onSelectCategory }) 
   return (
     <div>
       <h3 className="text-sm font-semibold text-brand-dark">
-        Total Revenue for this period
+        {t("revenue.total")}
       </h3>
       <p className="mt-1 text-4xl font-bold text-brand-dark">
         {formatMoney(summary.totalRevenue)}
@@ -46,25 +49,25 @@ const PeriodRevenueSummary = ({ periodId, selectedCategory, onSelectCategory }) 
       <hr className="my-3 border-brand-dark/10" />
       <div className="space-y-1">
         <SummaryRow
-          label="Classes"
+          label={t("revenue.classes")} formatMoney={formatMoney}
           amount={summary.classesRevenue}
           selected={selectedCategory === "classes"}
           onClick={() => onSelectCategory?.("classes")}
         />
         <SummaryRow
-          label="Private Lessons"
+          label={t("revenue.privateLessons")} formatMoney={formatMoney}
           amount={summary.privateLessonsRevenue}
           selected={selectedCategory === "private_lessons"}
           onClick={() => onSelectCategory?.("private_lessons")}
         />
         <SummaryRow
-          label="Events"
+          label={t("revenue.events")} formatMoney={formatMoney}
           amount={summary.eventsRevenue}
           selected={selectedCategory === "events"}
           onClick={() => onSelectCategory?.("events")}
         />
         <SummaryRow
-          label="Punch Passes"
+          label={t("revenue.punchPasses")} formatMoney={formatMoney}
           amount={summary.punchPassesRevenue}
           selected={selectedCategory === "punch_passes"}
           onClick={() => onSelectCategory?.("punch_passes")}

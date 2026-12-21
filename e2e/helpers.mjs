@@ -45,6 +45,23 @@ export async function latestEmailLink(to, { timeout = 15_000 } = {}) {
   throw new Error(`No email to ${to} within ${timeout}ms`);
 }
 
+// The heading of the newest email to `to` (its language, for the
+// templates in supabase/templates/).
+export async function latestEmailHeading(to, { timeout = 15_000 } = {}) {
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) {
+    const res = await fetch(`${MAILPIT_URL}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`);
+    const { messages = [] } = await res.json();
+    if (messages.length) {
+      const msg = await (await fetch(`${MAILPIT_URL}/api/v1/message/${messages[0].ID}`)).json();
+      const heading = msg.HTML?.match(/<h1[^>]*>([^<]+)</)?.[1];
+      if (heading) return heading.trim();
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`No email to ${to} within ${timeout}ms`);
+}
+
 // Service-role client (bypasses RLS) for setting up throwaway test data.
 export const adminClient = () =>
   createClient(SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });

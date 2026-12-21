@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 import supabaseAdmin from "@/lib/supabase/admin";
 
 // Deletes the authenticated user's account. Called by the mobile app with
@@ -9,12 +10,16 @@ import supabaseAdmin from "@/lib/supabase/admin";
 // A studio's only admin is refused (409 sole_admin): deleting them would
 // leave the studio, and any subscription it pays for, with nobody who can
 // manage it. They promote another admin first, or contact support.
+//
+// Messages are in the request's language (cookie, then domain); the
+// `error` codes stay English for callers to branch on.
 export async function POST(request) {
+  const t = await getTranslations("deleteAccount");
   try {
     const authHeader = request.headers.get("authorization") ?? "";
     const token = authHeader.replace(/^Bearer\s+/i, "");
     if (!token) {
-      return NextResponse.json({ error: "Missing access token" }, { status: 401 });
+      return NextResponse.json({ error: "Missing access token", message: t("signInAgain") }, { status: 401 });
     }
 
     const {
@@ -22,7 +27,7 @@ export async function POST(request) {
       error: userError,
     } = await supabaseAdmin.auth.getUser(token);
     if (userError || !user) {
-      return NextResponse.json({ error: "Invalid access token" }, { status: 401 });
+      return NextResponse.json({ error: "Invalid access token", message: t("signInAgain") }, { status: 401 });
     }
 
     const soleAdminOf = await studiosWithOnlyAdmin(user.id);
@@ -30,7 +35,7 @@ export async function POST(request) {
       return NextResponse.json(
         {
           error: "sole_admin",
-          message: "You're the only admin of a studio. Make someone else an admin first, or contact support.",
+          message: t("soleAdmin"),
           studios: soleAdminOf,
         },
         { status: 409 }
@@ -43,7 +48,7 @@ export async function POST(request) {
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Error deleting account", error);
-    return NextResponse.json({ error: "Failed to delete account" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to delete account", message: t("deleteFailed") }, { status: 500 });
   }
 }
 

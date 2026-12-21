@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { USERS } from "./fixtures.mjs";
-import { login, uniqueEmail, latestEmailLink } from "./helpers.mjs";
+import { login, uniqueEmail, latestEmailLink, latestEmailHeading } from "./helpers.mjs";
 
 test.describe("email + password auth", () => {
   test("sign up → confirm via email → onboarding", async ({ page }) => {
@@ -11,10 +11,23 @@ test.describe("email + password auth", () => {
     await page.getByLabel("Password").fill("Test1234!");
     await page.getByRole("button", { name: "Create account" }).click();
     await expect(page.getByText(email)).toBeVisible();
+    // Signed up in English, so the email is in English.
+    expect(await latestEmailHeading(email)).toBe("Confirm your email");
 
     await page.goto(await latestEmailLink(email));
     await expect(page).toHaveURL(/\/onboarding\/create-tenant/, { timeout: 20_000 });
     await expect(page.getByRole("heading", { name: "Create your studio" })).toBeVisible();
+  });
+
+  test("signing up in Spanish sends the email in Spanish", async ({ page }) => {
+    const email = uniqueEmail("signup-es");
+    await page.goto("http://sv.localhost:3100/login?mode=signup");
+    await page.getByLabel("Tu nombre").fill("Dueña Nueva");
+    await page.getByLabel("Correo electrónico").fill(email);
+    await page.getByLabel("Contraseña").fill("Test1234!");
+    await page.getByRole("button", { name: "Crear cuenta" }).click();
+    await expect(page.getByText(email)).toBeVisible();
+    expect(await latestEmailHeading(email)).toBe("Confirma tu correo");
   });
 
   test("short password is rejected on sign-up", async ({ page }) => {

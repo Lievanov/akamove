@@ -3,10 +3,11 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-nat
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useKeepAwake } from "expo-keep-awake";
 import QRCode from "react-native-qrcode-svg";
-import { CHECKIN_PREFIX, checkinErrorMessage, checkinStatus, issueCheckin } from "../lib/checkin";
+import { CHECKIN_PREFIX, checkinErrorKey, checkinStatus, issueCheckin } from "../lib/checkin";
 import { colors, radius, space } from "../lib/theme";
 import Button from "../components/Button";
 import Notice from "../components/Notice";
+import { useI18n } from "../i18n";
 
 const POLL_MS = 2000;
 // Ask for the next code a little before the current one expires.
@@ -16,6 +17,7 @@ const REFRESH_BEFORE_MS = 5000;
 // until it's scanned; then this waits for staff to confirm the punch.
 export default function CheckIn() {
   useKeepAwake();
+  const { t } = useI18n();
   const { studio, studioName } = useLocalSearchParams();
   const [code, setCode] = useState(null);
   // pending → scanned → used, or expired / error
@@ -37,7 +39,7 @@ export default function CheckIn() {
       setError(null);
     } catch (err) {
       console.error("Error issuing check-in code", err);
-      setError(checkinErrorMessage(err));
+      setError(checkinErrorKey(err));
       setStatus("error");
     } finally {
       issuingRef.current = false;
@@ -92,43 +94,45 @@ export default function CheckIn() {
 
       {status === "error" ? (
         <>
-          <Notice>{error}</Notice>
-          <Button title="Try again" onPress={newCode} />
+          <Notice>{t(error)}</Notice>
+          <Button title={t("checkin.tryAgain")} onPress={newCode} />
         </>
       ) : null}
 
       {(status === "pending" || status === "scanned") && code ? (
         <>
           <Text style={styles.title} accessibilityRole="header">
-            {status === "scanned" ? "Scanned" : "Show this at the front desk"}
+            {status === "scanned" ? t("checkin.scanned") : t("checkin.show")}
           </Text>
           <View style={[styles.qrCard, status === "scanned" && { opacity: 0.4 }]}>
             <QRCode value={`${CHECKIN_PREFIX}${code.token}`} size={240} color={colors.dark} backgroundColor={colors.white} />
           </View>
           <Text style={styles.hint} accessibilityLiveRegion="polite">
             {status === "scanned"
-              ? "The front desk is confirming your check-in…"
-              : `This code refreshes every minute${secondsLeft != null ? ` · ${secondsLeft}s` : ""}. Screenshots won't work.`}
+              ? t("checkin.confirming")
+              : secondsLeft != null
+                ? t("checkin.refreshesIn", { seconds: secondsLeft })
+                : t("checkin.refreshes")}
           </Text>
         </>
       ) : null}
 
       {status === "expired" ? (
         <>
-          <Notice>This code expired before the check-in was confirmed.</Notice>
-          <Button title="Show a new code" onPress={newCode} />
+          <Notice>{t("checkin.expired")}</Notice>
+          <Button title={t("checkin.newCode")} onPress={newCode} />
         </>
       ) : null}
 
       {status === "used" && result ? (
         <View style={styles.done} accessibilityLiveRegion="polite">
           <Text style={styles.doneTitle} accessibilityRole="header">
-            You're checked in
+            {t("checkin.done")}
           </Text>
           <Text style={styles.doneBalance}>
-            {result.remaining} {result.remaining === 1 ? "class" : "classes"} left on {result.pass_name}
+            {t("checkin.left", { count: result.remaining, pass: result.pass_name })}
           </Text>
-          <Button title="Done" onPress={() => router.back()} />
+          <Button title={t("checkin.doneButton")} onPress={() => router.back()} />
         </View>
       ) : null}
     </ScrollView>

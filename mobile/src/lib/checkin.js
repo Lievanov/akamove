@@ -4,14 +4,11 @@ import supabase from "./supabase";
 // `akamove-checkin:<code>`; the dashboard's Check-in page scans it.
 export const CHECKIN_PREFIX = "akamove-checkin:";
 
-const ERROR_MESSAGES = {
-  no_active_pass: "You don't have a pass with classes left at this studio. Ask the front desk about a new one.",
-  not_a_student: "This studio hasn't linked you as a student yet. Ask them to add you with your email.",
-  too_many_codes: "Too many codes in a short time. Wait a few minutes and try again.",
-};
+const KNOWN_ERRORS = ["no_active_pass", "not_a_student", "too_many_codes"];
 
-export const checkinErrorMessage = (error) =>
-  ERROR_MESSAGES[error?.message] ?? "We couldn't create your check-in code. Check your connection and try again.";
+// The message key (checkin.errors.*) for an issue_punch_checkin error.
+export const checkinErrorKey = (error) =>
+  `checkin.errors.${KNOWN_ERRORS.includes(error?.message) ? error.message : "fallback"}`;
 
 // { token, expires_at } — valid for 60 seconds, single use.
 export async function issueCheckin(studioId) {

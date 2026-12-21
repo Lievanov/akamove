@@ -8,9 +8,14 @@ import {
   TableHead,
   TableCell,
 } from "@/app/components/ui/Table";
-import { formatDate, formatMoney } from "@/app/components/utils/utils";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/app/components/utils/useFormat";
+import { usePaymentMethods } from "@/app/components/utils/usePaymentMethods";
 
 const PunchPassesByPeriod = ({ startDate, endDate }) => {
+  const t = useTranslations("charts");
+  const { formatMoney, formatDate } = useFormat();
+  const { label: methodLabel } = usePaymentMethods();
   const [data, setData] = useState([]);
 
   useEffect(() => {
@@ -20,17 +25,17 @@ const PunchPassesByPeriod = ({ startDate, endDate }) => {
   return (
     <div>
       <h3 className="mb-2 text-sm font-semibold text-brand-dark">
-        Punch Passes Sold This Period
+        {t("punchPasses.title")}
       </h3>
       <div className="rounded-lg border border-brand-dark/10 bg-white p-2">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Student</TableHead>
-              <TableHead>Pass</TableHead>
-              <TableHead>Date Purchased</TableHead>
-              <TableHead>Method</TableHead>
-              <TableHead>Amount</TableHead>
+              <TableHead>{t("student")}</TableHead>
+              <TableHead>{t("punchPasses.pass")}</TableHead>
+              <TableHead>{t("purchased")}</TableHead>
+              <TableHead>{t("punchPasses.method")}</TableHead>
+              <TableHead>{t("amount")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -41,12 +46,12 @@ const PunchPassesByPeriod = ({ startDate, endDate }) => {
                 </TableCell>
                 <TableCell>{item.name}</TableCell>
                 <TableCell>{formatDate(item.purchased_on)}</TableCell>
-                <TableCell>{item.payment_method ?? "—"}</TableCell>
+                <TableCell>{methodLabel(item.payment_method) ?? "—"}</TableCell>
                 <TableCell>{formatMoney(item.price)}</TableCell>
               </TableRow>
             ))}
             <TableRow className="bg-brand-dark/5 font-bold">
-              <TableCell colSpan={4}>Total:</TableCell>
+              <TableCell colSpan={4}>{t("total")}</TableCell>
               <TableCell>
                 {formatMoney(
                   data.reduce((sum, item) => sum + (Number(item.price) || 0), 0)

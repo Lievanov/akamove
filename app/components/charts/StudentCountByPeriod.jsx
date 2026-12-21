@@ -1,9 +1,11 @@
 "use client";
 import { useState, useEffect } from "react";
 import { studentCountByPeriod } from "@/api/period/period";
+import { useTranslations } from "next-intl";
 import Loading from "../Loading";
 
 function StudentCountByPeriod({ periodId }) {
+  const t = useTranslations("charts");
   const [loading, setLoading] = useState(true);
   const [studentCount, setStudentCount] = useState(null);
 
@@ -22,10 +24,10 @@ function StudentCountByPeriod({ periodId }) {
   return (
     <div>
       <h3 className="text-sm font-semibold text-brand-dark">
-        Students subscribed to this period
+        {t("studentCount.title")}
       </h3>
       <p className="mt-1 text-4xl font-bold text-brand-dark">
-        {studentCount !== null ? studentCount : "No data available"}
+        {studentCount !== null ? studentCount : t("noData")}
       </p>
     </div>
   );

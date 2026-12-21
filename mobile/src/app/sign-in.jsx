@@ -8,21 +8,29 @@ import { colors, space } from "../lib/theme";
 import Button from "../components/Button";
 import TextField from "../components/TextField";
 import Notice from "../components/Notice";
+import LanguageToggle from "../components/LanguageToggle";
+import { useI18n } from "../i18n";
 
 const MIN_PASSWORD_LENGTH = 8;
 const EMAIL_PATTERN = /^\S+@\S+\.\S+$/;
 
-const COPY = {
-  signin: { title: "Welcome back", subtitle: "Sign in to see your classes and passes.", submit: "Sign in" },
-  signup: {
-    title: "Create your account",
-    subtitle: "Use the email your studio has on file, so we can find your classes.",
-    submit: "Create account",
-  },
-  forgot: { title: "Reset your password", subtitle: "We'll email you a link to choose a new one.", submit: "Send reset link" },
-};
+// Supabase's error codes we have wording for; anything else is shown
+// after a generic lead-in.
+const SUPABASE_ERRORS = [
+  "same_password",
+  "weak_password",
+  "over_email_send_rate_limit",
+  "over_request_rate_limit",
+  "email_address_invalid",
+  "signup_disabled",
+];
 
 export default function SignIn() {
+  const { t, locale } = useI18n();
+  const authError = (error) =>
+    SUPABASE_ERRORS.includes(error?.code)
+      ? t(`auth.supabaseErrors.${error.code}`)
+      : t("auth.supabaseErrors.fallback", { message: error?.message ?? "" });
   const [mode, setMode] = useState("signin");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -48,10 +56,11 @@ export default function SignIn() {
 
   const validate = () => {
     const errors = {};
-    if (mode === "signup" && !fullName.trim()) errors.fullName = "Enter your name.";
-    if (!EMAIL_PATTERN.test(email.trim())) errors.email = "Enter a valid email.";
+    if (mode === "signup" && !fullName.trim()) errors.fullName = t("auth.errors.name");
+    if (!EMAIL_PATTERN.test(email.trim())) errors.email = t("auth.errors.email");
     if (mode !== "forgot" && password.length < (mode === "signup" ? MIN_PASSWORD_LENGTH : 1)) {
-      errors.password = mode === "signup" ? `Use at least ${MIN_PASSWORD_LENGTH} characters.` : "Enter your password.";
+      errors.password =
+        mode === "signup" ? t("auth.errors.passwordMin", { min: MIN_PASSWORD_LENGTH }) : t("auth.errors.password");
     }
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
@@ -76,11 +85,11 @@ export default function SignIn() {
     if (!error) return;
     if (error.code === "email_not_confirmed") {
       setUnconfirmedEmail(address);
-      setError("Confirm your email before signing in — check your inbox for the link.");
+      setError(t("auth.errors.emailNotConfirmed"));
     } else if (error.code === "invalid_credentials") {
-      setError("That email and password don't match. If you signed up with Google, use “Continue with Google”.");
+      setError(t("auth.errors.invalidCredentials"));
     } else {
-      setError(error.message);
+      setError(authError(error));
     }
   };
 
@@ -89,16 +98,17 @@ export default function SignIn() {
     const { data, error } = await supabase.auth.signUp({
       email: address,
       password,
-      options: { emailRedirectTo: authRedirectUrl(), data: { full_name: fullName.trim() } },
+      // locale: the language of the emails Supabase sends this account.
+      options: { emailRedirectTo: authRedirectUrl(), data: { full_name: fullName.trim(), locale } },
     });
     if (error) {
-      setError(error.message);
+      setError(authError(error));
       return;
     }
     // With email confirmation on, Supabase answers a sign-up for an
     // existing address with a user that has no identities.
     if (data.user && data.user.identities?.length === 0) {
-      setError("An account with this email already exists. Sign in instead, or use “Continue with Google” if that's how you joined.");
+      setError(t("auth.errors.accountExists"));
       return;
     }
     if (!data.session) setSentTo(address);
@@ -111,7 +121,7 @@ export default function SignIn() {
       redirectTo: `${process.env.EXPO_PUBLIC_WEB_URL}/reset-password`,
     });
     if (error) {
-      setError(error.message);
+      setError(authError(error));
       return;
     }
     setSentTo(address);
@@ -133,7 +143,7 @@ export default function SignIn() {
     try {
       await signInWithGoogle();
     } catch (err) {
-      setError(err.message ?? "Google sign-in didn't work. Try again.");
+      setError(t("auth.errors.google"));
     } finally {
       setGoogleLoading(false);
     }
@@ -142,23 +152,17 @@ export default function SignIn() {
   if (sentTo) {
     return (
       <Screen
-        title="Check your email"
-        subtitle={
-          mode === "signup"
-            ? `We sent a confirmation link to ${sentTo}. Open it on this phone to finish creating your account.`
-            : `If an account exists for ${sentTo}, a password reset link is on its way.`
-        }
+        title={t("auth.checkEmail.title")}
+        subtitle={t(mode === "signup" ? "auth.checkEmail.signup" : "auth.checkEmail.forgot", { email: sentTo })}
       >
         {mode === "signup" && <ResendLink state={resendState} onResend={resendConfirmation} />}
-        <Button variant="link" title="Back to sign in" onPress={() => switchMode("signin")} />
+        <Button variant="link" title={t("auth.backToSignIn")} onPress={() => switchMode("signin")} />
       </Screen>
     );
   }
 
-  const copy = COPY[mode];
-
   return (
-    <Screen title={copy.title} subtitle={copy.subtitle}>
+    <Screen title={t(`auth.${mode}.title`)} subtitle={t(`auth.${mode}.subtitle`)}>
       {error ? <Notice>{error}</Notice> : null}
       {unconfirmedEmail ? <ResendLink state={resendState} onResend={resendConfirmation} /> : null}
 
@@ -166,14 +170,14 @@ export default function SignIn() {
         <>
           <Button
             variant="secondary"
-            title="Continue with Google"
+            title={t("auth.google")}
             onPress={continueWithGoogle}
             loading={googleLoading}
             disabled={submitting}
           />
           <View style={styles.divider}>
             <View style={styles.rule} />
-            <Text style={styles.dividerText}>or</Text>
+            <Text style={styles.dividerText}>{t("auth.or")}</Text>
             <View style={styles.rule} />
           </View>
         </>
@@ -181,7 +185,7 @@ export default function SignIn() {
 
       {mode === "signup" && (
         <TextField
-          label="Full name"
+          label={t("auth.fields.name")}
           value={fullName}
           onChangeText={setFullName}
           autoComplete="name"
@@ -190,7 +194,7 @@ export default function SignIn() {
         />
       )}
       <TextField
-        label="Email"
+        label={t("auth.fields.email")}
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
@@ -202,7 +206,7 @@ export default function SignIn() {
       />
       {mode !== "forgot" && (
         <TextField
-          label="Password"
+          label={t("auth.fields.password")}
           value={password}
           onChangeText={setPassword}
           secureTextEntry
@@ -214,27 +218,27 @@ export default function SignIn() {
       )}
       {mode === "signin" && (
         <View style={styles.forgot}>
-          <Button variant="link" title="Forgot password?" onPress={() => switchMode("forgot")} />
+          <Button variant="link" title={t("auth.forgotLink")} onPress={() => switchMode("forgot")} />
         </View>
       )}
 
-      <Button title={copy.submit} onPress={submit} loading={submitting} disabled={googleLoading} />
+      <Button title={t(`auth.${mode}.submit`)} onPress={submit} loading={submitting} disabled={googleLoading} />
 
       <View style={styles.footer}>
         {mode === "signin" ? (
           <>
-            <Text style={styles.footerText}>New to aka Move?</Text>
-            <Button variant="link" title="Create an account" onPress={() => switchMode("signup")} />
+            <Text style={styles.footerText}>{t("auth.newHere")}</Text>
+            <Button variant="link" title={t("auth.createAccount")} onPress={() => switchMode("signup")} />
           </>
         ) : (
           <>
-            <Text style={styles.footerText}>{mode === "signup" ? "Already have an account?" : "Remembered it?"}</Text>
-            <Button variant="link" title="Sign in" onPress={() => switchMode("signin")} />
+            <Text style={styles.footerText}>{t(mode === "signup" ? "auth.haveAccount" : "auth.remembered")}</Text>
+            <Button variant="link" title={t("auth.signInLink")} onPress={() => switchMode("signin")} />
           </>
         )}
       </View>
       {mode === "signin" && (
-        <Button variant="link" title="Browse studio schedules without an account" onPress={() => router.push("/studios")} />
+        <Button variant="link" title={t("auth.browse")} onPress={() => router.push("/studios")} />
       )}
     </Screen>
   );
@@ -245,7 +249,10 @@ function Screen({ title, subtitle, children }) {
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <Text style={styles.brand}>aka Move</Text>
+          <View style={styles.top}>
+            <Text style={styles.brand}>aka Move</Text>
+            <LanguageToggle />
+          </View>
           <Text style={styles.title} accessibilityRole="header">
             {title}
           </Text>
@@ -258,13 +265,14 @@ function Screen({ title, subtitle, children }) {
 }
 
 function ResendLink({ state, onResend }) {
-  if (state === "sent") return <Notice tone="success">Sent — check your inbox.</Notice>;
+  const { t } = useI18n();
+  if (state === "sent") return <Notice tone="success">{t("auth.resend.sent")}</Notice>;
   return (
     <>
-      {state === "error" && <Notice>Couldn't resend the email. Try again in a minute.</Notice>}
+      {state === "error" && <Notice>{t("auth.resend.error")}</Notice>}
       <Button
         variant="link"
-        title="Resend confirmation email"
+        title={t("auth.resend.action")}
         onPress={onResend}
         loading={state === "sending"}
       />
@@ -275,7 +283,8 @@ function ResendLink({ state, onResend }) {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.cream },
   scroll: { flexGrow: 1, justifyContent: "center", padding: space.lg },
-  brand: { fontSize: 18, fontWeight: "700", color: colors.pinkDeep, marginBottom: space.lg },
+  top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: space.lg },
+  brand: { fontSize: 18, fontWeight: "700", color: colors.pinkDeep },
   title: { fontSize: 28, fontWeight: "700", color: colors.dark },
   subtitle: { fontSize: 16, lineHeight: 22, color: colors.muted, marginTop: space.sm },
   form: { gap: space.md, marginTop: space.lg },

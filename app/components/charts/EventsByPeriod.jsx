@@ -8,9 +8,12 @@ import {
   TableHead,
   TableCell,
 } from "@/app/components/ui/Table";
-import { formatMoney } from "@/app/components/utils/utils";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/app/components/utils/useFormat";
 
 const EventsByPeriod = ({ startDate, endDate }) => {
+  const t = useTranslations("charts");
+  const { formatMoney, formatDate } = useFormat();
   const [data, setData] = useState([]);
   const [error, setError] = useState(null);
 
@@ -20,7 +23,7 @@ const EventsByPeriod = ({ startDate, endDate }) => {
         const result = await getEventPaymentsInRange(startDate, endDate);
         setData(result);
       } catch (err) {
-        setError("Failed to fetch data");
+        setError(t("loadFailed"));
         console.error(err);
       }
     };
@@ -35,16 +38,16 @@ const EventsByPeriod = ({ startDate, endDate }) => {
   return (
     <div>
       <h3 className="mb-2 text-sm font-semibold text-brand-dark">
-        Event Payments This Period
+        {t("events.title")}
       </h3>
       <div className="rounded-lg border border-brand-dark/10 bg-white p-2">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Event</TableHead>
-              <TableHead>Client</TableHead>
-              <TableHead>Payment Date</TableHead>
-              <TableHead>Amount</TableHead>
+              <TableHead>{t("events.event")}</TableHead>
+              <TableHead>{t("events.client")}</TableHead>
+              <TableHead>{t("events.date")}</TableHead>
+              <TableHead>{t("amount")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -52,12 +55,12 @@ const EventsByPeriod = ({ startDate, endDate }) => {
               <TableRow key={item.id}>
                 <TableCell>{item.event?.event_name}</TableCell>
                 <TableCell>{item.client_name}</TableCell>
-                <TableCell>{item.payment_date}</TableCell>
+                <TableCell>{formatDate(item.payment_date)}</TableCell>
                 <TableCell>{formatMoney(item.payment_amount)}</TableCell>
               </TableRow>
             ))}
             <TableRow className="bg-brand-dark/5 font-bold">
-              <TableCell colSpan={3}>Total:</TableCell>
+              <TableCell colSpan={3}>{t("total")}</TableCell>
               <TableCell>
                 {formatMoney(data.reduce((sum, item) => sum + (item.payment_amount || 0), 0))}
               </TableCell>

@@ -8,12 +8,15 @@ import Button from "../components/Button";
 import Notice from "../components/Notice";
 import PassCard from "../components/PassCard";
 import { fetchMyPasses } from "../lib/passes";
+import { useI18n } from "../i18n";
+import LanguageToggle from "../components/LanguageToggle";
 
 // Home: the studios this student belongs to and the punch pass in use at
 // each. Studios find a student by the email on their student record
 // (link_student_account, migration 023).
 export default function Home() {
   const { user, studios, studiosError, refreshStudios, signOut } = useAuth();
+  const { t } = useI18n();
   const [refreshing, setRefreshing] = useState(false);
   const [passes, setPasses] = useState([]);
 
@@ -52,25 +55,25 @@ export default function Home() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.pinkDeep} />}
       >
         <Text style={styles.title} accessibilityRole="header">
-          {firstName ? `Hi, ${firstName}` : "Hi there"}
+          {firstName ? t("home.hi", { name: firstName }) : t("home.hiThere")}
         </Text>
 
-        {studiosError ? <Notice>{studiosError}</Notice> : null}
+        {studiosError ? <Notice>{t(studiosError)}</Notice> : null}
 
         {studios === null ? (
           <ActivityIndicator color={colors.pinkDeep} style={{ marginTop: space.xl }} />
         ) : studios.length === 0 ? (
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>We couldn't find you at a studio yet</Text>
+            <Text style={styles.cardTitle}>{t("home.notFoundTitle")}</Text>
             <Text style={styles.body}>
-              Ask your studio to add you as a student with this email:
+              {t("home.notFoundBody")}
             </Text>
             <Text style={styles.email}>{user?.email}</Text>
-            <Text style={styles.body}>Then pull down to refresh.</Text>
+            <Text style={styles.body}>{t("home.notFoundRefresh")}</Text>
           </View>
         ) : (
           <View style={{ gap: space.md }}>
-            <Text style={styles.section}>Your {studios.length === 1 ? "studio" : "studios"}</Text>
+            <Text style={styles.section}>{t("home.yourStudios", { count: studios.length })}</Text>
             {studios.map((studio) => (
               <Link key={studio.student_id} href={`/studios/${studio.studio_id}`} asChild>
                 <Pressable style={({ pressed }) => [styles.card, pressed && { opacity: 0.7 }]} accessibilityRole="link">
@@ -78,7 +81,7 @@ export default function Home() {
                   <Text style={styles.body}>
                     {studio.first_name} {studio.last_name}
                   </Text>
-                  <Text style={styles.cardLink}>See schedule</Text>
+                  <Text style={styles.cardLink}>{t("home.seeSchedule")}</Text>
                 </Pressable>
               </Link>
             ))}
@@ -87,23 +90,24 @@ export default function Home() {
 
         {passes.length > 0 ? (
           <View style={{ gap: space.md }}>
-            <Text style={styles.section}>Punch {passesInUse.length === 1 ? "pass" : "passes"}</Text>
+            <Text style={styles.section}>{t("home.passes", { count: passesInUse.length })}</Text>
             {passesInUse.length > 0 ? (
               passesInUse.map((pass) => <PassCard key={pass.id} pass={pass} showStudio={(studios?.length ?? 0) > 1} />)
             ) : (
               <View style={styles.card}>
-                <Text style={styles.body}>None of your passes have classes left. Ask your studio about a new one.</Text>
+                <Text style={styles.body}>{t("home.noneLeft")}</Text>
               </View>
             )}
-            <Button variant="link" title="See all passes and classes used" onPress={() => router.push("/passes")} />
+            <Button variant="link" title={t("home.allPasses")} onPress={() => router.push("/passes")} />
           </View>
         ) : null}
 
-        <Button variant="secondary" title="Browse studios" onPress={() => router.push("/studios")} />
+        <Button variant="secondary" title={t("home.browse")} onPress={() => router.push("/studios")} />
 
         <View style={styles.footer}>
-          <Text style={styles.signedInAs}>Signed in as {user?.email}</Text>
-          <Button variant="secondary" title="Sign out" onPress={signOut} />
+          <Text style={styles.signedInAs}>{t("home.signedInAs", { email: user?.email })}</Text>
+          <Button variant="secondary" title={t("home.signOut")} onPress={signOut} />
+          <LanguageToggle />
         </View>
       </ScrollView>
     </SafeAreaView>

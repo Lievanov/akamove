@@ -87,7 +87,7 @@ store a paid-through date, remind them before it ends, and each payment moves it
   - [x] Settings + Membership: general, punch pass types, team, the Stripe membership page,
         upgrade and cancel dialogs (survey reasons stay English values, labels translated).
         Stripe Checkout and the billing portal open in the page's language
-  - [ ] Charts (axis labels, legends)
+  - [x] Charts (titles, columns, labels; dates and money in the page's language)
   - [x] Public pages: landing/pricing (`app/components/landing/`), delete-account (and its route's errors)
 - [ ] Server-side messages (data layer started: `api/tenant` returns error codes): route-handler errors and form validation messages
       (react-hook-form rules) come from message keys, not hardcoded English. Billing routes done:
@@ -187,12 +187,16 @@ provider. Stripe code is unchanged. Migration `027_wompi_billing.sql`.
 - [ ] Staff see online vs. manual payments in the payments roster
 
 ## Phase 6: Mobile app, emails, legal
-- [ ] Mobile (`mobile/`): `i18next` + `expo-localization`, sharing message keys with the web
-      where practical
+- [x] Mobile (`mobile/`): its own small `t()` (`mobile/src/i18n/`, no new native package);
+      language = the account's `profiles.locale`, else the phone's last choice, else the
+      phone's language (Spanish unless English). EN/ES switch on sign-in and home; keys
+      checked by `npm run i18n:check`
 - [ ] Resend for transactional email (reminders, receipts), localised per market
-- [ ] Supabase Auth email templates in Spanish for the `.sv` domain (the project has one
-      template set: switch on user metadata, or send auth emails through Resend)
-- [ ] Terms, privacy and deletion pages in Spanish; DTE / IVA wording reviewed by an accountant
+- [x] Supabase Auth email templates (`supabase/templates/`): sign-up confirmation and password
+      reset, Spanish unless the user's metadata `locale` is "en" (set at sign-up and on every
+      language choice). Local stack uses them via config.toml; **paste them into the cloud
+      project by hand** (Authentication → Emails)
+- [ ] Terms and privacy pages in Spanish (none exist yet; deletion page done); DTE / IVA wording reviewed by an accountant
 
 ## Open questions
 - After the read-only month: drop to Starter, lock completely, or schedule data deletion?
@@ -200,8 +204,7 @@ provider. Stripe code is unchanged. Migration `027_wompi_billing.sql`.
 - Wompi also has recurring links (`EnlacePagoRecurrente`: fixed amount, charged on a day
   of the month after the customer subscribes). Not used: they can't carry the test-period
   difference or switch plans. Worth a look for members (phase 5)
-- Mobile app language: follow the device, or the market of the student's studio? (A student
-  could belong to studios in both markets.)
+- ~~Mobile app language~~: decided 2026-12-21 — per person, like the web (see Phase 6).
 - Member payments on the English side: will US studios get Stripe Connect for this, or is
   student online payment SV-only for now?
 - Which DTE provider, and does the studio need to be registered with Hacienda before using it?

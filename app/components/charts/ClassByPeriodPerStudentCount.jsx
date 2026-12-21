@@ -11,7 +11,8 @@ import {
   TableHead,
   TableCell,
 } from "@/app/components/ui/Table";
-import { formatMoney } from "@/app/components/utils/utils";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/app/components/utils/useFormat";
 
 function SortableHead({ label, property, orderBy, order, onSort }) {
   const active = orderBy === property;
@@ -38,6 +39,8 @@ function SortableHead({ label, property, orderBy, order, onSort }) {
 
 const ClassByPeriodPerStudentCount = ({ periodId }) => {
   const router = useRouter();
+  const t = useTranslations("charts");
+  const { formatMoney } = useFormat();
   const [data, setData] = useState([]);
   const [error, setError] = useState(null);
   const [orderBy, setOrderBy] = useState("student_count");
@@ -49,7 +52,7 @@ const ClassByPeriodPerStudentCount = ({ periodId }) => {
         const result = await classByPeriodWithCorrectRevenue(periodId);
         setData(result);
       } catch (err) {
-        setError("Failed to fetch data");
+        setError(t("loadFailed"));
         console.error(err);
       }
     };
@@ -91,15 +94,15 @@ const ClassByPeriodPerStudentCount = ({ periodId }) => {
   return (
     <div>
       <h3 className="mb-2 text-sm font-semibold text-brand-dark">
-        Class By Period Per Student Count
+        {t("classes.title")}
       </h3>
       <div className="rounded-lg border border-brand-dark/10 bg-white p-2">
         <Table>
           <TableHeader>
             <TableRow>
-              <SortableHead label="Class Name" property="class_info" orderBy={orderBy} order={order} onSort={handleRequestSort} />
-              <SortableHead label="Student Count" property="student_count" orderBy={orderBy} order={order} onSort={handleRequestSort} />
-              <SortableHead label="Revenue" property="total_payment" orderBy={orderBy} order={order} onSort={handleRequestSort} />
+              <SortableHead label={t("classes.name")} property="class_info" orderBy={orderBy} order={order} onSort={handleRequestSort} />
+              <SortableHead label={t("classes.students")} property="student_count" orderBy={orderBy} order={order} onSort={handleRequestSort} />
+              <SortableHead label={t("classes.revenue")} property="total_payment" orderBy={orderBy} order={order} onSort={handleRequestSort} />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -118,7 +121,7 @@ const ClassByPeriodPerStudentCount = ({ periodId }) => {
               </TableRow>
             ))}
             <TableRow className="bg-brand-dark/5 font-bold">
-              <TableCell>Total:</TableCell>
+              <TableCell>{t("total")}</TableCell>
               <TableCell>
                 {sortedData.reduce((sum, item) => sum + item.student_count, 0)}
               </TableCell>

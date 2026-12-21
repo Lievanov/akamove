@@ -1,0 +1,118 @@
+{
+  "language": "Language",
+  "titles": { "passes": "Punch passes", "checkIn": "Check in", "studios": "Studios", "schedule": "Schedule" },
+  "auth": {
+    "signin": { "title": "Welcome back", "subtitle": "Sign in to see your classes and passes.", "submit": "Sign in" },
+    "signup": { "title": "Create your account", "subtitle": "Use the email your studio has on file, so we can find your classes.", "submit": "Create account" },
+    "forgot": { "title": "Reset your password", "subtitle": "We'll email you a link to choose a new one.", "submit": "Send reset link" },
+    "fields": { "name": "Full name", "email": "Email", "password": "Password" },
+    "errors": {
+      "name": "Enter your name.",
+      "email": "Enter a valid email.",
+      "passwordMin": "Use at least {min} characters.",
+      "password": "Enter your password.",
+      "emailNotConfirmed": "Confirm your email before signing in — check your inbox for the link.",
+      "invalidCredentials": "That email and password don't match. If you signed up with Google, use “Continue with Google”.",
+      "accountExists": "An account with this email already exists. Sign in instead, or use “Continue with Google” if that's how you joined.",
+      "google": "Google sign-in didn't work. Try again."
+    },
+    "supabaseErrors": {
+      "same_password": "Choose a password different from your current one.",
+      "weak_password": "That password is too weak. Try a longer one.",
+      "over_email_send_rate_limit": "Too many emails sent. Wait a few minutes and try again.",
+      "over_request_rate_limit": "Too many attempts. Wait a few minutes and try again.",
+      "email_address_invalid": "That email address isn't valid.",
+      "signup_disabled": "New sign-ups are turned off for now.",
+      "fallback": "Something went wrong: {message}"
+    },
+    "google": "Continue with Google",
+    "or": "or",
+    "forgotLink": "Forgot password?",
+    "newHere": "New to aka Move?",
+    "createAccount": "Create an account",
+    "haveAccount": "Already have an account?",
+    "remembered": "Remembered it?",
+    "signInLink": "Sign in",
+    "browse": "Browse studio schedules without an account",
+    "checkEmail": {
+      "title": "Check your email",
+      "signup": "We sent a confirmation link to {email}. Open it on this phone to finish creating your account.",
+      "forgot": "If an account exists for {email}, a password reset link is on its way."
+    },
+    "backToSignIn": "Back to sign in",
+    "resend": { "sent": "Sent — check your inbox.", "error": "Couldn't resend the email. Try again in a minute.", "action": "Resend confirmation email" }
+  },
+  "home": {
+    "hi": "Hi, {name}",
+    "hiThere": "Hi there",
+    "studiosError": "We couldn't load your studios. Pull to try again.",
+    "notFoundTitle": "We couldn't find you at a studio yet",
+    "notFoundBody": "Ask your studio to add you as a student with this email:",
+    "notFoundRefresh": "Then pull down to refresh.",
+    "yourStudios": { "one": "Your studio", "other": "Your studios" },
+    "seeSchedule": "See schedule",
+    "passes": { "one": "Punch pass", "other": "Punch passes" },
+    "noneLeft": "None of your passes have classes left. Ask your studio about a new one.",
+    "allPasses": "See all passes and classes used",
+    "browse": "Browse studios",
+    "signedInAs": "Signed in as {email}",
+    "signOut": "Sign out"
+  },
+  "passes": {
+    "loadError": "We couldn't load your punch passes. Pull down to try again.",
+    "empty": "You don't have a punch pass yet. Ask your studio about one at the front desk.",
+    "active": "Active",
+    "past": "Past"
+  },
+  "pass": {
+    "status": { "in_use": "In use", "queued": "Up next", "expired": "Expired", "used_up": "Used up" },
+    "left": { "one": "{remaining} of {total} class left", "other": "{remaining} of {total} classes left" },
+    "ofTotal": { "one": "of {total} class left", "other": "of {total} classes left" },
+    "bought": "Bought {date}",
+    "expired": "Expired {date}",
+    "expires": "Expires {date}",
+    "noExpiry": "No expiry",
+    "checkIn": "Check in",
+    "show": { "one": "Show {count} class used", "other": "Show {count} classes used" },
+    "hide": { "one": "Hide {count} class used", "other": "Hide {count} classes used" },
+    "class": "Class"
+  },
+  "checkin": {
+    "tryAgain": "Try again",
+    "scanned": "Scanned",
+    "show": "Show this at the front desk",
+    "confirming": "The front desk is confirming your check-in…",
+    "refreshes": "This code refreshes every minute. Screenshots won't work.",
+    "refreshesIn": "This code refreshes every minute · {seconds}s. Screenshots won't work.",
+    "expired": "This code expired before the check-in was confirmed.",
+    "newCode": "Show a new code",
+    "done": "You're checked in",
+    "left": { "one": "{count} class left on {pass}", "other": "{count} classes left on {pass}" },
+    "doneButton": "Done",
+    "errors": {
+      "no_active_pass": "You don't have a pass with classes left at this studio. Ask the front desk about a new one.",
+      "not_a_student": "This studio hasn't linked you as a student yet. Ask them to add you with your email.",
+      "too_many_codes": "Too many codes in a short time. Wait a few minutes and try again.",
+      "fallback": "We couldn't create your check-in code. Check your connection and try again."
+    }
+  },
+  "studios": {
+    "search": "Search studios",
+    "searchPlaceholder": "Studio name or location",
+    "loadError": "We couldn't load studios. Check your connection and try again.",
+    "noMatch": "No studios match “{search}”.",
+    "none": "No studios have a schedule yet."
+  },
+  "schedule": {
+    "loadError": "We couldn't load this schedule. Pull down to try again.",
+    "none": "This studio doesn't have a schedule posted right now.",
+    "prices": "Prices",
+    "classes": { "one": "{count} class", "other": "{count} classes" },
+    "classesPlus": "{count}+ classes",
+    "allLocations": "All locations",
+    "noClasses": "No classes at this location in this period.",
+    "level": "Level {level}",
+    "locations": { "one": "Location", "other": "Locations" }
+  },
+  "days": { "Monday": "Monday", "Tuesday": "Tuesday", "Wednesday": "Wednesday", "Thursday": "Thursday", "Friday": "Friday", "Saturday": "Saturday", "Sunday": "Sunday" }
+}

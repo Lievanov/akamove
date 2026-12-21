@@ -1,4 +1,5 @@
-// Fails when messages/en.json and messages/es.json don't have the same
+// Fails when messages/en.json and messages/es.json (and the mobile app's
+// mobile/src/i18n/en.json and es.json) don't have the same
 // keys, a message doesn't parse as ICU, or the Spanish text uses an
 // argument ({name}) or tag (<name>) the English one doesn't pass, so no
 // screen ships half-translated or broken (backlog 007). Spanish may leave
@@ -6,8 +7,10 @@
 import { readFileSync } from "node:fs";
 import { parse } from "@formatjs/icu-messageformat-parser";
 
-const load = (locale) =>
-  JSON.parse(readFileSync(new URL(`../messages/${locale}.json`, import.meta.url), "utf8"));
+import { readdirSync, statSync } from "node:fs";
+
+const load = (dir, locale) =>
+  JSON.parse(readFileSync(new URL(`../${dir}/${locale}.json`, import.meta.url), "utf8"));
 
 const flatten = (obj, prefix = "", out = {}) => {
   for (const [key, value] of Object.entries(obj)) {
@@ -40,24 +43,45 @@ const names = (locale, key, message) => {
   }
 };
 
-const en = flatten(load("en"));
-const es = flatten(load("es"));
-
-for (const key of Object.keys(en)) {
-  const allowed = names("en", key, en[key]);
-  if (!(key in es)) {
-    problems.push(`missing in es: ${key}`);
-    continue;
+function compare(dir, label) {
+  const en = flatten(load(dir, "en"));
+  const es = flatten(load(dir, "es"));
+  for (const key of Object.keys(en)) {
+    const allowed = names(`${label} en`, key, en[key]);
+    if (!(key in es)) {
+      problems.push(`${label}: missing in es: ${key}`);
+      continue;
+    }
+    const extra = [...names(`${label} es`, key, es[key])].filter((name) => !allowed.has(name));
+    if (extra.length) problems.push(`${label}: es uses arguments en doesn't pass: ${key} (${extra.join(", ")})`);
   }
-  const extra = [...names("es", key, es[key])].filter((name) => !allowed.has(name));
-  if (extra.length) problems.push(`es uses arguments en doesn't pass: ${key} (${extra.join(", ")})`);
+  for (const key of Object.keys(es)) {
+    if (!(key in en)) problems.push(`${label}: missing in en: ${key}`);
+  }
+  return en;
 }
-for (const key of Object.keys(es)) {
-  if (!(key in en)) problems.push(`missing in en: ${key}`);
+
+const web = compare("messages", "web");
+const mobile = compare("mobile/src/i18n", "mobile");
+
+// The mobile app's t("literal.key") calls must name a message (a plural
+// message is an object: its .one / .other count).
+const sources = (dir) =>
+  readdirSync(dir).flatMap((name) => {
+    const path = `${dir}/${name}`;
+    return statSync(path).isDirectory() ? sources(path) : /\.(js|jsx)$/.test(name) ? [path] : [];
+  });
+const mobileDir = new URL("../mobile/src", import.meta.url).pathname;
+for (const file of sources(mobileDir)) {
+  for (const [, key] of readFileSync(file, "utf8").matchAll(/\bt\(\s*"([\w.]+)"/g)) {
+    if (!(key in mobile) && !(`${key}.other` in mobile)) {
+      problems.push(`mobile: ${file.slice(mobileDir.length + 1)} uses a missing message: ${key}`);
+    }
+  }
 }
 
 if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`i18n: ${Object.keys(en).length} keys, en and es match.`);
+console.log(`i18n: ${Object.keys(web).length} web and ${Object.keys(mobile).length} mobile keys, en and es match.`);

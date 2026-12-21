@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { Link } from "expo-router";
 import { fetchStudios } from "../../lib/schedules";
-import { formatDateRange } from "../../lib/format";
+import { useI18n } from "../../i18n";
 import { colors, radius, space } from "../../lib/theme";
 import TextField from "../../components/TextField";
 import Notice from "../../components/Notice";
@@ -11,6 +11,7 @@ const SEARCH_DELAY_MS = 300;
 
 // Every studio with a current schedule — public, signed in or out.
 export default function Studios() {
+  const { t, format } = useI18n();
   const [search, setSearch] = useState("");
   const [studios, setStudios] = useState(null);
   const [error, setError] = useState(null);
@@ -26,7 +27,7 @@ export default function Studios() {
         })
         .catch((err) => {
           console.error("Error loading studios", err);
-          if (isActive) setError("We couldn't load studios. Check your connection and try again.");
+          if (isActive) setError("studios.loadError");
         });
     }, search ? SEARCH_DELAY_MS : 0);
     return () => {
@@ -45,22 +46,22 @@ export default function Studios() {
       ListHeaderComponent={
         <View style={{ gap: space.md }}>
           <TextField
-            label="Search studios"
-            placeholder="Studio name or location"
+            label={t("studios.search")}
+            placeholder={t("studios.searchPlaceholder")}
             value={search}
             onChangeText={setSearch}
             autoCorrect={false}
             returnKeyType="search"
             clearButtonMode="while-editing"
           />
-          {error ? <Notice>{error}</Notice> : null}
+          {error ? <Notice>{t(error)}</Notice> : null}
           {studios === null && !error ? <ActivityIndicator color={colors.pinkDeep} /> : null}
         </View>
       }
       ListEmptyComponent={
         studios !== null ? (
           <Text style={styles.empty}>
-            {search ? `No studios match “${search.trim()}”.` : "No studios have a schedule yet."}
+            {search ? t("studios.noMatch", { search: search.trim() }) : t("studios.none")}
           </Text>
         ) : null
       }
@@ -71,7 +72,7 @@ export default function Studios() {
             {item.locations?.length ? <Text style={styles.meta}>{item.locations.join(" · ")}</Text> : null}
             <Text style={styles.period}>
               {item.period_name ? `${item.period_name} · ` : ""}
-              {formatDateRange(item.period_start, item.period_end)}
+              {format.dateRange(item.period_start, item.period_end)}
             </Text>
           </Pressable>
         </Link>

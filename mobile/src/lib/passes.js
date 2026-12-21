@@ -11,12 +11,6 @@ export async function fetchMyPasses() {
   return data ?? [];
 }
 
-export const STATUS_LABELS = {
-  in_use: "In use",
-  queued: "Up next",
-  expired: "Expired",
-  used_up: "Used up",
-};
-
+// Labels: pass.status.<key> in i18n.
 export const statusKey = (pass) =>
   pass.status === "active" ? (pass.in_use ? "in_use" : "queued") : pass.status;
