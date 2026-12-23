@@ -52,11 +52,60 @@
 .rp-studio .mq-edge{fill:none;stroke:#0B1F18;stroke-width:.7px;stroke-linejoin:round}
 .rp-studio .mq-lit .mq-fill{fill:#EC4B3D}
 .rp-studio .mq-lit .mq-shade{fill:#C42A1E}
-.rp-studio .rp-phone{fill:#0B1F18;stroke:#EFE7DA;stroke-width:.6px;stroke-linejoin:round}
-.rp-studio .rp-ok{fill:none;stroke:#EFE7DA;stroke-width:1.6px;stroke-linecap:round;stroke-linejoin:round;vector-effect:none;opacity:0;transition:opacity .2s}
+.rp-studio .rp-phone{fill:#EFE7DA;stroke:#0B1F18;stroke-width:1px;stroke-linejoin:round}
+.rp-studio .rp-ok{fill:none;stroke:#EFE7DA;stroke-width:5px;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .2s}
 .rp-studio .rp-qr{transition:opacity .2s}
 .rp-studio svg[data-checkin] .rp-ok{opacity:1}
 .rp-studio svg[data-checkin] .rp-qr{opacity:0}
 .rp-studio svg[data-checkin] .rp-screen{fill:#0A2820}
 .rp-studio .rp-led{fill:#4C7A66;transition:fill .2s}
 .rp-studio svg[data-checkin] .rp-led{fill:#E8392B}
+/* where the person meets the floor */
+.rp-studio .rp-shadow{fill:url(#rp-shadow);stroke:none}
+/* salsa: stage light and bulbs */
+.rp-studio .rp-pool{fill:#EFE7DA;opacity:.1}
+.rp-studio .rp-bulb{fill:#EFE7DA;stroke:none}
+/* the edge of the next set as it spreads */
+.rp-studio .rp-wave{fill:none;stroke:#E8392B;stroke-width:3px;opacity:0}
+/* Each set has its own light, all from the brand's green and bone:
+   reception keeps the base green. */
+.rp-studio [data-set="salsa"]{
+  --anatomy-face:#0C2019;--anatomy-top:#122C23;
+  --anatomy-shade-0:#030A08;--anatomy-shade-1:#061310;--anatomy-shade-2:#081A14;--anatomy-shade-3:#0A1D17;
+  --anatomy-mid:#8FAB9C;--anatomy-lo:#3F6754;--anatomy-faint:#1D4033;
+}
+.rp-studio [data-set="yoga"]{
+  --anatomy-paper:#EFE7DA;--anatomy-face:#E3D8C5;--anatomy-top:#F3ECE1;
+  --anatomy-shade-0:#C9BCA5;--anatomy-shade-1:#D3C7B2;--anatomy-shade-2:#DDD2BF;--anatomy-shade-3:#E3D9C8;
+  --anatomy-hi:#0F372B;--anatomy-mid:#4C6A5B;--anatomy-lo:#93A396;--anatomy-faint:#D9CDB9;--anatomy-dot:#0F372B;
+}
+.rp-studio [data-set="pilates"]{
+  --anatomy-paper:#B9CCBE;--anatomy-face:#A6BDAD;--anatomy-top:#C6D6CA;
+  --anatomy-shade-0:#7F9C8B;--anatomy-shade-1:#8CA897;--anatomy-shade-2:#9AB4A4;--anatomy-shade-3:#A6BEAF;
+  --anatomy-hi:#0F372B;--anatomy-mid:#24513F;--anatomy-lo:#5F8370;--anatomy-faint:#ADC2B4;--anatomy-dot:#0F372B;
+}
+.rp-studio [data-set="weights"]{
+  --anatomy-face:#1D5443;--anatomy-top:#256350;
+  --anatomy-shade-0:#0B2C22;--anatomy-shade-1:#113A2D;--anatomy-shade-2:#154536;--anatomy-shade-3:#194D3D;
+  --anatomy-mid:#B5CBBE;--anatomy-lo:#5E8F79;--anatomy-faint:#347460;
+}
+.rp-studio [data-set="climbing"]{
+  --anatomy-paper:#E4D8C3;--anatomy-face:#DCCFB8;--anatomy-top:#E8DDCA;
+  --anatomy-shade-0:#B5A78C;--anatomy-shade-1:#C2B59B;--anatomy-shade-2:#CFC2AA;--anatomy-shade-3:#D8CBB5;
+  --anatomy-hi:#0F372B;--anatomy-mid:#4C6A5B;--anatomy-lo:#A89C84;--anatomy-faint:#CDBFA6;--anatomy-dot:#0F372B;
+}
+.rp-studio .rp-hold .pr-fill{fill:#9AB5A6}.rp-studio .rp-hold .pr-shade{fill:#7C9A8A}
+.rp-studio .rp-hold-on .pr-fill{fill:#0F372B}.rp-studio .rp-hold-on .pr-shade{fill:#0B1F18}
+.rp-studio .rp-ply{stroke:#4C6A5B;stroke-width:.6px;stroke-linejoin:round}
+.rp-studio .rp-ply-1{fill:#5D8B73}.rp-studio .rp-ply-2{fill:#3E6E58}.rp-studio .rp-ply-3{fill:#7FA691}
+.rp-studio .rp-chalk{fill:#FBF8F2}
+.rp-studio [data-set="pilates"] .rp-window{fill:#EFE7DA}
+/* the pass card */
+.rp-pass{position:absolute;min-width:12.75rem;left:1.5rem;top:-.25rem;z-index:1;border-radius:.75rem;background:#EFE7DA;padding:.75rem .875rem;box-shadow:0 8px 24px rgb(4 20 15/.35)}
+.rp-stamp{width:.625rem;height:.625rem;border-radius:9999px;border:1.5px solid #0F372B;transition:background-color .2s}
+.rp-stamp[data-used]{background:#E8392B;border-color:#C42A1E}
+.rp-stamp[data-new]{animation:rp-stamp .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes rp-stamp{from{transform:scale(2)}to{transform:scale(1)}}
+@media (max-width:639px){.rp-studio .iso-svg{margin-top:5rem}}
+@media (min-width:1024px){.rp-pass{left:-1rem;top:auto;bottom:5rem}}
+@media (prefers-reduced-motion:reduce){.rp-stamp{transition:none}.rp-stamp[data-new]{animation:none}}

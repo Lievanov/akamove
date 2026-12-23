@@ -40,6 +40,7 @@ test.beforeAll(async () => {
 
 test("staff scan the student's QR and check them in", async ({ page }) => {
   await page.goto("/dashboard/check-in");
+  await page.getByRole("button", { name: "Scan QR code" }).click();
   await expect(page.getByText("Rae Student")).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("Camera pass · 5 of 5 left")).toBeVisible();
   await page.getByRole("button", { name: "Check in Rae" }).click();

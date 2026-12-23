@@ -56,7 +56,7 @@ export const expiryFromValidity = (purchasedOn, validityDays) => {
   return date.toISOString().split("T")[0];
 };
 
-// --- Pass types (Settings → Punch passes) ------------------------------
+// --- Pass types (Punch passes → Pass types) ----------------------------
 
 export const getPassTypes = async ({ activeOnly = false } = {}) => {
   try {
@@ -336,7 +336,7 @@ export const getPassSales = async (from, to, search) => {
       .from("punch_pass")
       .select(
         `id, name, total_entries, price, payment_method, purchased_on, expires_on, created_at,
-        student_id, student:student_id(first_name, last_name),
+        online_order_id, student_id, student:student_id(first_name, last_name),
         entries:punch_pass_entry(id)`,
         { count: "exact" }
       )

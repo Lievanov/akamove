@@ -1,9 +1,8 @@
 import supabaseAdmin from "@/lib/supabase/admin";
-import { BillingError } from "@/lib/billing/route";
+import { BillingError, billingRoute } from "@/lib/billing/route";
 import { getTransaction, wompiSecret } from "@/lib/wompi/client";
 import { verifyRedirectSignature } from "@/lib/wompi/signature";
 import { acceptsTestPayments, applyPayment } from "@/lib/wompi/apply";
-import { wompiRoute } from "@/lib/wompi/route";
 
 export const runtime = "nodejs";
 
@@ -12,7 +11,7 @@ export const runtime = "nodejs";
 // late or lost one. The redirect's hash is checked, then the transaction
 // is confirmed with Wompi itself before anything is applied.
 // → { outcome: "applied" | "duplicate" | "pending" | ... }
-export const POST = wompiRoute("wompi-confirm", async ({ body, tenant }) => {
+export const POST = billingRoute("wompi-confirm", async ({ body, tenant }) => {
   const params = body.params ?? {};
   if (!verifyRedirectSignature(params, wompiSecret())) throw new BillingError(400, "invalidReturn");
 
@@ -34,4 +33,4 @@ export const POST = wompiRoute("wompi-confirm", async ({ body, tenant }) => {
     amount: tx.amount ?? Number(params.monto),
   });
   return { outcome };
-});
+}, { provider: "wompi" });

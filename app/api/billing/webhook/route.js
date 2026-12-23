@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 // (through syncSubscription → apply_stripe_subscription).
 //
 //   1. verify the signature against the raw body (bad → 400, not retried)
-//   2. skip events already processed (stripe_event.processed_at)
+//   2. skip events already processed (payment_event.processed_at)
 //   3. work out which subscription the event is about and re-sync it
 //      from the API — payloads are only used to find the id
 //   4. mark processed → 200; anything thrown → 500 and Stripe retries
@@ -117,35 +117,35 @@ export async function POST(request) {
 
   try {
     const { data: seen, error: seenError } = await supabaseAdmin
-      .from("stripe_event")
+      .from("payment_event")
       .select("processed_at")
-      .eq("id", event.id)
+      .match({ provider: "stripe", event_id: event.id })
       .maybeSingle();
     if (seenError) throw seenError;
     if (seen?.processed_at) return NextResponse.json({ received: true, duplicate: true });
 
     if (!seen) {
       const { error } = await supabaseAdmin
-        .from("stripe_event")
-        .upsert({ id: event.id, type: event.type }, { onConflict: "id", ignoreDuplicates: true });
+        .from("payment_event")
+        .upsert({ provider: "stripe", event_id: event.id, type: event.type }, { onConflict: "provider,event_id", ignoreDuplicates: true });
       if (error) throw error;
     }
 
     await handle(event);
 
     const { error: doneError } = await supabaseAdmin
-      .from("stripe_event")
+      .from("payment_event")
       .update({ processed_at: new Date().toISOString(), error: null })
-      .eq("id", event.id);
+      .match({ provider: "stripe", event_id: event.id });
     if (doneError) throw doneError;
 
     return NextResponse.json({ received: true });
   } catch (error) {
     console.error(`[billing] webhook ${event.type} ${event.id} failed`, error);
     await supabaseAdmin
-      .from("stripe_event")
+      .from("payment_event")
       .update({ error: String(error?.message ?? error).slice(0, 1000) })
-      .eq("id", event.id);
+      .match({ provider: "stripe", event_id: event.id });
     return NextResponse.json({ error: "Webhook handler failed" }, { status: 500 });
   }
 }

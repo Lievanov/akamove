@@ -14,6 +14,7 @@ import {
   nextPassToUse,
   passStatus,
 } from "@/api/punch_pass/punch_pass";
+import { classLabel } from "@/lib/classLabel";
 import { getAllClasses } from "@/api/class/class";
 import { getAllLocations } from "@/api/location/location";
 import { getTimezone } from "@/api/settings/settings";
@@ -311,7 +312,7 @@ function PunchPassesByStudent({ studentId, studentName, onChange }) {
                         </span>
                       </TableCell>
                       <TableCell>
-                        {entry.class ? `${entry.class.name} ${entry.class.level ?? ""}` : "—"}
+                        {entry.class ? classLabel(entry.class) : "—"}
                         {entry.location && (
                           <span className="block text-xs text-brand-dark/60">
                             {entry.location.name}

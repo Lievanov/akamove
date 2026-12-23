@@ -1,6 +1,7 @@
-import { previewChange } from "@/lib/billing/changes";
-import { billingRoute } from "@/lib/billing/route";
+import { providerRoute } from "@/lib/billing/providers";
 
-// What switching to body.plan / body.interval would do — for the
+export const runtime = "nodejs";
+
+// What switching to body.plan / body.interval would do, for the
 // confirm dialog before change-plan.
-export const POST = billingRoute("preview", ({ body, billing }) => previewChange(billing, body));
+export const POST = providerRoute("preview", "preview");

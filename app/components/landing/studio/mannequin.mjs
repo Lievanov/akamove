@@ -26,6 +26,9 @@ export const BUILDS = {
   b: { hipW: 6, shoulderW: 8.4, thigh: 22.5, shin: 21.5, torso: 25.5, neck: 4.2, head: 5.9, upper: 14.5, fore: 13, limb: 2.6, chest: 6.8, waist: 5.2, pelvis: 6.8 },
 };
 
+// Ankle to the ball of the foot.
+export const FOOT = 6.5;
+
 // Two-bone IK: the middle joint for a root, a target and a pole direction.
 export function solve(root, target, l1, l2, pole) {
   let d = sub(target, root);
@@ -39,38 +42,59 @@ export function solve(root, target, l1, l2, pole) {
   return [mid, end];
 }
 
-// A pose: pelvis centre, body axes (up U, forward F; L = U × F is the
-// figure's left), a chest tilt, and hand/foot targets with poles.
-// Returns the joints and the bones to draw.
-export function skeleton(build, pose) {
+// The body's frame for a pose: hips and ribcage turn and tilt on their own
+// (hipTurn, hipTilt, chestTurn, chestTilt, in radians; a positive tilt lifts
+// the figure's left side), joined by a waist. `breath` lifts the shoulders.
+export function frameOf(build, pose) {
   const B = BUILDS[build];
   const U = norm(pose.up);
   const F = norm(sub(pose.forward, mul(U, dot(pose.forward, U))));
   const L = cross(U, F);
   const chestUp = pose.chestUp ? norm(pose.chestUp) : U;
+  const chestSide = norm(sub(L, mul(chestUp, dot(L, chestUp))));
+  const hipL = rotate(rotate(L, F, pose.hipTilt ?? 0), U, pose.hipTurn ?? 0);
+  const chestL = rotate(rotate(chestSide, F, pose.chestTilt ?? 0), chestUp, pose.chestTurn ?? 0);
   const P = pose.pelvis;
-  const neck = add(P, mul(chestUp, B.torso));
+  const waist = add(P, mul(norm(add(U, chestUp)), B.torso * 0.42));
+  const neck = add(waist, mul(chestUp, B.torso * 0.58));
+  const shoulder = add(neck, mul(chestUp, -3.2 + 0.7 * (pose.breath ?? 0)));
+  const hip = add(P, mul(U, -2.4));
+  return {
+    U, F, L, P, chestUp, waist, neck,
+    sL: add(shoulder, mul(chestL, B.shoulderW)),
+    sR: add(shoulder, mul(chestL, -B.shoulderW)),
+    hL: add(hip, mul(hipL, B.hipW)),
+    hR: add(hip, mul(hipL, -B.hipW)),
+  };
+}
+
+// A pose: pelvis centre, body axes (up U, forward F; L = U × F is the
+// figure's left), a chest tilt, and hand/foot targets with poles.
+// Returns the joints and the bones to draw.
+export function skeleton(build, pose) {
+  const B = BUILDS[build];
+  const { U, F, P, chestUp, waist, neck, sL, sR, hL, hR } = frameOf(build, pose);
+  const breath = pose.breath ?? 0;
   const headUp = pose.headUp ? norm(pose.headUp) : chestUp;
   const head = add(neck, mul(headUp, B.neck + B.head * 0.9));
-  const sL = add(add(neck, mul(chestUp, -3.2)), mul(L, B.shoulderW));
-  const sR = add(add(neck, mul(chestUp, -3.2)), mul(L, -B.shoulderW));
-  const hL = add(add(P, mul(U, -2.4)), mul(L, B.hipW));
-  const hR = add(add(P, mul(U, -2.4)), mul(L, -B.hipW));
   const elbowPole = (side) => pose.elbowPole?.[side] ?? add(mul(F, -0.4), mul(U, -1));
   const kneePole = (side) => pose.kneePole?.[side] ?? F;
   const [eL, wL] = solve(sL, pose.hands.l, B.upper, B.fore, elbowPole("l"));
   const [eR, wR] = solve(sR, pose.hands.r, B.upper, B.fore, elbowPole("r"));
   const [kL, aL] = solve(hL, pose.feet.l, B.thigh, B.shin, kneePole("l"));
   const [kR, aR] = solve(hR, pose.feet.r, B.thigh, B.shin, kneePole("r"));
-  const toe = (ankle, side) => add(ankle, mul(norm(pose.toes?.[side] ?? F), 6.5));
+  const toe = (ankle, side) => add(ankle, mul(norm(pose.toes?.[side] ?? F), FOOT));
+  const tL = toe(aL, "l");
+  const tR = toe(aR, "r");
   const handTip = (wrist, elbow) => add(wrist, mul(norm(sub(wrist, elbow)), 3.6));
   const r = B.limb;
   const bones = [
-    ["torso", P, neck, B.waist, B.chest],
+    ["belly", P, waist, B.waist * 0.86, B.waist * 0.84],
+    ["ribs", add(waist, mul(chestUp, 3)), add(neck, mul(chestUp, -5)), B.waist * 0.95, B.chest + 0.3 * breath],
     ["pelvis", hL, hR, B.pelvis * 0.78, B.pelvis * 0.78],
     ["shoulders", sL, sR, r * 1.2, r * 1.2],
     ["neck", neck, add(neck, mul(headUp, B.neck)), r * 0.8, r * 0.8],
-    ["head", add(neck, mul(headUp, B.neck + B.head * 0.55)), add(neck, mul(headUp, B.neck + B.head * 1.45)), B.head * 0.95, B.head * 0.8],
+    ["head", add(neck, mul(headUp, B.neck + B.head * 0.55)), add(neck, mul(headUp, B.neck + B.head * 1.45)), B.head * 0.8, B.head * 0.95],
     ["upperL", sL, eL, r * 1.05, r * 0.85],
     ["upperR", sR, eR, r * 1.05, r * 0.85],
     ["foreL", eL, wL, r * 0.85, r * 0.62],
@@ -81,14 +105,14 @@ export function skeleton(build, pose) {
     ["thighR", hR, kR, r * 1.45, r * 1.05],
     ["shinL", kL, aL, r * 1.05, r * 0.72],
     ["shinR", kR, aR, r * 1.05, r * 0.72],
-    ["footL", aL, toe(aL, "l"), r * 0.85, r * 0.7],
-    ["footR", aR, toe(aR, "r"), r * 0.85, r * 0.7],
+    ["footL", aL, tL, r * 0.85, r * 0.7],
+    ["footR", aR, tR, r * 0.85, r * 0.7],
   ];
   const balls = [
     [sL, r * 1.25], [sR, r * 1.25], [eL, r * 0.95], [eR, r * 0.95], [wL, r * 0.7], [wR, r * 0.7],
-    [hL, r * 1.4], [hR, r * 1.4], [kL, r * 1.15], [kR, r * 1.15], [aL, r * 0.8], [aR, r * 0.8], [P, B.waist * 0.95],
+    [hL, r * 1.4], [hR, r * 1.4], [kL, r * 1.15], [kR, r * 1.15], [aL, r * 0.8], [aR, r * 0.8],
   ];
-  return { bones, balls, head, neck, joints: { sL, sR, eL, eR, wL, wR, hL, hR, kL, kR, aL, aR, neck, head, P } };
+  return { bones, balls, head, neck, joints: { sL, sR, eL, eR, wL, wR, hL, hR, kL, kR, aL, aR, tL, tR, neck, head, P } };
 }
 
 const f1 = (v) => Math.round(v * 10) / 10;
@@ -158,13 +182,13 @@ function halfDisc(C, R) {
   return "M" + pts.map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L") + "Z";
 }
 
-// Drawable items for a skeleton: [{ depth, svg }]. `lit` paints it coral.
+// Drawable items for a skeleton: [{ depth, svg }]. `lit` paints it vermilion.
 export function mannequinItems(sk, P, { lit = false, bias = 0 } = {}) {
   const cls = lit ? "mq mq-lit" : "mq";
   const items = [];
   for (const [name, a, b, ra, rb] of sk.bones) {
     const { fill, shade } = capsule(a, b, ra, rb, P);
-    const extra = name === "head" ? 0.6 : name === "torso" ? -1.5 : name === "pelvis" ? -1 : 0;
+    const extra = name === "head" ? 0.6 : name === "ribs" ? -1.5 : name === "belly" ? -2 : name === "pelvis" ? -1 : 0;
     items.push({
       depth: depthOf(mix(a, b, 0.5), P) + extra + bias,
       svg: `<g class="${cls}"><path class="mq-fill" d="${fill}"/><path class="mq-shade" d="${shade}"/><path class="mq-edge" d="${fill}"/></g>`,

@@ -84,17 +84,6 @@ export const updateLocation = async ({ id, name, address, phone, capacity, is_ac
   }
 };
 
-export const deleteLocation = async (id) => {
-  try {
-    const { error } = await supabase.from("location").delete().eq("id", id);
-    if (error) throw error;
-    return true;
-  } catch (error) {
-    console.error("Error deleting location in database", JSON.stringify(error));
-    return false;
-  }
-};
-
 export const getAllLocations = async () => {
   try {
     const { data, error } = await supabase

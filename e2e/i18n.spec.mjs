@@ -8,7 +8,7 @@ import { adminClient, makeStudent, makeStudio, makeUser } from "./helpers.mjs";
 // Each test walks several dashboard pages, each compiled on first visit.
 test.describe.configure({ timeout: 60_000 });
 
-const PORT = 3100;
+const PORT = process.env.E2E_PORT ?? 3100;
 const SV = `http://sv.localhost:${PORT}`;
 
 const loginInSpanish = async (page, email) => {
@@ -138,6 +138,7 @@ test("payment methods follow the studio's country, in any language", async ({ pa
   await english.getByLabel("Payment method").click();
   await expect(english.getByRole("option", { name: "Bank Transfer" })).toBeVisible();
   await expect(english.getByRole("option", { name: "Wompi" })).toBeVisible();
+  await expect(english.getByRole("option", { name: "N1co" })).toBeVisible();
   await expect(english.getByRole("option", { name: "Venmo" })).toHaveCount(0);
   await context.close();
 });
@@ -149,7 +150,7 @@ test("payments, events and private lessons are in Spanish", async ({ page }) => 
   await page.goto(`${SV}/dashboard/payments`);
   await expect(page.getByRole("heading", { name: "Pagos", exact: true })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Inscripciones" })).toBeVisible();
-  await page.getByRole("tab", { name: "Pases de clases" }).click();
+  await page.getByRole("link", { name: "Pases de clases" }).click();
   await expect(page.getByPlaceholder("Busca por nombre del estudiante, teléfono o pase")).toBeVisible();
 
   await page.goto(`${SV}/dashboard/students`);
@@ -179,6 +180,8 @@ test("check-in and settings are in Spanish", async ({ page, request }) => {
 
   await page.goto(`${SV}/dashboard/check-in`);
   await expect(page.getByRole("heading", { name: "Check-in" })).toBeVisible();
+  await expect(page.getByLabel("Busca un estudiante")).toBeVisible();
+  await page.getByRole("button", { name: "Escanear código QR" }).click();
   await expect(page.getByText(/apunta la cámara al código QR/)).toBeVisible();
 
   await page.goto(`${SV}/dashboard/settings`);
@@ -187,12 +190,13 @@ test("check-in and settings are in Spanish", async ({ page, request }) => {
   await expect(page.getByRole("heading", { name: "Membresía por clase privada" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Guardar configuración" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Pases de clases" }).click();
-  await expect(page.getByRole("heading", { name: "Tipos de pase de clases" })).toBeVisible();
-
   await page.getByRole("link", { name: "Membresía" }).click();
   await expect(page.getByRole("heading", { name: "Tu plan" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Planes" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Pases de clases" }).click();
+  await page.getByRole("link", { name: "Tipos de pase" }).click();
+  await expect(page.getByRole("heading", { name: "Tipos de pase de clases" })).toBeVisible();
 
   await page.goto(`${SV}/dashboard/settings/team`);
   await expect(page.getByRole("heading", { name: "Invita a alguien de tu equipo" })).toBeVisible();
@@ -200,4 +204,36 @@ test("check-in and settings are in Spanish", async ({ page, request }) => {
   // Billing routes answer in the domain's language.
   const res = await request.post(`${SV}/api/billing/portal`, { data: {} });
   expect(await res.json()).toEqual({ error: "Necesitas iniciar sesión para administrar la facturación." });
+});
+
+// Methods are stored in English; the search box takes the label shown.
+test("the payments search finds a method by its Spanish name", async ({ page }) => {
+  const user = await makeUser("sv-search");
+  const tenantId = await makeStudio("Busqueda SV", { market: "sv" });
+  await adminClient().from("user_tenant").insert({ user_id: user.id, tenant_id: tenantId, role: "admin" });
+  const { data: period } = await adminClient()
+    .from("period")
+    .insert({ tenant_id: tenantId, name: "Mes", start_date: "2026-12-01", end_date: "2026-12-31", prices: [20] })
+    .select("id")
+    .single();
+  for (const [name, payment_method] of [["Caja", "Cash"], ["Enlace", "N1co"]]) {
+    const student_id = await makeStudent(tenantId, `${payment_method}-${user.email}`, name);
+    const { error } = await adminClient()
+      .from("payment")
+      .insert({ tenant_id: tenantId, student_id, period_id: period.id, classes: [], payment_amount: 20, payment_method });
+    expect(error).toBeNull();
+  }
+  await loginInSpanish(page, user.email);
+  await expect(page).toHaveURL(/\/dashboard/, { timeout: 20_000 });
+  await page.goto(`${SV}/dashboard/payments`);
+  await expect(page.getByRole("link", { name: /^Enlace/ })).toBeVisible();
+  await page.getByPlaceholder("Busca por nombre, teléfono o método de pago").fill("efectivo");
+  await expect(page.getByRole("link", { name: /^Enlace/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /^Caja/ })).toBeVisible();
+
+  // Automatic period names are shown the way they'll be written.
+  await page.goto(`${SV}/dashboard/settings`);
+  await page.getByLabel("Crear automáticamente el período del próximo mes").click();
+  await page.getByLabel("Nombrarlo así").click();
+  await expect(page.getByRole("option", { name: "Noviembre 2026" })).toBeVisible();
 });

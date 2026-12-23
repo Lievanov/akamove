@@ -28,7 +28,10 @@ This is an alternative to paying for a full period of classes.
 Done 2026-10-13: migration 019 run in Supabase (`api/db/migrations/README.md`, Phase 12) and the
 flow checked by hand (sell a pass, punch, correct and undo a punch, extend an expired pass, see
 the sale under Periods → report → Punch Passes). Student-facing follow-ups (balance in the app,
-QR check-in) live in 003.
+QR check-in) live in 015 (the native app, 003 until 2026-12-22) and 013 (the website).
+
+Moved 2026-12-21: pass types (was Settings → Punch passes) and pass sales (was Payments → Punch
+passes) now share one sidebar section, `/dashboard/punch-passes`.
 
 ## Decisions (2026-10-12)
 - **Expiry:** optional. Each pass type can set a validity in days, which pre-fills the pass's

@@ -7,6 +7,7 @@ export const getStudents = async (startPage, endPage, searchTerm) => {
     let { data, error } = await supabase
       .from("all_students_by_last_payments_view")
       .select("*")
+      .eq("tenant_id", getActiveTenantId())
       .range(startPage, endPage)
       .or(ilikeAny(["full_name", "phone"], searchTerm));
 
@@ -30,26 +31,31 @@ export const getStudentCount = async () => {
   }
 };
 
-export const getStudentCountFiltered = async (searchTerm) => {
+// Students who paid for a class in the latest period, each counted once.
+export const getActiveStudentCount = async () => {
   try {
-    let { count, error } = await supabase
+    const { count, error } = await supabase
       .from("all_students_by_last_payments_view")
       .select("id", { count: "exact", head: true })
-      .or(ilikeAny(["full_name", "phone"], searchTerm));
+      .eq("tenant_id", getActiveTenantId())
+      .neq("class_ids", "{}");
     if (error) throw error;
     return count;
   } catch (error) {
-    console.error("Error retrieving student count from database");
+    console.error("Error retrieving active student count from database");
   }
 };
 
-export const getStudentByStatusCount = async (is_active) => {
+// notEnrolled: only students with no classes in the latest period.
+export const getStudentCountFiltered = async (searchTerm, { notEnrolled = false } = {}) => {
   try {
-    let { count, error } = await supabase
-      .from("student")
+    let query = supabase
+      .from("all_students_by_last_payments_view")
       .select("id", { count: "exact", head: true })
-      .eq("is_active", is_active)
-      .eq("tenant_id", getActiveTenantId());
+      .eq("tenant_id", getActiveTenantId())
+      .or(ilikeAny(["full_name", "phone"], searchTerm));
+    if (notEnrolled) query = query.eq("class_ids", "{}");
+    const { count, error } = await query;
     if (error) throw error;
     return count;
   } catch (error) {
@@ -79,7 +85,6 @@ export const createStudent = async ({
   phone,
   notes,
   is_active,
-  classes,
   credit,
 }) => {
   try {
@@ -94,8 +99,7 @@ export const createStudent = async ({
           phone,
           notes,
           is_active,
-          classes,
-          credit,
+                  credit,
           tenant_id: getActiveTenantId(),
         },
       ])
@@ -117,7 +121,6 @@ export const updateStudent = async ({
   phone,
   notes,
   is_active,
-  classes,
   credit,
 }) => {
   try {
@@ -131,8 +134,7 @@ export const updateStudent = async ({
         phone,
         notes,
         is_active,
-        classes,
-        credit,
+              credit,
       })
       .eq("id", id)
       .select();
@@ -178,14 +180,18 @@ export const updateStudentNotes = async (studentId, notes) => {
 export const getStudentsBylastPayment = async (
   startPage,
   endPage,
-  searchTerm
+  searchTerm,
+  { notEnrolled = false } = {}
 ) => {
   try {
-    const { data, error } = await supabase
+    let query = supabase
       .from("all_students_by_last_payments_view")
       .select("*")
+      .eq("tenant_id", getActiveTenantId())
       .range(startPage, endPage)
       .or(ilikeAny(["full_name", "phone"], searchTerm));
+    if (notEnrolled) query = query.eq("class_ids", "{}");
+    const { data, error } = await query;
     if (error) throw error;
     return data;
   } catch (error) {

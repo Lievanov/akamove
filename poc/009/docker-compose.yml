@@ -1,0 +1,11 @@
+name: ritmopass-poc-009
+services:
+  db:
+    build: ./db
+    environment: { POSTGRES_USER: cloudsqladmin, POSTGRES_PASSWORD: poc, POSTGRES_DB: ritmopass }
+    command: postgres -c shared_preload_libraries=pg_cron,pg_stat_statements -c cron.database_name=ritmopass -c cron.use_background_workers=on
+    ports: ["127.0.0.1:55432:5432"]
+    healthcheck: { test: ["CMD-SHELL", "psql -h 127.0.0.1 -U cloudsqladmin -d ritmopass -c 'select 1'"], interval: 2s, retries: 30 }
+  mail:
+    image: axllent/mailpit:v1.22.3
+    ports: ["127.0.0.1:58025:8025", "127.0.0.1:58026:1025"]

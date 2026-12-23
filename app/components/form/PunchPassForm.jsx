@@ -1,10 +1,12 @@
 "use client";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import moment from "moment";
 import { Button } from "@/app/components/ui/Button";
 import { BackButton } from "@/app/components/ui/BackButton";
+import { Alert } from "@/app/components/ui/Alert";
 import TextInput from "@/app/components/ui/TextInput";
 import { Select } from "@/app/components/ui/Select";
 import { DatePicker } from "@/app/components/ui/DatePicker";
@@ -15,10 +17,13 @@ import {
   DialogActions,
 } from "@/app/components/ui/Dialog";
 import { sellPass, updatePass, expiryFromValidity } from "@/api/punch_pass/punch_pass";
+import { useActiveTenant } from "@/app/context/TenantContext";
+import { canAccess } from "@/app/dashboard/access";
 import { useFormat } from "../utils/useFormat";
 import { usePaymentMethods } from "../utils/usePaymentMethods";
 
 const CUSTOM_TYPE = "custom";
+const TYPES_PATH = "/dashboard/punch-passes/types";
 
 const toDate = (isoDate) => (isoDate ? moment(isoDate, "YYYY-MM-DD").toDate() : null);
 const toIsoDate = (date) => (date ? moment(date).format("YYYY-MM-DD") : null);
@@ -41,6 +46,7 @@ const PunchPassForm = ({
   const tc = useTranslations("common");
   const { formatMoney } = useFormat();
   const { options: paymentMethodOptions } = usePaymentMethods(pass?.payment_method);
+  const { activeTenant } = useActiveTenant();
   const isEdit = !!pass;
   const offeredTypes = passTypes.filter((type) => type.is_active);
 
@@ -158,6 +164,19 @@ const PunchPassForm = ({
 
   const form = (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      {!isEdit && offeredTypes.length === 0 && (
+        <Alert severity="info" className="border-brand-dark/15 bg-brand-bone/50">
+          {canAccess(TYPES_PATH, activeTenant?.role)
+            ? t.rich("noTypesAdmin", {
+                link: (chunks) => (
+                  <Link href={TYPES_PATH} className="font-semibold underline">
+                    {chunks}
+                  </Link>
+                ),
+              })
+            : t("noTypesStaff")}
+        </Alert>
+      )}
       {!isEdit && (
         <Select
           label={t("pass")}

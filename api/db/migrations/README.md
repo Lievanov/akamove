@@ -16,7 +16,7 @@ where present, checked) before the next starts.
 new tables, new nullable columns, new policies added *alongside* the
 existing ones. Postgres OR's together all applicable permissive RLS
 policies for a given command, so as long as the old `USING (true)` /
-admin-only policies from `api/db_export.sql` are still in place, the
+admin-only policies are still in place, the
 app's actual behavior is unchanged after running 001–004. The new
 tenant-scoped policies only start actually enforcing isolation once the
 old ones are dropped, at the Phase 5 cutover (008).
@@ -133,14 +133,9 @@ The setup checklist's "dismissed" flag needs no migration — it's the `onboardi
   block matches its `expect` comment.
 - Log in to the dashboard and confirm behavior matches what's expected
   for that phase.
-- Re-export the schema (`pg_dump --schema=public --schema-only ...` or
-  the Supabase dashboard's schema export) into `api/db_export.sql` so it
-  reflects the current state for future reference.
 
 ## Not yet done (deliberately deferred)
 
-- `payment` / `user_credit_balances` RLS cutover + `NOT NULL` — see
-  above, blocked on the two unreviewed credit RPCs.
 - `deletion_requests` — excluded from `tenant_id` entirely; it has no
   RLS policies (service-role access only) and isn't studio data.
 
@@ -159,7 +154,7 @@ The setup checklist's "dismissed" flag needs no migration — it's the `onboardi
 - [ ] Cancel → survey (answer once, skip once) → "Cancels on {date}" → Resume.
 - [ ] Update card → Portal opens on the card screen; back in the app the new last 4 digits show.
 - [ ] Invoices & billing details → Portal has no cancel or plan-change options.
-- [ ] `stripe trigger invoice.payment_failed` style checks: in the Stripe Dashboard, `stripe_event` rows get `processed_at`; resending an event from the Dashboard is skipped as a duplicate.
+- [ ] `stripe trigger invoice.payment_failed` style checks: in the Stripe Dashboard, `payment_event` rows (`stripe_event` before 030) get `processed_at`; resending an event from the Dashboard is skipped as a duplicate.
 
 ## Phase 19 — Wompi billing (El Salvador)
 
@@ -168,3 +163,16 @@ The setup checklist's "dismissed" flag needs no migration — it's the `onboardi
 ## Phase 20 — language per person
 
 28. `028_profile_locale.sql` — backlog 008. `profiles.locale` (`'en'` | `'es'`, null = never chosen; the page then follows the domain), added to the profile UPDATE column grant. Set from onboarding's language step, Settings (admins) and the sidebar (staff); the app mirrors it in the `NEXT_LOCALE` cookie. No data changes. Covered by `e2e/language.spec.mjs`. Local/test copy: `supabase/migrations/20261221000000_profile_locale.sql`.
+
+## Phase 21 — events: admins manage, everyone sees
+
+29. `029_events_admin_and_public.sql` — inserting, updating and deleting `events` is admin-only (was any studio member); staff still read events and record `event_payment` rows. `public_studio_schedule()` (024) also returns `events`: the next 20 from today in the studio's timezone (name, date, advance and day-of price), for the mobile app. No data changes. Covered by `e2e/events.spec.mjs`. Local/test copy: `supabase/migrations/20261221000001_events_admin_and_public.sql`.
+
+## Phase 22 — El Salvador: the rest of the market, and students paying online
+
+30. `030_sv_market.sql` — backlog 007, phases 2–4 and 6. sv studios start in `America/El_Salvador` (trigger on `tenant`; existing sv studios without a timezone get it too); `auto_period_name()` takes the country, so theirs are named in Spanish ("Noviembre 2026"). `set_studio_plan()` is now the only writer of `tenant.plan` for paying studios, shared by the Stripe and Wompi functions. `stripe_event` becomes `payment_event`, keyed on `(provider, event_id)`: **run it together with the deploy that contains it**, since the old webhook code writes to the old table (Stripe retries what fails in between). `billing_details` (who a studio's invoices are made out to; admins), copied onto each `wompi_payment` with `dte_number` / `dte_issued_at`. `email_log` keeps an email from being sent twice (service role only). Covered by `e2e/wompi-billing.spec.mjs` and `e2e/member-payments.spec.mjs`. Local/test copy: `supabase/migrations/20261222000000_sv_market.sql`.
+31. `031_member_payments.sql` — backlog 007 phase 5 and 012. `payment_account`: a studio's own Wompi or N1co account, service role only, keys encrypted by the app before they get here. `student_order` (one payment link) and `student_order_payment` (each payment the provider confirmed, with `issue` when it has to be refunded): members read theirs, only the service role writes. `apply_student_payment()` records the sale once. Memberships: `membership_type` (admins), `student_membership`, `membership_payment`, written through `record_membership_payment`, `set_membership_cancelled` and `undo_membership_payment`. `online_order_id` on `payment`, `punch_pass` and `event_payment` marks what was paid online; clients can't set it. No data changes. Needs 030. Covered by `e2e/member-payments.spec.mjs`. Local/test copy: `supabase/migrations/20261222000001_member_payments.sql`. Env: `PAYMENT_KEYS_SECRET`.
+
+## Phase 23 — schema review
+
+32. `032_schema_review.sql` — backlog 009. **Run it together with the deploy that contains it**: the app filters the views by `tenant_id`, which they return only from here on. Fixes: views no longer mix the studios of someone who belongs to several, and "latest period" is each studio's own; `student.credit` is `numeric(10,2)`; deleting a `tenant` deletes its data (service role only). `remove_class()` archives a class with history (`class.archived_at`) and takes it off schedules that haven't ended; a trigger blocks deleting one directly. `payment_method` on `event_payment` and `private_lessons` (null on older rows). Member policies use `my_studios()`, once per query; indexes on `payment` by studio and date, period and student. **Drops, with any data in them:** `user_credit_balances`, `payment.notes`, `payment.is_credit`, `student.classes`, `period.classes`, `period.is_current`, and three unused views. Classes whose type no longer exists get no type (`class.class_type` is now a foreign key). Needs 031. Covered by `e2e/schema-review.spec.mjs`. Local/test copy: `supabase/migrations/20261223000000_schema_review.sql`.

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Wordmark } from "@/app/components/brand/Wordmark";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Menu, X } from "lucide-react";
@@ -51,9 +52,9 @@ function ResponsiveAppBar() {
     <header className="sticky top-0 z-40 border-b border-brand-dark/10 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/75">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <div className="flex items-center gap-6">
-          <a href="/" rel="home" className="rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion">
+          <Link href="/" rel="home" className="rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion">
             <Wordmark size="lg" />
-          </a>
+          </Link>
           <nav className="hidden md:flex md:items-center md:gap-1">
             {navLinks.map((link) => (
               <a

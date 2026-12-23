@@ -164,20 +164,3 @@ export const acceptPendingInvites = async () => {
     return [];
   }
 };
-
-export const getUserRoleForTenant = async (userId, tenantId) => {
-  if (!userId || !tenantId) return null;
-  try {
-    const { data, error } = await supabase
-      .from("user_tenant")
-      .select("role")
-      .eq("user_id", userId)
-      .eq("tenant_id", tenantId)
-      .single();
-    if (error) throw error;
-    return data?.role ?? null;
-  } catch (error) {
-    console.error("Error retrieving user role for tenant", error);
-    return null;
-  }
-};

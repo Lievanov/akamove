@@ -1,5 +1,7 @@
 "use client";
 
+import { getTimezone } from "@/api/settings/settings";
+import { getTodayInTimezone } from "@/app/components/utils/utils";
 import { useTranslations } from "next-intl";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -37,11 +39,12 @@ function EventPayment() {
 
   const onSubmit = async (data) => {
     setIsSubmitting(true);
-    const today = new Date().toISOString().split("T")[0];
+    const today = getTodayInTimezone(await getTimezone());
     const result = await createEventPayment({
       event_id: data.event_id || event.id,
       payment_date: today,
       payment_amount: parseFloat(data.payment_amount),
+      payment_method: data.payment_method,
       client_name: data.client_name || "Unknown",
     });
 

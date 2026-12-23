@@ -30,8 +30,8 @@ const STATUS_TONE = { active: "success", used_up: "neutral", expired: "danger" }
 
 const fetchPassSales = ({ from, to, search }) => getPassSales(from, to, search);
 
-// Payments → Punch passes: every pass sold. A pass sale isn't a `payment`
-// row, so it's listed here rather than with class and event payments.
+// Punch passes → Sold: every pass sold. A pass sale isn't a `payment` row,
+// so it's listed here rather than with class and event payments.
 function PunchPassSales() {
   const t = useTranslations("payments.passSales");
   const tPay = useTranslations("payments");
@@ -110,7 +110,12 @@ function PunchPassSales() {
                 <TableCell className="hidden tabular-nums md:table-cell">
                   {pass.entries?.length ?? 0} / {pass.total_entries}
                 </TableCell>
-                <TableCell className="hidden md:table-cell">{methodLabel(pass.payment_method) ?? "—"}</TableCell>
+                <TableCell className="hidden md:table-cell">
+                  {methodLabel(pass.payment_method) ?? "—"}
+                  {pass.online_order_id && (
+                    <Chip label={tPay("online")} tone="success" className="ml-2 px-2 py-0.5" />
+                  )}
+                </TableCell>
                 <TableCell className="whitespace-nowrap text-right font-medium">
                   {formatMoney(pass.price)}
                 </TableCell>

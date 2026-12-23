@@ -6,6 +6,7 @@ import { Pencil, UserRound } from "lucide-react";
 import { getInstructors, getInstructorCount } from "@/api/instructor/instructor";
 import Loading from "@/app/components/Loading";
 import { Toast } from "@/app/components/ui/Toast";
+import SettingsTabs from "@/app/components/membership/SettingsTabs";
 import { PageHeader } from "@/app/components/ui/PageHeader";
 import { buttonVariants } from "@/app/components/ui/Button";
 import { iconButtonClass } from "@/app/components/ui/IconButton";
@@ -47,6 +48,7 @@ function Instructors() {
   return (
     <>
       <PageHeader title={t("title")} actions={addInstructorButton} />
+      <SettingsTabs />
       <div className="mx-auto mb-8 max-w-5xl px-4 pt-6">
         {alert.text && (
           <Toast

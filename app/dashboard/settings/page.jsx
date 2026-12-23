@@ -19,7 +19,8 @@ import {
   DEFAULT_PERIOD_AUTO_CREATE,
   PERIOD_AUTO_CREATE_PLANS,
   PERIOD_AUTO_CREATE_DAY_OPTIONS,
-  PERIOD_NAME_FORMAT_OPTIONS,
+  PERIOD_NAME_FORMATS,
+  periodNameExample,
 } from "@/api/settings/settings";
 import { useTimezoneOptions } from "@/app/components/utils/useTimezoneOptions";
 import Loading from "@/app/components/Loading";
@@ -210,7 +211,10 @@ function Settings() {
                   label={t("autoCreate.nameFormat")}
                   value={autoCreate.name_format}
                   onChange={(v) => updateAutoCreate("name_format", v)}
-                  options={PERIOD_NAME_FORMAT_OPTIONS}
+                  options={PERIOD_NAME_FORMATS.map((value) => ({
+                    value,
+                    label: periodNameExample(value, activeTenant?.market),
+                  }))}
                 />
                 <p className="text-xs text-brand-dark/50 sm:col-span-2">
                   {t("autoCreate.hint", { day: autoCreate.day })}

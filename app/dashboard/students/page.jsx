@@ -1,12 +1,15 @@
 "use client";
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Pencil, Users } from "lucide-react";
+import { Pencil, Users, X } from "lucide-react";
 import {
   getStudentsBylastPayment,
   getStudentCountFiltered,
 } from "@/api/student/students";
+import StudentTabs from "@/app/components/StudentTabs";
+import { paymentHref } from "@/lib/returnTo";
 import Loading from "@/app/components/Loading";
 import { Toast } from "@/app/components/ui/Toast";
 import { PageHeader } from "@/app/components/ui/PageHeader";
@@ -29,10 +32,10 @@ import { useServerTable } from "@/app/components/utils/useServerTable";
 import { useFlashAlert } from "@/app/components/utils/useFlashAlert";
 import { ServerTableCard, rowLinkClass } from "@/app/components/ui/ServerTableCard";
 
-const fetchStudents = async ({ from, to, search }) => {
+const fetchStudents = async ({ from, to, search, notEnrolled }) => {
   const [rows, count] = await Promise.all([
-    getStudentsBylastPayment(from, to, search),
-    getStudentCountFiltered(search),
+    getStudentsBylastPayment(from, to, search, { notEnrolled }),
+    getStudentCountFiltered(search, { notEnrolled }),
   ]);
   return { rows, count };
 };
@@ -71,7 +74,15 @@ function Students() {
   const t = useTranslations("students");
   const { formatPhone } = useFormat();
   const [alert, setAlert] = useFlashAlert();
-  const table = useServerTable({ fetchPage: fetchStudents });
+  // ?enrolled=no: only students without classes in the latest period, i.e.
+  // the "Non-active" count on Today.
+  const notEnrolled = useSearchParams().get("enrolled") === "no";
+  const router = useRouter();
+  const pathname = usePathname();
+  const table = useServerTable({
+    fetchPage: (page) => fetchStudents({ ...page, notEnrolled }),
+    deps: [notEnrolled],
+  });
   usePageTour(TOURS.students, { ready: !table.isLoading });
 
   const addStudentButton = (
@@ -87,6 +98,7 @@ function Students() {
   return (
     <>
       <PageHeader title={t("title")} actions={addStudentButton} />
+      <StudentTabs />
       <div className="mx-auto mb-8 max-w-5xl px-4 pt-6">
         {alert.text && (
           <Toast
@@ -99,7 +111,7 @@ function Students() {
 
         {table.isLoading ? (
           <Loading variant="table" />
-        ) : table.isEmpty ? (
+        ) : table.isEmpty && !notEnrolled ? (
           <EmptyState
             icon={Users}
             title={t("empty.title")}
@@ -113,6 +125,19 @@ function Students() {
             searchPlaceholder={t("search")}
             noMatchesHint={t("noMatchesHint")}
             searchTour="students-search"
+            toolbar={
+              notEnrolled && (
+                <button
+                  type="button"
+                  onClick={() => router.replace(pathname, { scroll: false })}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-brand-dark/5 px-3 py-1.5 text-sm text-brand-dark hover:bg-brand-dark/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion"
+                >
+                  {t("notEnrolled")}
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="sr-only">{t("clearFilter")}</span>
+                </button>
+              )
+            }
           >
           <Table data-tour="students-table">
             <TableHeader>

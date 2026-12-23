@@ -130,12 +130,17 @@ export const DEFAULT_PERIOD_AUTO_CREATE = {
   name_format: "month_year",
 };
 
-// Labels match auto_period_name() in migration 020.
-export const PERIOD_NAME_FORMAT_OPTIONS = [
-  { value: "month_year", label: "November 2026" },
-  { value: "short_month_year", label: "Nov 2026" },
-  { value: "year_month", label: "2026-11" },
-];
+export const PERIOD_NAME_FORMATS = ["month_year", "short_month_year", "year_month"];
+
+// November 2026 in each format, as auto_period_name() (migration 030)
+// writes it: in the studio's country's language, not the reader's.
+const PERIOD_NAME_EXAMPLES = {
+  us: { month_year: "November 2026", short_month_year: "Nov 2026", year_month: "2026-11" },
+  sv: { month_year: "Noviembre 2026", short_month_year: "Nov 2026", year_month: "2026-11" },
+};
+
+export const periodNameExample = (format, market) =>
+  (PERIOD_NAME_EXAMPLES[market] ?? PERIOD_NAME_EXAMPLES.us)[format];
 
 export const PERIOD_AUTO_CREATE_DAY_OPTIONS = Array.from({ length: 28 }, (_, i) => ({
   value: String(i + 1),

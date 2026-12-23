@@ -39,8 +39,8 @@ test("sells a punch pass from the payments screen", async ({ page }) => {
   await expect(page.getByText("entries left")).toBeVisible();
 });
 
-// Payments page tabs: Payments / Enrollments / Punch passes.
-test("shows enrollments and punch pass sales as tabs", async ({ page }) => {
+// Payments page tabs (Payments / Enrollments); sold passes have their own page.
+test("shows enrollments as a tab and sold passes under Punch Passes", async ({ page }) => {
   // A pass to list (Diego isn't used by the other tests here).
   const id = await studentId("diego@student.akamove.test");
   await page.goto(`/dashboard/payments/${id}?sell=punch-pass`);
@@ -54,8 +54,8 @@ test("shows enrollments and punch pass sales as tabs", async ({ page }) => {
   await expect(page).toHaveURL("/dashboard/payments?tab=enrollments");
   await expect(page.getByRole("row", { name: /Ana Lopez/ })).toBeVisible();
 
-  await page.getByRole("tab", { name: "Punch passes" }).click();
-  await expect(page).toHaveURL("/dashboard/payments?tab=punch-passes");
+  await page.getByRole("link", { name: "Punch Passes" }).click();
+  await expect(page).toHaveURL("/dashboard/punch-passes");
   const sale = page.getByRole("row", { name: /Diego Ramos/ });
   await expect(sale).toContainText("5-class pass");
   await expect(sale).toContainText("$75.00");

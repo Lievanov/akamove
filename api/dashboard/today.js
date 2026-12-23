@@ -106,6 +106,7 @@ export const getPrivateLessonsRunningLow = async () => {
     const { data, error } = await supabase
       .from("private_lessons_view")
       .select("*")
+      .eq("tenant_id", getActiveTenantId())
       .eq("is_active", true)
       .order("date_purchased", { ascending: false })
       .limit(200);

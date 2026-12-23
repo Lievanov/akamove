@@ -7,6 +7,9 @@ import { getNotes, getPendingNotesCount } from "@/api/notes/notes";
 import { getUpcomingEvents } from "@/api/events/events";
 import { getStudentCount } from "@/api/student/students";
 import { getPrivateLessonsRunningLow } from "@/api/dashboard/today";
+import { getRenewals, getTakingsToday } from "@/api/dashboard/frontDesk";
+import RenewalReason from "@/app/components/frontdesk/RenewalReason";
+import { usePaymentMethods } from "@/app/components/utils/usePaymentMethods";
 import { NOTES_CHANGED_EVENT } from "@/app/components/notes/notesEvents";
 import ActiveInactiveStudents from "@/app/components/charts/ActiveInactiveStudents";
 import { Chip } from "@/app/components/ui/Chip";
@@ -26,6 +29,7 @@ const smallLinkClass =
 function RecentPayments() {
   const t = useTranslations("home.recentPayments");
   const { formatDate, formatMoney } = useFormat();
+  const { label: methodLabel } = usePaymentMethods();
   const { status, data, retry } = useCardData(() => getPayments(0, 4, ""));
   return (
     <HomeCard title={t("title")} href="/dashboard/payments">
@@ -50,13 +54,85 @@ function RecentPayments() {
                 </Link>
                 <p className="truncate text-xs text-brand-dark/60">
                   {formatDate(row.created_at)}
-                  {row.payment_method && ` · ${row.payment_method}`}
+                  {row.payment_method && ` · ${methodLabel(row.payment_method)}`}
                   {row.period_name && ` · ${row.period_name}`}
                 </p>
               </div>
               <span className="shrink-0 text-sm font-medium tabular-nums text-brand-dark">
                 {formatMoney(row.payment_amount)}
               </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </HomeCard>
+  );
+}
+
+// What came in today by payment method, to compare with the cash drawer.
+function TakingsToday() {
+  const t = useTranslations("home.takings");
+  const { formatMoney } = useFormat();
+  const { label: methodLabel } = usePaymentMethods();
+  const { status, data, retry } = useCardData(getTakingsToday);
+  const rows =
+    status === "ready"
+      ? data.byMethod.map((row) => ({
+          key: row.method ?? "none",
+          label: methodLabel(row.method) ?? t("noMethod"),
+          amount: row.amount,
+        }))
+      : [];
+  return (
+    <HomeCard title={t("title")} subtitle={t("subtitle")}>
+      {status === "loading" ? (
+        <CardRowsSkeleton rows={2} />
+      ) : status === "error" ? (
+        <CardError onRetry={retry} />
+      ) : rows.length === 0 ? (
+        <CardEmpty>{t("empty")}</CardEmpty>
+      ) : (
+        <dl className="space-y-2 text-sm">
+          {rows.map((row) => (
+            <div key={row.key} className="flex justify-between gap-4">
+              <dt className="text-brand-dark/70">{row.label}</dt>
+              <dd className="tabular-nums text-brand-dark">{formatMoney(row.amount)}</dd>
+            </div>
+          ))}
+          <div className="flex justify-between gap-4 border-t border-brand-dark/10 pt-2 font-semibold text-brand-dark">
+            <dt>{t("total")}</dt>
+            <dd className="tabular-nums">{formatMoney(data.total)}</dd>
+          </div>
+        </dl>
+      )}
+    </HomeCard>
+  );
+}
+
+function ToRenew() {
+  const t = useTranslations("home.toRenew");
+  const { status, data, retry } = useCardData(getRenewals);
+  const rows = data?.rows ?? [];
+  return (
+    <HomeCard
+      title={t("title")}
+      subtitle={rows.length > 0 ? t("count", { count: rows.length }) : undefined}
+      href="/dashboard/students/renewals"
+    >
+      {status === "loading" ? (
+        <CardRowsSkeleton rows={3} />
+      ) : status === "error" ? (
+        <CardError onRetry={retry} />
+      ) : rows.length === 0 ? (
+        <CardEmpty>{t("empty")}</CardEmpty>
+      ) : (
+        <ul className="-my-2 divide-y divide-brand-dark/5">
+          {rows.slice(0, 5).map((row) => (
+            <li key={row.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
+              <Link href={`/dashboard/students/${row.id}`} className={`${rowLinkClass} text-sm`}>
+                {row.name || t("unnamed")}
+              </Link>
+              <RenewalReason row={row} />
             </li>
           ))}
         </ul>
@@ -245,6 +321,8 @@ function StudentsThisPeriod() {
 }
 
 export {
+  TakingsToday,
+  ToRenew,
   RecentPayments,
   PendingNotes,
   UpcomingEvents,

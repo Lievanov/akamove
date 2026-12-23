@@ -112,6 +112,8 @@
     "allLocations": "All locations",
     "noClasses": "No classes at this location in this period.",
     "level": "Level {level}",
+    "events": "Upcoming events",
+    "eventPrices": "{advance} in advance · {dayOf} on the day",
     "locations": { "one": "Location", "other": "Locations" }
   },
   "days": { "Monday": "Monday", "Tuesday": "Tuesday", "Wednesday": "Wednesday", "Thursday": "Thursday", "Friday": "Friday", "Saturday": "Saturday", "Sunday": "Sunday" }

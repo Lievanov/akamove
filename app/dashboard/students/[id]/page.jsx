@@ -12,11 +12,14 @@ import { PageHeader } from "@/app/components/ui/PageHeader";
 import { useFlashAlert } from "@/app/components/utils/useFlashAlert";
 import { buttonVariants } from "@/app/components/ui/Button";
 import ClassesByStudent from "@/app/components/lists/ClassesByStudent";
+import MembershipByStudent from "@/app/components/lists/MembershipByStudent";
+import { useActiveTenant } from "@/app/context/TenantContext";
 import PunchPassesByStudent from "@/app/components/lists/PunchPassesByStudent";
 
 function ViewStudent() {
   const t = useTranslations("students");
   const { id } = useParams();
+  const { activeTenant } = useActiveTenant();
   const [loading, setLoading] = useState(true);
   const [alert, setAlert] = useFlashAlert();
   const [student, setStudent] = useState({});
@@ -85,6 +88,7 @@ function ViewStudent() {
             studentName={student.first_name}
             onChange={setAlert}
           />
+          {activeTenant?.market === "sv" && <MembershipByStudent studentId={id} onChange={setAlert} />}
           <ClassesByStudent studentId={id} />
         </div>
       </div>

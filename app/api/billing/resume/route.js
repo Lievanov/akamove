@@ -1,5 +1,6 @@
-import { resumeSubscription } from "@/lib/billing/changes";
-import { billingRoute } from "@/lib/billing/route";
+import { providerRoute } from "@/lib/billing/providers";
 
-// Undo a pending cancel or scheduled downgrade.
-export const POST = billingRoute("resume", ({ billing }) => resumeSubscription(billing));
+export const runtime = "nodejs";
+
+// Undo a pending cancel (Stripe: or scheduled downgrade).
+export const POST = providerRoute("resume", "resume");

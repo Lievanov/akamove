@@ -16,20 +16,6 @@ export const getEventPayments = async (eventId) => {
   }
 };
 
-export const getEventPaymentById = async (paymentId) => {
-  try {
-    let { data, error } = await supabase
-      .from("event_payment")
-      .select("*")
-      .eq("id", paymentId)
-      .eq("tenant_id", getActiveTenantId());
-    if (error) throw error;
-    return data[0];
-  } catch (error) {
-    console.error("Error retrieving event payment by ID from database", error);
-  }
-};
-
 export const createEventPayment = async (paymentData) => {
   try {
     let { data, error } = await supabase
@@ -40,19 +26,6 @@ export const createEventPayment = async (paymentData) => {
     return data && data.length > 0 ? data[0] : true;
   } catch (error) {
     console.error("Error creating event payment in database");
-  }
-};
-
-export const updateEventPayment = async (paymentId, paymentData) => {
-  try {
-    let { data, error } = await supabase
-      .from("event_payment")
-      .update(paymentData)
-      .eq("id", paymentId);
-    if (error) throw error;
-    return data[0];
-  } catch (error) {
-    console.error("Error updating event payment in database");
   }
 };
 
@@ -86,18 +59,5 @@ export const getEventRevenueInRange = async (startDate, endDate) => {
   } catch (error) {
     console.error("Error retrieving event revenue in range", error);
     return 0;
-  }
-};
-
-export const deleteEventPayment = async (paymentId) => {
-  try {
-    let { error } = await supabase
-      .from("event_payment")
-      .delete()
-      .eq("id", paymentId);
-    if (error) throw error;
-    return true;
-  } catch (error) {
-    console.error("Error deleting event payment from database");
   }
 };

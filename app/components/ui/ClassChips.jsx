@@ -2,6 +2,7 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Chip } from "./Chip";
+import { tidyClassInfo } from "@/lib/classLabel";
 
 // Categorical palette (tailwind `category.*`): soft fill + dark ink, all
 // AA-contrast. Written out in full so Tailwind keeps the classes.
@@ -74,7 +75,7 @@ function ClassChips({ colorIds, classes, router, periodId, openInNewTab = false 
           className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion"
         >
           <Chip
-            label={className}
+            label={tidyClassInfo(className)}
             tone={null}
             className={`${categoryClassFor(colorIds[index])} hover:brightness-95`}
           />

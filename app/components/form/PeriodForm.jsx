@@ -21,7 +21,7 @@ import { Alert } from "@/app/components/ui/Alert";
 import { usePageTour } from "@/app/context/OnboardingContext";
 import { TOURS } from "@/app/components/onboarding/tours";
 import { getAllLocations } from "@/api/location/location";
-import { getAllClasses } from "@/api/class/class";
+import { activeClasses, getAllClasses } from "@/api/class/class";
 import {
   getDefaultPrices,
   DEFAULT_PERIOD_CLASSES,
@@ -350,7 +350,7 @@ const PeriodForm = ({
                                     onChange={(option) =>
                                       updateSlot(loc.id, idx, "class_id", option?.id ?? "")
                                     }
-                                    options={classes}
+                                    options={activeClasses(classes, [slot.class_id])}
                                     getOptionLabel={(o) => o?.label ?? ""}
                                     placeholder={t("searchClass")}
                                   />

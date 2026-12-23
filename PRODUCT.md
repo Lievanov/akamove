@@ -36,7 +36,7 @@ Purpose-built for dance studios specifically (not a generic scheduling/CRM tool)
 - **No student-facing mobile app currently exists.** The codebase contains push-notification infrastructure (Expo push tokens on the `profiles` table, notification route handlers for period/event launches) and account-deletion API routes anticipating a future mobile app, but nothing is live today — this is forward-looking/vestigial infrastructure, not a shipping product surface. Do not describe or design around an app that exists.
 - Auth: Google OAuth via Supabase; roles are `admin`, `staff` (and a `student` role exists in the schema but has no dashboard access — student-role users are redirected away from `/dashboard`).
 - Backend: Supabase (PostgreSQL), with Row Level Security enabled at least on `profiles`.
-- Stack: Next.js 14 App Router, Tailwind CSS with a headless Radix UI component kit (`app/components/ui/`, documented in the `tailwind-ui-kit` skill). MUI has been fully removed from the codebase.
+- Stack: Next.js 16 App Router, Tailwind CSS with a headless Radix UI component kit (`app/components/ui/`, documented in the `tailwind-ui-kit` skill). MUI has been fully removed from the codebase.
 
 ## Brand Commitments
 

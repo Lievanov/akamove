@@ -62,6 +62,12 @@ export async function latestEmailHeading(to, { timeout = 15_000 } = {}) {
   throw new Error(`No email to ${to} within ${timeout}ms`);
 }
 
+// Every email to `to` in Mailpit, newest first ({ Subject, … }).
+export async function emailsTo(to) {
+  const res = await fetch(`${MAILPIT_URL}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`);
+  return (await res.json()).messages ?? [];
+}
+
 // Service-role client (bypasses RLS) for setting up throwaway test data.
 export const adminClient = () =>
   createClient(SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });

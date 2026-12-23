@@ -6,9 +6,11 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const FAKE_SUPABASE = new URL("./fake-supabase.mjs", import.meta.url).href;
+const FAKE_NEXT_INTL = new URL("./fake-next-intl.mjs", import.meta.url).href;
 
 export async function resolve(specifier, context, next) {
   if (specifier === "@/lib/supabase/admin") return { url: FAKE_SUPABASE, shortCircuit: true };
+  if (specifier === "next-intl/server") return { url: FAKE_NEXT_INTL, shortCircuit: true };
   let target = specifier.startsWith("@/") ? pathToFileURL(ROOT + specifier.slice(2)).href : specifier;
   if ((target.startsWith("file:") || target.startsWith(".")) && !/\.(m?js|json)$/.test(target)) {
     const base = target.startsWith(".") ? new URL(target, context.parentURL).href : target;

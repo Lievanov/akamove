@@ -1,12 +1,12 @@
 import { createHmac } from "node:crypto";
 import { test, expect } from "@playwright/test";
 import { PASSWORD } from "./fixtures.mjs";
-import { adminClient, clientAs, makeStudio, makeUser } from "./helpers.mjs";
+import { adminClient, clientAs, emailsTo, makeStudio, makeUser } from "./helpers.mjs";
 
 // Backlog 007, phase 4: sv studios prepay RitmoPass through Wompi payment
 // links. The test server runs with WOMPI_FAKE=1 (no calls to Wompi), so
 // these play Wompi's part: a signed webhook, or a signed return URL.
-const SV = "http://sv.localhost:3100";
+const SV = `http://sv.localhost:${process.env.E2E_PORT ?? 3100}`;
 const SECRET = process.env.WOMPI_CLIENT_SECRET;
 const DAY = 24 * 60 * 60 * 1000;
 const sign = (text) => createHmac("sha256", SECRET).update(text).digest("hex");
@@ -48,12 +48,25 @@ test.afterAll(async () => {
   for (const { link_id } of data ?? []) await wompiApi("PUT", `/EnlacePago/${link_id}/desactivar`);
 });
 
+async function addBillingDetails(tenantId) {
+  const { error } = await adminClient().from("billing_details").insert({
+    tenant_id: tenantId,
+    document_type: "factura",
+    legal_name: "Estudio de Prueba",
+    tax_id: "00000000-0",
+    address: "San Salvador",
+    email: "facturas@estudio.akamove.test",
+  });
+  if (error) throw error;
+}
+
 async function svStudioWithAdmin(prefix, plan = "starter") {
   const user = await makeUser(prefix);
   const tenantId = await makeStudio(`Wompi ${prefix}`, { market: "sv", plan });
   createdTenants.push(tenantId);
   const { error } = await adminClient().from("user_tenant").insert({ user_id: user.id, tenant_id: tenantId, role: "admin" });
   if (error) throw error;
+  await addBillingDetails(tenantId);
   const client = await clientAs(user.email);
   const { data } = await client.auth.getSession();
   return { user, tenantId, client, token: data.session.access_token };
@@ -94,22 +107,30 @@ const tenantPlan = async (tenantId) =>
   (await adminClient().from("tenant").select("plan").eq("id", tenantId).single()).data.plan;
 
 test("a Wompi studio pays, renews early, and upgrades with a test period", async ({ request }) => {
-  const { tenantId, token } = await svStudioWithAdmin("wompi-pay");
+  const { user, tenantId, token } = await svStudioWithAdmin("wompi-pay");
 
-  // Stripe routes refuse sv studios.
-  const stripe = await billingCall(request, token, "checkout", { tenantId, plan: "studio", interval: "month" });
+  // What only Stripe has refuses sv studios.
+  const stripe = await billingCall(request, token, "portal", { tenantId });
   expect(stripe.status()).toBe(409);
   expect((await stripe.json()).error).toBe("Este estudio paga con Wompi.");
 
+  // The invoice (DTE) needs someone to be made out to first.
+  await adminClient().from("billing_details").delete().eq("tenant_id", tenantId);
+  const noDetails = await billingCall(request, token, "checkout", { tenantId, plan: "studio", interval: "year" });
+  expect(noDetails.status()).toBe(409);
+  expect(await noDetails.json()).toMatchObject({ action: "billing_details" });
+  await addBillingDetails(tenantId);
+
   // First payment: a yearly Studio link.
-  const pay = await billingCall(request, token, "wompi/pay", { tenantId, plan: "studio", interval: "year" });
+  const pay = await billingCall(request, token, "checkout", { tenantId, plan: "studio", interval: "year" });
   expect(pay.ok()).toBe(true);
   const { url, quote } = await pay.json();
   expect(quote).toMatchObject({ plan: "studio", interval: "year", amount: 765 });
   const payment = await latestPayment(tenantId);
   expect(url).toBe(payment.link_url);
+  expect(payment.billing_details).toMatchObject({ legal_name: "Estudio de Prueba", document_type: "factura" });
   // Asking again reuses the open link.
-  expect((await (await billingCall(request, token, "wompi/pay", { tenantId, plan: "studio", interval: "year" })).json()).url).toBe(url);
+  expect((await (await billingCall(request, token, "checkout", { tenantId, plan: "studio", interval: "year" })).json()).url).toBe(url);
 
   // Nothing changes until Wompi confirms. A bad signature or short payment is refused.
   expect(await tenantPlan(tenantId)).toBe("starter");
@@ -121,6 +142,9 @@ test("a Wompi studio pays, renews early, and upgrades with a test period", async
   // Wompi retrying the same webhook is fine.
   expect((await webhook(request, payment.id, 765)).ok()).toBe(true);
 
+  // The admin gets one receipt, in Spanish, however often Wompi retries.
+  await expect.poll(async () => (await emailsTo(user.email)).map((m) => m.Subject)).toEqual(["Recibimos tu pago: $765.00"]);
+
   let billing = await billingRow(tenantId);
   expect(await tenantPlan(tenantId)).toBe("studio");
   const yearOut = new Date(billing.paid_through).getTime() - Date.now();
@@ -128,7 +152,7 @@ test("a Wompi studio pays, renews early, and upgrades with a test period", async
   expect(yearOut).toBeLessThan(367 * DAY);
 
   // Pro Studio yearly ($1,530) is over Wompi's $1,000 per link.
-  const tooBig = await billingCall(request, token, "wompi/change", { tenantId, plan: "pro studio", interval: "year", dryRun: true });
+  const tooBig = await billingCall(request, token, "preview", { tenantId, plan: "pro studio", interval: "year" });
   expect(tooBig.status()).toBe(409);
   expect((await tooBig.json()).error).toBe("Wompi acepta hasta $1,000 por pago. Elige la opción mensual para este plan.");
 
@@ -137,13 +161,13 @@ test("a Wompi studio pays, renews early, and upgrades with a test period", async
     .from("wompi_billing")
     .update({ period_started_at: new Date(Date.now() - 182 * DAY).toISOString(), paid_through: new Date(Date.now() + 183 * DAY).toISOString() })
     .eq("tenant_id", tenantId);
-  const preview = await (await billingCall(request, token, "wompi/change", { tenantId, plan: "pro studio", interval: "month", dryRun: true })).json();
+  const preview = await (await billingCall(request, token, "preview", { tenantId, plan: "pro studio", interval: "month" })).json();
   expect(preview.kind).toBe("upgrade");
   expect(preview.difference).toBeGreaterThan(380);
   expect(preview.difference).toBeLessThan(385);
   expect(await tenantPlan(tenantId)).toBe("studio");
 
-  const upgrade = await billingCall(request, token, "wompi/change", { tenantId, plan: "pro studio", interval: "month" });
+  const upgrade = await billingCall(request, token, "change-plan", { tenantId, plan: "pro studio", interval: "month" });
   expect(upgrade.ok()).toBe(true);
   expect(await tenantPlan(tenantId)).toBe("pro studio");
   billing = await billingRow(tenantId);
@@ -154,7 +178,7 @@ test("a Wompi studio pays, renews early, and upgrades with a test period", async
   // Renewing early: the link carries the difference, and the month is
   // added on top of the current paid_through (no days lost).
   const before = new Date(billing.paid_through);
-  const renew = await (await billingCall(request, token, "wompi/pay", { tenantId })).json();
+  const renew = await (await billingCall(request, token, "checkout", { tenantId })).json();
   expect(renew.quote).toMatchObject({ plan: "pro studio", interval: "month", amount: 150 + preview.difference });
   const renewal = await latestPayment(tenantId);
   await webhook(request, renewal.id, renew.quote.amount);
@@ -166,17 +190,17 @@ test("a Wompi studio pays, renews early, and upgrades with a test period", async
   expect(billing.billing_interval).toBe("month");
 
   // A lower plan waits for the renewal.
-  const down = await (await billingCall(request, token, "wompi/change", { tenantId, plan: "studio", interval: "month" })).json();
+  const down = await (await billingCall(request, token, "change-plan", { tenantId, plan: "studio", interval: "month" })).json();
   expect(down.kind).toBe("scheduled");
   expect(await tenantPlan(tenantId)).toBe("pro studio");
   expect((await billingRow(tenantId)).scheduled_plan).toBe("studio");
-  expect((await (await billingCall(request, token, "wompi/pay", { tenantId })).json()).quote).toMatchObject({ plan: "studio", interval: "month", amount: 75 });
+  expect((await (await billingCall(request, token, "checkout", { tenantId })).json()).quote).toMatchObject({ plan: "studio", interval: "month", amount: 75 });
 });
 
 test("the return from Wompi confirms a payment when the webhook is late", async ({ request }) => {
   test.skip(LIVE, "needs a real approved transaction id");
   const { tenantId, token } = await svStudioWithAdmin("wompi-return");
-  await billingCall(request, token, "wompi/pay", { tenantId, plan: "pro studio", interval: "month" });
+  await billingCall(request, token, "checkout", { tenantId, plan: "pro studio", interval: "month" });
   const payment = await latestPayment(tenantId);
   const params = { identificadorEnlaceComercio: payment.id, idTransaccion: `fake-${payment.id}`, idEnlace: payment.link_id, monto: "150.00" };
   params.hash = sign(params.identificadorEnlaceComercio + params.idTransaccion + params.idEnlace + params.monto);
@@ -191,7 +215,7 @@ test("the return from Wompi confirms a payment when the webhook is late", async 
 
 test("an unpaid Wompi studio gets grace, then read-only, then Starter", async ({ page, request }) => {
   const { user, tenantId, client, token } = await svStudioWithAdmin("wompi-late");
-  await billingCall(request, token, "wompi/pay", { tenantId, plan: "studio", interval: "month" });
+  await billingCall(request, token, "checkout", { tenantId, plan: "studio", interval: "month" });
   await webhook(request, (await latestPayment(tenantId)).id, 75);
   const setPaidThrough = (offsetDays) =>
     adminClient()
@@ -217,11 +241,11 @@ test("an unpaid Wompi studio gets grace, then read-only, then Starter", async ({
   await expect(page.getByText(/Tu estudio está en solo lectura desde el/)).toBeVisible();
   await expect(page.getByRole("button", { name: /Renovar 1 mes/ })).toBeVisible();
   // Changing plans waits for the payment.
-  const change = await billingCall(request, token, "wompi/change", { tenantId, plan: "pro studio", interval: "month" });
+  const change = await billingCall(request, token, "change-plan", { tenantId, plan: "pro studio", interval: "month" });
   expect((await change.json()).error).toBe("Primero paga tu renovación y luego cambia de plan.");
 
   // Paying from read-only starts a fresh month from today and unlocks it.
-  await billingCall(request, token, "wompi/pay", { tenantId, interval: "month" });
+  await billingCall(request, token, "checkout", { tenantId, interval: "month" });
   await webhook(request, (await latestPayment(tenantId)).id, 75);
   const through = new Date((await billingRow(tenantId)).paid_through).getTime() - Date.now();
   expect(through).toBeGreaterThan(27 * DAY);
@@ -252,10 +276,63 @@ test("the Membership tab for a Wompi studio is in Spanish and yearly first", asy
   await expect(page.getByRole("button", { name: "Pagar Pro Studio" })).toBeVisible();
 });
 
+test("paying from the page asks for the invoice details first", async ({ page }) => {
+  test.skip(LIVE, "the fake link stays on our site");
+  const { user, tenantId } = await svStudioWithAdmin("wompi-details");
+  await adminClient().from("billing_details").delete().eq("tenant_id", tenantId);
+  await page.goto(`${SV}/login`);
+  await page.getByLabel("Correo electrónico").fill(user.email);
+  await page.getByLabel("Contraseña").fill(PASSWORD);
+  await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+  await expect(page).toHaveURL(/\/dashboard/);
+  // How onboarding hands over a paid plan.
+  await page.goto(`${SV}/dashboard/settings/membership?pay=studio&interval=month`);
+  const dialog = page.getByRole("dialog", { name: "Datos de facturación" });
+  await dialog.getByLabel(/Nombre o razón social/).fill("Estudio Luna");
+  await dialog.getByLabel(/NIT o DUI/).fill("123");
+  await dialog.getByLabel(/Dirección/).fill("Santa Ana");
+  await dialog.getByLabel(/Correo para la factura/).fill("luna@estudio.akamove.test");
+  await dialog.getByRole("button", { name: "Guardar y pagar" }).click();
+  await expect(dialog.getByText("Escribe un DUI (9 dígitos) o NIT (14 dígitos).")).toBeVisible();
+  await dialog.getByLabel(/NIT o DUI/).fill("01234567-8");
+  await dialog.getByRole("button", { name: "Guardar y pagar" }).click();
+  await expect
+    .poll(async () => (await latestPayment(tenantId))?.billing_details?.legal_name)
+    .toBe("Estudio Luna");
+});
+
+test("reminder emails go out once, before the plan ends and during grace", async ({ request }) => {
+  const { user, tenantId } = await svStudioWithAdmin("wompi-remind", "studio");
+  const setPaidThrough = (offsetDays) =>
+    adminClient().from("wompi_billing").upsert({
+      tenant_id: tenantId,
+      plan: "studio",
+      billing_interval: "month",
+      period_started_at: new Date(Date.now() - 30 * DAY).toISOString(),
+      paid_through: new Date(Date.now() + offsetDays * DAY).toISOString(),
+    });
+  const run = () =>
+    request.get(`${SV}/api/emails/reminders`, { headers: { Authorization: `Bearer ${process.env.CRON_SECRET}` } });
+  const subjects = async () => (await emailsTo(user.email)).map((m) => m.Subject);
+
+  expect((await request.get(`${SV}/api/emails/reminders`)).status()).toBe(401);
+  expect((await setPaidThrough(20)).error).toBeNull();
+  await run();
+  expect(await subjects()).toEqual([]);
+  await setPaidThrough(4);
+  await run();
+  await run();
+  // Polled: another test's run of this job may be the one sending it.
+  await expect.poll(subjects).toEqual([expect.stringMatching(/^Tu plan de RitmoPass vence el /)]);
+  await setPaidThrough(-6);
+  await run();
+  await expect.poll(subjects).toContainEqual(expect.stringMatching(/^Tu estudio queda en solo lectura el /));
+});
+
 test("live: Wompi creates the link with our reference and amount", async ({ request }) => {
   test.skip(!LIVE, "only with WOMPI_LIVE=1");
   const { tenantId, token } = await svStudioWithAdmin("wompi-live");
-  const pay = await billingCall(request, token, "wompi/pay", { tenantId, plan: "studio", interval: "month" });
+  const pay = await billingCall(request, token, "checkout", { tenantId, plan: "studio", interval: "month" });
   const json = await pay.json();
   expect(pay.ok(), JSON.stringify(json)).toBe(true);
   expect(json.url).toMatch(/^https:\/\/[a-z.]*wompi\.sv\//);
@@ -271,7 +348,7 @@ test("live: Wompi creates the link with our reference and amount", async ({ requ
   expect(body.usable ?? body.Usable).toBe(true);
 
   // A plan change closes the open link in Wompi too.
-  await billingCall(request, token, "wompi/pay", { tenantId, plan: "pro studio", interval: "month" });
+  await billingCall(request, token, "checkout", { tenantId, plan: "pro studio", interval: "month" });
   const closed = await wompiApi("GET", `/EnlacePago/${payment.link_id}`);
   expect(closed.body.usable ?? closed.body.Usable).toBe(false);
 });

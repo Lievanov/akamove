@@ -1,4 +1,5 @@
 import supabase from "@/lib/supabase/client";
+import { OFFLINE, postJson } from "@/lib/api/postJson";
 
 // Client side of the billing routes (app/api/billing/). Each call sends
 // the user's Supabase access token and returns { data, error } with
@@ -8,34 +9,11 @@ import supabase from "@/lib/supabase/client";
 //
 // When the route can't be reached at all the error is BILLING_OFFLINE;
 // show it with useBillingErrorText().
-export const BILLING_OFFLINE = "offline";
-const OFFLINE = BILLING_OFFLINE;
+export const BILLING_OFFLINE = OFFLINE;
 
-async function call(path, body) {
-  try {
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-    const response = await fetch(`/api/billing/${path}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${session?.access_token ?? ""}`,
-      },
-      body: JSON.stringify(body),
-    });
-    const json = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      return { data: null, error: json.error ?? OFFLINE, action: json.action ?? null };
-    }
-    return { data: json, error: null, action: null };
-  } catch (error) {
-    console.error(`Error calling billing/${path}`, error);
-    return { data: null, error: OFFLINE, action: null };
-  }
-}
+const call = (path, body) => postJson(`/api/billing/${path}`, body);
 
-// → { url } of a Stripe Checkout page.
+// → { url } of the page to pay on (Stripe Checkout or Wompi).
 export const startCheckout = (tenantId, plan, interval) =>
   call("checkout", { tenantId, plan, interval });
 
@@ -51,25 +29,19 @@ export const previewPlanChange = (tenantId, plan, interval) =>
 export const changePlan = (tenantId, plan, interval, prorationDate) =>
   call("change-plan", { tenantId, plan, interval, prorationDate });
 
-// provider "wompi" (sv studios) uses the routes under billing/wompi/.
-const routeFor = (provider, path) => (provider === "wompi" ? `wompi/${path}` : path);
-
 // → { immediate, endsAt }
-export const cancelMembership = (tenantId, provider) => call(routeFor(provider, "cancel"), { tenantId });
+export const cancelMembership = (tenantId) => call("cancel", { tenantId });
 
-export const sendCancelFeedback = (tenantId, reason, comment, provider) =>
-  call(routeFor(provider, "cancel-feedback"), { tenantId, reason, comment });
+export const sendCancelFeedback = (tenantId, reason, comment) =>
+  call("cancel-feedback", { tenantId, reason, comment });
 
-export const resumeMembership = (tenantId, provider) => call(routeFor(provider, "resume"), { tenantId });
+export const resumeMembership = (tenantId) => call("resume", { tenantId });
 
 // ── Wompi (sv studios) ──
-// → { url, quote } of a Wompi payment link: a renewal of the current
-// plan, or (no plan yet) the plan + interval given.
-export const wompiPay = (tenantId, plan, interval) => call("wompi/pay", { tenantId, plan, interval });
-
-// → { kind: "upgrade" | "scheduled" | "undo", difference, effectiveAt, renewal }
-export const wompiChangePlan = (tenantId, plan, interval, { dryRun = false } = {}) =>
-  call("wompi/change", { tenantId, plan, interval, dryRun });
+// The routes above work for them too (lib/billing/providers/):
+// startCheckout → { url, quote }: a renewal of the current plan, or (no
+// plan yet) the plan + interval given. previewPlanChange and changePlan →
+// { kind: "upgrade" | "scheduled" | "undo", difference, effectiveAt, renewal }.
 
 // The query string Wompi sends the admin back with. → { outcome }
 export const wompiConfirmReturn = (tenantId, params) => call("wompi/confirm", { tenantId, params });
@@ -92,7 +64,7 @@ export async function getWompiBilling(tenantId) {
 export async function getWompiPayments(tenantId) {
   const { data, error } = await supabase
     .from("wompi_payment")
-    .select("id, plan, billing_interval, amount, test_period_amount, paid_at, paid_through_after")
+    .select("id, plan, billing_interval, amount, test_period_amount, paid_at, paid_through_after, dte_number")
     .eq("tenant_id", tenantId)
     .not("paid_at", "is", null)
     .order("paid_at", { ascending: false })
@@ -134,3 +106,29 @@ export const getTenantBilling = async (tenantId) => {
     return null;
   }
 };
+
+// Who the invoices (DTE) for the studio's RitmoPass payments go to
+// (admins; RLS). → { data: row or null, error }
+export async function getBillingDetails(tenantId) {
+  const { data, error } = await supabase.from("billing_details").select("*").eq("tenant_id", tenantId).maybeSingle();
+  if (error) console.error("Error loading billing details", error);
+  return { data, error };
+}
+
+export async function saveBillingDetails(tenantId, details) {
+  const isCredito = details.document_type === "credito_fiscal";
+  const text = (value) => value?.trim() || null;
+  const { error } = await supabase.from("billing_details").upsert({
+    tenant_id: tenantId,
+    document_type: details.document_type,
+    legal_name: text(details.legal_name),
+    tax_id: text(details.tax_id),
+    nrc: isCredito ? text(details.nrc) : null,
+    activity: isCredito ? text(details.activity) : null,
+    address: text(details.address),
+    email: text(details.email),
+    updated_at: new Date().toISOString(),
+  });
+  if (error) console.error("Error saving billing details", error);
+  return !error;
+}

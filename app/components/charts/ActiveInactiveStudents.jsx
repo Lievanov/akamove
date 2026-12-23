@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { getActiveVsNonActiveStudents } from "@/api/charts/students";
+import Link from "next/link";
+import { getStudentCountFiltered } from "@/api/student/students";
 import { useTranslations } from "next-intl";
 import Loading from "../Loading";
 
@@ -16,14 +17,14 @@ const ActiveInactiveStudents = () => {
   }, []);
 
   const getChartInfo = async () => {
-    const data = await getActiveVsNonActiveStudents();
-    if (data?.[0]) {
-      const activeStudentsVsNonActiveStudents = {
-        active_students: data[0].active_students,
-        non_active_students: data[0].total_students - data[0].active_students,
-      };
-
-      setData(activeStudentsVsNonActiveStudents);
+    // Counted from the roster, so a student with two payments counts once
+    // and the number matches the list it links to.
+    const [total, notEnrolled] = await Promise.all([
+      getStudentCountFiltered(""),
+      getStudentCountFiltered("", { notEnrolled: true }),
+    ]);
+    if (total != null && notEnrolled != null) {
+      setData({ active_students: total - notEnrolled, non_active_students: notEnrolled });
     }
     // Fall back to zeros rather than an endless skeleton if the query fails.
     setLoading(false);
@@ -56,10 +57,13 @@ const ActiveInactiveStudents = () => {
           <span className="h-2.5 w-2.5 rounded-full bg-brand-vermilion" />
           {t("active")} <span className="font-semibold text-brand-dark">{data.active_students}</span>
         </span>
-        <span className="flex items-center gap-2">
+        <Link
+          href="/dashboard/students?enrolled=no"
+          className="flex items-center gap-2 rounded underline decoration-brand-dark/30 underline-offset-4 hover:decoration-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-vermilion"
+        >
           <span className="h-2.5 w-2.5 rounded-full bg-brand-dark/30" />
           {t("inactive")} <span className="font-semibold text-brand-dark">{data.non_active_students}</span>
-        </span>
+        </Link>
       </div>
     </div>
   );

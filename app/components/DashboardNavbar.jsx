@@ -5,22 +5,20 @@ import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import * as RadixDialog from "@radix-ui/react-dialog";
-import { LogOut, FilePlus2, MapPin, Building2, Menu, X } from "lucide-react";
+import { LogOut, FilePlus2, Building2, Menu, X } from "lucide-react";
 import supabase, { getUser } from "@/lib/supabase/client";
 import { getPendingNotesCount } from "@/api/notes/notes";
-import { getAllLocations } from "@/api/location/location";
 import GlobalNotes from "./notes/GlobalNotes";
 import { NOTES_CHANGED_EVENT } from "./notes/notesEvents";
 import TrialStatusButton from "./TrialStatusButton";
 import LanguageSelect from "./LanguageSelect";
-import { useSelectedLocation } from "@/app/context/LocationContext";
 import { useActiveTenant } from "@/app/context/TenantContext";
 import { Select } from "@/app/components/ui/Select";
 import { Chip } from "@/app/components/ui/Chip";
 import { cn } from "@/app/components/ui/utils/cn";
 import { iconButtonClass } from "@/app/components/ui/IconButton";
 import { useMediaQuery } from "@/app/components/utils/useMediaQuery";
-import { canAccess, isInSection } from "@/app/dashboard/access";
+import { availableInMarket, canAccess, isInSection } from "@/app/dashboard/access";
 
 const ALL_TABS = [
   { key: "today", path: "/dashboard" },
@@ -28,13 +26,20 @@ const ALL_TABS = [
   { key: "students", path: "/dashboard/students" },
   { key: "classes", path: "/dashboard/classes" },
   { key: "payments", path: "/dashboard/payments" },
-  { key: "events", path: "/dashboard/events" },
-  { key: "periods", path: "/dashboard/periods",          dividerBefore: true },
-  { key: "instructors", path: "/dashboard/instructors" },
-  { key: "privateLessons", path: "/dashboard/private-lessons" },
-  { key: "locations", path: "/dashboard/locations" },
-  { key: "settings", path: "/dashboard/settings" },
+  { key: "punchPasses", path: "/dashboard/punch-passes" },
+  { key: "memberships", path: "/dashboard/memberships" },
   { key: "notes", path: "/dashboard/notes",            badgeKey: "pendingNotes" },
+  // Managed by admins. Staff also get this link (to look and take payments),
+  // without the Admin divider.
+  { key: "events", path: "/dashboard/events",           dividerBefore: true },
+  { key: "periods", path: "/dashboard/periods" },
+  { key: "privateLessons", path: "/dashboard/private-lessons" },
+  // Instructors and Locations are tabs of Settings (SettingsTabs).
+  {
+    key: "settings",
+    path: "/dashboard/settings",
+    also: ["/dashboard/instructors", "/dashboard/locations"],
+  },
 ];
 
 const DashboardNavbar = () => {
@@ -47,8 +52,6 @@ const DashboardNavbar = () => {
   const [pendingNotesCount, setPendingNotesCount] = useState(0);
   const [currentUser, setCurrentUser] = useState(null);
   const [addNoteOpen, setAddNoteOpen] = useState(false);
-  const [locations, setLocations] = useState([]);
-  const { selectedLocation, setSelectedLocation } = useSelectedLocation();
   const { activeTenant, setActiveTenant, availableTenants, tenantsLoading } =
     useActiveTenant();
 
@@ -78,11 +81,7 @@ const DashboardNavbar = () => {
       return;
     }
 
-    const [count, locs] = await Promise.all([
-      getPendingNotesCount(),
-      getAllLocations(),
-    ]);
-    setLocations(locs ?? []);
+    const count = await getPendingNotesCount();
     setCurrentUser(user);
     setPendingNotesCount(count);
     setLoading(false);
@@ -106,8 +105,8 @@ const DashboardNavbar = () => {
   // Same rules the layout enforces (app/dashboard/access.js), so the nav
   // never offers a link that would bounce to "access restricted".
   const visibleTabs = useMemo(
-    () => ALL_TABS.filter((t) => canAccess(t.path, role)),
-    [role]
+    () => ALL_TABS.filter((t) => canAccess(t.path, role) && availableInMarket(t.path, activeTenant?.market)),
+    [role, activeTenant?.market]
   );
 
   const badges = { pendingNotes: pendingNotesCount };
@@ -153,37 +152,17 @@ const DashboardNavbar = () => {
         </div>
       )}
 
-      {/* Location selector */}
-      {locations.length > 0 && (
-        <div data-tour="nav-location-picker" className="border-b border-brand-dark/10 px-3 py-3">
-          <div className="mb-1.5 flex items-center gap-1">
-            <MapPin className="h-3.5 w-3.5 text-brand-dark/50" />
-            <span className="text-xs font-semibold tracking-wide text-brand-dark/50">
-              {t("location")}
-            </span>
-          </div>
-          <Select
-            aria-label={t("locationLabel")}
-            value={selectedLocation?.id ?? ""}
-            onChange={(value) => {
-              const loc = locations.find((l) => l.id === value) ?? null;
-              setSelectedLocation(loc);
-            }}
-            placeholder={t("selectLocation")}
-            options={locations.map((loc) => ({ value: loc.id, label: loc.name }))}
-          />
-        </div>
-      )}
-
       {/* Nav items */}
       <nav aria-label={t("dashboard")} className="flex-1 overflow-y-auto pt-2">
         {visibleTabs.map((tab) => {
           const count = tab.badgeKey ? badges[tab.badgeKey] : 0;
-          const isActive = isInSection(pathname, tab.path);
+          const isActive = [tab.path, ...(tab.also ?? [])].some((path) =>
+            isInSection(pathname, path)
+          );
 
           return (
             <div key={tab.path}>
-              {tab.dividerBefore && (
+              {tab.dividerBefore && role === "admin" && (
                 <div className="my-2 flex items-center gap-2 px-3">
                   <hr className="flex-1 border-brand-dark/10" />
                   <span className="text-xs text-brand-dark/40">{t("adminDivider")}</span>
@@ -298,12 +277,6 @@ const DashboardNavbar = () => {
         >
           <Wordmark size="md" />
         </Link>
-        {selectedLocation && (
-          <span className="ml-auto mr-2 flex min-w-0 items-center gap-1 text-xs text-brand-dark/60">
-            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">{selectedLocation.name}</span>
-          </span>
-        )}
       </div>
       <RadixDialog.Portal>
         <RadixDialog.Overlay className="fixed inset-0 z-40 bg-brand-dark/40" />

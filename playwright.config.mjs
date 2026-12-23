@@ -35,6 +35,13 @@ if (process.env.WOMPI_LIVE === "1") {
   testEnv.WOMPI_CLIENT_SECRET ??= "test-wompi-secret";
 }
 
+// Students' online payments (backlog 007 + 012). N1co's API is played by
+// the spec itself on this port; emails go to the local Mailpit.
+testEnv.PAYMENT_KEYS_SECRET ??= Buffer.alloc(32, 7).toString("base64");
+testEnv.N1CO_API_URL ??= "http://127.0.0.1:3199/api";
+testEnv.MAILPIT_URL ??= "http://127.0.0.1:54324";
+testEnv.CRON_SECRET ??= "test-cron-secret";
+
 // Signed out, plain localhost is English in the tests (the app's default
 // is Spanish); sv.localhost is the Spanish one.
 testEnv.DEFAULT_MARKET ??= "us";
@@ -42,7 +49,12 @@ testEnv.DEFAULT_MARKET ??= "us";
 // The specs (e.g. isolation.spec) read the same keys.
 for (const [k, v] of Object.entries(testEnv)) process.env[k] ??= v;
 
-const PORT = 3100;
+// E2E_PORT: another port when 3100 is taken. Each has its own build dir
+// (Next locks it).
+const PORT = Number(process.env.E2E_PORT ?? 3100);
+process.env.E2E_PORT = String(PORT);
+testEnv.NEXT_PUBLIC_APP_URL = `http://localhost:${PORT}`;
+process.env.NEXT_PUBLIC_APP_URL = testEnv.NEXT_PUBLIC_APP_URL;
 
 export default defineConfig({
   testDir: "e2e",
@@ -71,6 +83,6 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
-    env: { ...testEnv, NEXT_DIST_DIR: ".next-e2e" },
+    env: { ...testEnv, NEXT_DIST_DIR: PORT === 3100 ? ".next-e2e" : `.next-e2e-${PORT}` },
   },
 });

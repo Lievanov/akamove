@@ -6,6 +6,7 @@ import { MapPin, Pencil } from "lucide-react";
 import { getLocations, getLocationCount } from "@/api/location/location";
 import Loading from "@/app/components/Loading";
 import { Toast } from "@/app/components/ui/Toast";
+import SettingsTabs from "@/app/components/membership/SettingsTabs";
 import { PageHeader } from "@/app/components/ui/PageHeader";
 import { usePageTour } from "@/app/context/OnboardingContext";
 import { TOURS } from "@/app/components/onboarding/tours";
@@ -57,6 +58,7 @@ function Locations() {
   return (
     <>
       <PageHeader title={t("title")} actions={addLocationButton} />
+      <SettingsTabs />
       <div className="mx-auto mb-8 max-w-5xl px-4 pt-6">
         {alert.text && (
           <Toast

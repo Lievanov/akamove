@@ -1,7 +1,7 @@
-import { changePlan } from "@/lib/billing/changes";
-import { billingRoute } from "@/lib/billing/route";
+import { providerRoute } from "@/lib/billing/providers";
 
-// Switch a subscribed studio to body.plan / body.interval. Upgrades apply
-// now; downgrades at the period end. Moving to Starter is cancel/, not
-// this route.
-export const POST = billingRoute("change-plan", ({ body, billing }) => changePlan(billing, body));
+export const runtime = "nodejs";
+
+// Switch to body.plan / body.interval. Upgrades apply now; the rest at
+// the end of the paid period. Moving to Starter is cancel/, not this.
+export const POST = providerRoute("change-plan", "changePlan");

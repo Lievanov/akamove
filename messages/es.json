@@ -68,13 +68,13 @@
       "students": "Estudiantes",
       "classes": "Clases",
       "payments": "Pagos",
+      "punchPasses": "Pases de clases",
       "events": "Eventos",
       "periods": "Períodos",
-      "instructors": "Instructores",
       "privateLessons": "Clases privadas",
-      "locations": "Sedes",
       "settings": "Configuración",
-      "notes": "Notas"
+      "notes": "Notas",
+      "memberships": "Membresías"
     },
     "closeMenu": "Cerrar menú",
     "openMenu": "Abrir menú",
@@ -82,9 +82,6 @@
     "studio": "ESTUDIO",
     "studioLabel": "Estudio",
     "selectStudio": "Selecciona un estudio…",
-    "location": "SEDE",
-    "locationLabel": "Sede",
-    "selectLocation": "Selecciona una sede…",
     "dashboard": "Panel",
     "adminDivider": "Administración",
     "pending": "pendientes",
@@ -285,7 +282,8 @@
     "plan": "Plan",
     "planRequired": "El plan es obligatorio",
     "trialUsed": "Ya usaste tu prueba gratuita.",
-    "planHint": "Starter es gratis. Para Studio o Pro Studio ingresarás los datos de pago en el siguiente paso, en el pago seguro de Stripe.",
+    "planHint": "Starter es gratis. Para Studio o Pro Studio ingresarás los datos de pago en el siguiente paso, {market, select, sv {con Wompi} other {en el pago seguro de Stripe}}.",
+    "monthlyOnly": "Se paga por mes: Wompi acepta hasta {max} por pago.",
     "submit": {
       "openingCheckout": "Abriendo el pago…",
       "creating": "Creando…",
@@ -385,6 +383,21 @@
       "title": "Estudiantes",
       "subtitle": "Activo significa inscrito en el período actual",
       "onRoster": "<n>{count}</n> en la lista"
+    },
+    "location": "Sede",
+    "allLocations": "Todas las sedes",
+    "takings": {
+      "title": "Ingresos de hoy",
+      "subtitle": "Montos registrados, antes de aplicar créditos",
+      "empty": "Hoy no se han registrado pagos.",
+      "noMethod": "Sin método",
+      "total": "Total"
+    },
+    "toRenew": {
+      "title": "Por renovar",
+      "count": "{count, plural, one {# estudiante} other {# estudiantes}}",
+      "empty": "Todos están al día.",
+      "unnamed": "Estudiante sin nombre"
     }
   },
   "tours": {
@@ -444,10 +457,6 @@
       "s3": {
         "title": "Activa o inactiva",
         "body": "Las sedes inactivas dejan de aparecer en los horarios de períodos nuevos, pero se conservan sus horarios e historial anteriores."
-      },
-      "s4": {
-        "title": "Selector de sede",
-        "body": "Cambia la sede que muestra el panel."
       }
     },
     "classes": {
@@ -556,9 +565,10 @@
     "progress": "{completed} de {total} listos",
     "steps": {
       "settings": {
-        "title": "Define tus precios de clases predeterminados",
-        "description": "Las opciones de precio que los estudiantes pueden pagar por un período. Cada período nuevo empieza con ellas.",
-        "action": "Abrir Configuración"
+        "title": "Define tus precios",
+        "description": "Las opciones de precio que los estudiantes pueden pagar por un período. Cada período nuevo empieza con ellas. ¿Cobras por pase de clases?",
+        "action": "Abrir Configuración",
+        "altAction": "Crea un tipo de pase"
       },
       "locations": {
         "title": "Agrega tu primera sede",
@@ -674,7 +684,8 @@
     "Groupon": "Groupon",
     "Gift Certificate": "Certificado de regalo",
     "Bank Transfer": "Transferencia",
-    "Wompi": "Wompi"
+    "Wompi": "Wompi",
+    "N1co": "N1co"
   },
   "students": {
     "title": "Estudiantes",
@@ -714,7 +725,14 @@
       "period": "Período",
       "amount": "Monto",
       "updatePayment": "Editar pago"
-    }
+    },
+    "tabs": {
+      "label": "Secciones de estudiantes",
+      "all": "Todos",
+      "renewals": "Por renovar"
+    },
+    "notEnrolled": "Sin inscripción en este período",
+    "clearFilter": "Quitar filtro"
   },
   "studentForm": {
     "firstName": "Nombre",
@@ -810,6 +828,8 @@
       "expiryBeforePurchase": "La fecha de vencimiento no puede ser anterior a la fecha de compra.",
       "typeOption": "{name} · {count, plural, one {# entrada} other {# entradas}} · {price}",
       "custom": "Pase personalizado",
+      "noTypesAdmin": "No hay tipos de pase para elegir. <link>Crea un tipo de pase</link> o completa un pase personalizado aquí abajo.",
+      "noTypesStaff": "No hay tipos de pase para elegir. Pide a un administrador que los agregue o completa un pase personalizado aquí abajo.",
       "pass": "Pase",
       "name": "Nombre",
       "namePlaceholder": "Pase de 10 clases",
@@ -843,6 +863,58 @@
       "noLocation": "Sin sede",
       "notes": "Notas",
       "optional": "Opcional"
+    }
+  },
+  "punchPasses": {
+    "title": "Pases de clases",
+    "tabs": {
+      "label": "Secciones de pases de clases",
+      "sold": "Vendidos",
+      "types": "Tipos de pase"
+    },
+    "types": {
+      "title": "Tipos de pase de clases",
+      "body": "Los pases que vendes, como 5 o 10 clases a un precio fijo. Cada clase a la que asiste un estudiante usa una entrada. Cambiar un tipo no cambia los pases ya vendidos.",
+      "add": "Agregar tipo de pase",
+      "new": "Nuevo tipo de pase",
+      "edit": "Editar tipo de pase",
+      "empty": {
+        "title": "Aún no hay tipos de pase",
+        "description": "Agrega los pases que vendes para que el personal pueda elegir uno desde la página de un estudiante. Aún puedes vender un pase personalizado sin ellos."
+      },
+      "name": "Nombre",
+      "namePlaceholder": "Pase de 10 clases",
+      "nameRequired": "El nombre es obligatorio",
+      "entries": "Entradas",
+      "entriesRequired": "Las entradas son obligatorias",
+      "entriesInvalid": "Usa un número entero mayor que 0",
+      "price": "Precio",
+      "priceRequired": "El precio es obligatorio",
+      "priceNegative": "El precio no puede ser negativo",
+      "validity": "Válido por (días)",
+      "validityPlaceholder": "Déjalo vacío para que no venza",
+      "validityInvalid": "Usa un número entero de días, o déjalo vacío",
+      "validFor": "Válido por",
+      "offer": "Ofrecer este pase al vender",
+      "actions": "Acciones",
+      "hidden": "Oculto",
+      "days": "{count, plural, one {# día} other {# días}}",
+      "noExpiry": "No vence",
+      "editNamed": "Editar {name}",
+      "deleteNamed": "Eliminar {name}",
+      "flash": {
+        "added": "Tipo de pase agregado.",
+        "updated": "Tipo de pase actualizado.",
+        "deleted": "Tipo de pase eliminado.",
+        "saveFailed": "No se pudo guardar el tipo de pase. Revisa tu conexión e inténtalo de nuevo.",
+        "loadFailed": "No se pudieron cargar los tipos de pase. Revisa tu conexión y recarga la página.",
+        "deleteFailed": "No se pudo eliminar el tipo de pase. Revisa tu conexión e inténtalo de nuevo."
+      },
+      "deleteDialog": {
+        "title": "¿Eliminar este tipo de pase?",
+        "body": "“{name}” ya no se ofrecerá al vender. Los pases ya vendidos siguen funcionando. Para dejar de ofrecerlo sin eliminarlo, edítalo y desmarca “Ofrecer este pase”.",
+        "confirm": "Eliminar tipo de pase"
+      }
     }
   },
   "punchErrors": {
@@ -1024,13 +1096,13 @@
     "editor": {
       "title": "Editar clases",
       "saved": "Clases guardadas.",
-      "savedDeleteFailed": "Se guardó, pero no se {count, plural, one {pudo eliminar # nivel} other {pudieron eliminar # niveles}}. Puede que aún esté programado en un período.",
+      "savedDeleteFailed": "Se guardó, pero no se {count, plural, one {pudo quitar # nivel} other {pudieron quitar # niveles}}. Revisa tu conexión e inténtalo de nuevo.",
       "saveFailed": "Error al guardar las clases",
       "typeSaved": "Tipo de clase guardado.",
       "typeSaveFailed": "Error al guardar el tipo de clase",
       "intro": "Las clases se agrupan por <strong>tipo de clase</strong> (una línea como Salsa), y cada tipo tiene <strong>niveles</strong> en orden. El orden importa: al crear un período nuevo, cada clase programada sube al siguiente nivel.",
       "unsaved": "Tienes cambios sin guardar en los niveles de este tipo de clase.",
-      "willDelete": "Se {count, plural, one {eliminará # nivel} other {eliminarán # niveles}}.",
+      "willDelete": "Se {count, plural, one {quitará # nivel} other {quitarán # niveles}}. Los que tienen pagos o asistencia se archivan.",
       "clickSave": "Haz clic en Guardar para conservarlos.",
       "discard": "Descartar cambios",
       "classType": "Tipo de clase",
@@ -1063,7 +1135,8 @@
       "levelRequired": "El nivel es obligatorio",
       "levelInteger": "El nivel debe ser un número entero",
       "adding": "Agregando…",
-      "addLevelSubmit": "Agregar nivel"
+      "addLevelSubmit": "Agregar nivel",
+      "savedArchived": "Se guardó. {count, plural, one {# nivel con pagos o asistencia se archivó: ya no aparece} other {# niveles con pagos o asistencia se archivaron: ya no aparecen}} en horarios ni pagos nuevos, pero se {count, plural, one {conserva} other {conservan}} en los anteriores."
     }
   },
   "periods": {
@@ -1137,7 +1210,8 @@
       "addClass": "Agregar clase",
       "create": "Crear período",
       "update": "Guardar período"
-    }
+    },
+    "hint": "Un período es una temporada de clases, normalmente un mes. Tiene sus fechas, precios y horario semanal, y es lo que pagan los estudiantes."
   },
   "payments": {
     "title": "Pagos",
@@ -1150,8 +1224,8 @@
       "one": "pago",
       "many": "pagos"
     },
-    "search": "Busca por nombre o número de teléfono",
-    "noMatchesHint": "Prueba con el nombre o el teléfono de un estudiante.",
+    "search": "Busca por nombre, teléfono o método de pago",
+    "noMatchesHint": "Prueba con el nombre o el teléfono de un estudiante, o un método como “efectivo”.",
     "columns": {
       "student": "Estudiante",
       "date": "Fecha",
@@ -1175,7 +1249,7 @@
     "tabs": {
       "payments": "Pagos",
       "enrollments": "Inscripciones",
-      "punchPasses": "Pases de clases"
+      "online": "En línea"
     },
     "enrollmentsHint": "Quién pagó qué clase, por período.",
     "recordTitle": "Registrar pago: {name}",
@@ -1230,7 +1304,8 @@
       "amount": "Monto",
       "actions": "Acciones",
       "update": "Editar pago"
-    }
+    },
+    "online": "En línea"
   },
   "paymentForm": {
     "amount": "Monto del pago",
@@ -1261,7 +1336,8 @@
     "tabs": {
       "classes": "Clases",
       "event": "Evento",
-      "punchPass": "Pase de clases"
+      "punchPass": "Pase de clases",
+      "membership": "Membresía"
     },
     "event": "Evento",
     "eventRequired": "El evento es obligatorio",
@@ -1332,7 +1408,8 @@
         "eventName": "Evento",
         "event": "Evento",
         "fileSuffix": "pagos"
-      }
+      },
+      "method": "Método"
     }
   },
   "privateLessons": {
@@ -1373,7 +1450,8 @@
       "instructor": "Instructor:",
       "lessons": "Clases privadas:",
       "amount": "Monto:",
-      "perLesson": "Por clase privada:"
+      "perLesson": "Por clase privada:",
+      "method": "Método:"
     },
     "history": "Historial de clases privadas",
     "noHistory": "Aún no se han usado clases privadas.",
@@ -1431,7 +1509,9 @@
       "amountRequired": "El monto es obligatorio",
       "perLesson": "Por clase privada: <strong>{amount}</strong>",
       "create": "Crear clase privada",
-      "update": "Guardar clase privada"
+      "update": "Guardar clase privada",
+      "method": "Método de pago",
+      "methodRequired": "El método de pago es obligatorio"
     },
     "recordDialog": {
       "title": "Registrar una clase privada",
@@ -1472,6 +1552,37 @@
       "invalid_class": "Esa clase no es de este estudio.",
       "invalid_location": "Esa sede no es de este estudio.",
       "failed": "No se pudo revisar este código. Revisa tu conexión e inténtalo de nuevo."
+    },
+    "findStudent": "Busca un estudiante",
+    "start": "Busca al estudiante por nombre o escanea el código de su app.",
+    "cameraOpen": "Escanear código QR",
+    "cameraClose": "Cerrar cámara",
+    "person": {
+      "paidUp": "Al día",
+      "notPaid": "Sin pago",
+      "loading": "Revisando pagos…",
+      "loadFailed": "No se pudieron revisar los pagos de este estudiante.",
+      "retry": "Intentar de nuevo",
+      "period": "Este período",
+      "noPeriod": "Hoy no hay ningún período activo.",
+      "noPayment": "Sin pago en {period}",
+      "pass": "Pase de clases",
+      "noPass": "Sin pase disponible",
+      "alreadyToday": "Ya usó una entrada hoy a las {time}.",
+      "nothingToRecord": "Pagó el período, así que no hay nada que registrar.",
+      "useEntry": "Usar 1 entrada",
+      "recordPayment": "Registrar pago",
+      "sellPass": "Vender pase",
+      "next": "Siguiente estudiante",
+      "singleClass": "Clase única",
+      "lastSingleClass": "Última clase única",
+      "paidOn": "pagada el {date}",
+      "activePass": "Pase activo",
+      "membership": "Membresía",
+      "activeMembership": "Membresía activa",
+      "membershipThrough": "pagada hasta el {date}",
+      "membershipEnded": "venció el {date}, todavía en sus 10 días extra",
+      "renewMembership": "Renovar membresía"
     }
   },
   "settings": {
@@ -1484,8 +1595,10 @@
     "tabs": {
       "label": "Secciones de configuración",
       "general": "General",
-      "punchPasses": "Pases de clases",
-      "membership": "Membresía"
+      "membership": "Membresía",
+      "locations": "Sedes",
+      "instructors": "Instructores",
+      "onlinePayments": "Pagos en línea"
     },
     "prices": {
       "title": "Precios predeterminados",
@@ -1543,50 +1656,6 @@
         "title": "¿Revocar esta invitación?",
         "body": "{email} no se agregará al estudio cuando inicie sesión. Puedes invitarle de nuevo más adelante.",
         "confirm": "Revocar invitación"
-      }
-    },
-    "passTypes": {
-      "title": "Tipos de pase de clases",
-      "body": "Los pases que vendes, como 5 o 10 clases a un precio fijo. Cada clase a la que asiste un estudiante usa una entrada. Cambiar un tipo no cambia los pases ya vendidos.",
-      "add": "Agregar tipo de pase",
-      "new": "Nuevo tipo de pase",
-      "edit": "Editar tipo de pase",
-      "empty": {
-        "title": "Aún no hay tipos de pase",
-        "description": "Agrega los pases que vendes para que el personal pueda elegir uno desde la página de un estudiante. Aún puedes vender un pase personalizado sin ellos."
-      },
-      "name": "Nombre",
-      "namePlaceholder": "Pase de 10 clases",
-      "nameRequired": "El nombre es obligatorio",
-      "entries": "Entradas",
-      "entriesRequired": "Las entradas son obligatorias",
-      "entriesInvalid": "Usa un número entero mayor que 0",
-      "price": "Precio",
-      "priceRequired": "El precio es obligatorio",
-      "priceNegative": "El precio no puede ser negativo",
-      "validity": "Válido por (días)",
-      "validityPlaceholder": "Déjalo vacío para que no venza",
-      "validityInvalid": "Usa un número entero de días, o déjalo vacío",
-      "validFor": "Válido por",
-      "offer": "Ofrecer este pase al vender",
-      "actions": "Acciones",
-      "hidden": "Oculto",
-      "days": "{count, plural, one {# día} other {# días}}",
-      "noExpiry": "No vence",
-      "editNamed": "Editar {name}",
-      "deleteNamed": "Eliminar {name}",
-      "flash": {
-        "added": "Tipo de pase agregado.",
-        "updated": "Tipo de pase actualizado.",
-        "deleted": "Tipo de pase eliminado.",
-        "saveFailed": "No se pudo guardar el tipo de pase. Revisa tu conexión e inténtalo de nuevo.",
-        "loadFailed": "No se pudieron cargar los tipos de pase. Revisa tu conexión y recarga la página.",
-        "deleteFailed": "No se pudo eliminar el tipo de pase. Revisa tu conexión e inténtalo de nuevo."
-      },
-      "deleteDialog": {
-        "title": "¿Eliminar este tipo de pase?",
-        "body": "“{name}” ya no se ofrecerá al vender. Los pases ya vendidos siguen funcionando. Para dejar de ofrecerlo sin eliminarlo, edítalo y desmarca “Ofrecer este pase”.",
-        "confirm": "Eliminar tipo de pase"
       }
     },
     "language": {
@@ -1752,7 +1821,9 @@
     "useStripe": "Este estudio paga con Stripe.",
     "payFirst": "Primero paga tu renovación y luego cambia de plan.",
     "invalidReturn": "No pudimos verificar ese pago. Si se procesó, aparecerá en unos minutos.",
-    "overWompiLimit": "Wompi acepta hasta $1,000 por pago. Elige la opción mensual para este plan."
+    "overWompiLimit": "Wompi acepta hasta $1,000 por pago. Elige la opción mensual para este plan.",
+    "notMember": "No eres parte de este estudio.",
+    "billingDetailsNeeded": "Primero agrega tus datos de facturación."
   },
   "wompi": {
     "productName": "RitmoPass {plan}: {interval, select, year {1 año} other {1 mes}}",
@@ -1803,7 +1874,8 @@
       "amount": "Monto",
       "paidThrough": "Pagado hasta",
       "includesTestPeriod": "Incluye {amount} de período de prueba",
-      "planLine": "{plan} · {interval, select, year {anual} other {mensual}}"
+      "planLine": "{plan} · {interval, select, year {anual} other {mensual}}",
+      "dte": "Factura {number}"
     },
     "notice": {
       "dueSoon": "{days, plural, =0 {Tu plan de RitmoPass vence hoy} one {Tu plan de RitmoPass vence mañana} other {Tu plan de RitmoPass vence en # días}}, el {date}.",
@@ -1812,6 +1884,11 @@
       "askAdmin": "Pídele a un administrador que pague.",
       "renew": "Renovar",
       "payNow": "Pagar ahora"
+    },
+    "details": {
+      "edit": "Editar datos de facturación",
+      "saveAndPay": "Guardar y pagar",
+      "saved": "Datos de facturación guardados."
     }
   },
   "language": {
@@ -1832,23 +1909,34 @@
       "body": "Para gimnasios, pilates, yoga, baile y salsa en El Salvador: las clases, entradas y pagos de cada alumno en un solo lugar.",
       "free": "Gratis hasta 25 estudiantes.",
       "studio": {
-        "label": "Ilustración de un estudio en miniatura: una persona escanea su pase en el teléfono en el check-in y luego baila salsa, hace yoga, entrena en un reformer de pilates y hace sentadillas con barra.",
+        "label": "Ilustración de estudios en miniatura, cada uno con su propio pase: una persona escanea su pase en el teléfono en el check-in; en los demás, baila, hace yoga, entrena en un reformer de pilates, hace sentadillas con barra y escala un muro de boulder.",
+        "left": "{count, plural, one {Le queda # clase} other {Le quedan # clases}}",
+        "pass": "Check-in · Pase de {count} clases",
+        "places": {
+          "checkin": "Tu estudio",
+          "salsa": "Estudio de baile",
+          "yoga": "Estudio de yoga",
+          "pilates": "Estudio de pilates",
+          "weights": "Gimnasio",
+          "climbing": "Gimnasio de escalada"
+        },
         "pick": "Ir a un momento",
         "pause": "Pausar la animación",
         "play": "Reanudar la animación",
         "steps": {
           "checkin": "Check-in",
-          "salsa": "Salsa",
+          "salsa": "Baile",
           "yoga": "Yoga",
           "pilates": "Pilates",
-          "weights": "Pesas"
+          "weights": "Pesas",
+          "climbing": "Escalada"
         }
       }
     },
     "sample": {
-      "pass": "Pase de 10 clases",
+      "pass": "Pase de {count} clases",
       "inUse": "En uso",
-      "of": "de 10 clases disponibles",
+      "of": "de {count} clases disponibles",
       "dates": "Comprado el 1 oct · Vence el 31 dic",
       "checkIn": "Hacer check-in",
       "showDesk": "Muestra esto en la recepción",
@@ -2034,10 +2122,26 @@
     },
     "edge": {
       "heading": "Cuando ya no quedan clases",
-      "body": "Sin un pase con clases disponibles, la app no genera el código. La recepción le vende uno nuevo y el alumno entra a su clase.",
-      "phone": "No tienes un pase con clases disponibles en este estudio. Pregunta en la recepción por uno nuevo.",
-      "sellNew": "Vender pase nuevo",
-      "sold": "Listo: le quedan 12 clases."
+      "body": "Sin un pase con clases disponibles, la app no genera el código. El alumno compra otro ahí mismo, paga con tarjeta y entra a su clase.",
+      "phone": "No tienes un pase con clases disponibles en este estudio. Compra uno para hacer check-in.",
+      "buy": "Comprar un pase",
+      "choose": "Elige tu pase",
+      "pick": "Elige un pase",
+      "classes": "{count} clases",
+      "pay": "Pagar {price} con tarjeta",
+      "paying": "Procesando el pago…",
+      "paid": "Pago recibido",
+      "dates": "Comprado hoy",
+      "soon": "Pago en la app: próximamente",
+      "steps": {
+        "choose": "El alumno elige uno de tus pases",
+        "pay": "Paga con tarjeta desde su teléfono",
+        "enter": "Las clases se suman y ya puede hacer check-in"
+      },
+      "play": "Ver la compra",
+      "pause": "Pausar",
+      "again": "Ver de nuevo",
+      "today": "Hoy, la recepción le vende el pase nuevo en segundos. Compra de ejemplo: no se cobra nada."
     },
     "schedule": {
       "heading": "Tu horario, a la vista de todos",
@@ -2078,7 +2182,10 @@
       "title": "Que entren. Nosotros llevamos la cuenta.",
       "body": "Gratis para estudios de hasta 25 estudiantes.",
       "footer": "© {year} RitmoPass.",
-      "deleteAccount": "Eliminar una cuenta"
+      "deleteAccount": "Eliminar una cuenta",
+      "legal": "Legal",
+      "terms": "Términos",
+      "privacy": "Privacidad"
     }
   },
   "deleteAccount": {
@@ -2117,7 +2224,8 @@
       "classes": "Clases",
       "privateLessons": "Clases privadas",
       "events": "Eventos",
-      "punchPasses": "Pases de clases"
+      "punchPasses": "Pases de clases",
+      "memberships": "Membresías"
     },
     "classes": {
       "title": "Estudiantes por clase en este período",
@@ -2144,5 +2252,405 @@
     "studentCount": {
       "title": "Estudiantes inscritos en este período"
     }
+  },
+  "studentSearch": {
+    "label": "Busca un estudiante",
+    "whoPays": "¿Quién paga?",
+    "placeholder": "Nombre o número de teléfono",
+    "none": "Ningún estudiante coincide con “{term}”.",
+    "failed": "No se pudo buscar. Revisa tu conexión e inténtalo de nuevo.",
+    "unnamed": "Estudiante sin nombre"
+  },
+  "renewals": {
+    "hint": "Pagaron en {previous} y todavía no en {period}, o su pase de clases terminó o está por terminar.",
+    "hintFirstPeriod": "Estudiantes con un pase de clases que terminó o está por terminar. A partir de tu segundo período, aquí también aparecen quienes no han vuelto a pagar.",
+    "hintNoPeriod": "Estudiantes con un pase de clases que terminó o está por terminar. Hoy no hay ningún período activo, así que no se comparan los pagos por período.",
+    "count": "{count, plural, one {# estudiante} other {# estudiantes}}",
+    "why": "Motivo",
+    "sellPass": "Vender pase",
+    "reasons": {
+      "not_renewed": "Sin renovar",
+      "pass_ended": "Pase terminado el {date}",
+      "pass_expiring": "El pase vence el {date}",
+      "pass_low": "{count, plural, one {Queda # entrada} other {Quedan # entradas}}",
+      "membership_grace": "Su membresía venció el {date}",
+      "membership_ending": "Su membresía vence el {date}"
+    },
+    "empty": {
+      "title": "Todos están al día",
+      "description": "Nadie tiene una renovación pendiente por ahora."
+    },
+    "renewMembership": "Renovar membresía"
+  },
+  "billingDetails": {
+    "title": "Datos de facturación",
+    "body": "Con estos datos emitimos la factura electrónica (DTE) de cada pago.",
+    "document_type": "Documento",
+    "types": {
+      "factura": "Factura de consumidor final",
+      "credito_fiscal": "Comprobante de crédito fiscal"
+    },
+    "legal_name": "Nombre o razón social",
+    "tax_id": "NIT o DUI",
+    "taxIdInvalid": "Escribe un DUI (9 dígitos) o NIT (14 dígitos).",
+    "nrc": "NRC",
+    "nrcInvalid": "Escribe el NRC como aparece en tu tarjeta de contribuyente.",
+    "activity": "Actividad económica (giro)",
+    "address": "Dirección",
+    "email": "Correo para la factura",
+    "required": "Obligatorio",
+    "saveFailed": "No se pudieron guardar los datos. Revisa tu conexión e inténtalo de nuevo."
+  },
+  "paymentErrors": {
+    "offline": "No se pudo conectar con los pagos en línea. Revisa tu conexión e inténtalo de nuevo.",
+    "generic": "Algo salió mal con los pagos en línea. Inténtalo de nuevo.",
+    "notAvailable": "Los pagos en línea no están disponibles para este estudio.",
+    "pickItem": "Elige qué va a pagar el estudiante.",
+    "pickProvider": "Elige Wompi o N1co.",
+    "missingKeys": "Completa las llaves para conectar la cuenta.",
+    "keysRefused": "Esas llaves no funcionaron. Cópialas de nuevo desde tu cuenta y revisa que estén completas.",
+    "testAccount": "Es una cuenta de prueba: sus pagos no son reales. Conecta tu cuenta real.",
+    "providerFailed": "No pudimos conectar con tu proveedor de pagos. Inténtalo de nuevo en un minuto.",
+    "readOnly": "Tu estudio está en solo lectura hasta que se pague su plan de RitmoPass.",
+    "notConnected": "Tu estudio aún no ha conectado Wompi o N1co.",
+    "studentNotFound": "No encontramos a ese estudiante.",
+    "orderNotFound": "No encontramos ese enlace.",
+    "eventOver": "Ese evento ya pasó.",
+    "noPrice": "Todavía no tiene precio, así que no hay nada que cobrar.",
+    "overLimit": "Wompi acepta hasta ${max} por pago.",
+    "alreadyPaid": "Ese enlace ya fue pagado."
+  },
+  "memberships": {
+    "title": "Membresías",
+    "tabs": {
+      "label": "Secciones de membresías",
+      "members": "Estudiantes",
+      "types": "Membresías que ofreces"
+    },
+    "interval": {
+      "month": "Mensual",
+      "year": "Anual"
+    },
+    "status": {
+      "active": "Activa",
+      "ending": "Por vencer",
+      "grace": "Vencida",
+      "ended": "Terminada"
+    },
+    "noun": {
+      "one": "membresía",
+      "many": "membresías"
+    },
+    "columns": {
+      "student": "Estudiante",
+      "membership": "Membresía",
+      "paidThrough": "Pagada hasta",
+      "actions": "Acciones"
+    },
+    "notRenewing": "No se renovará.",
+    "renew": "Renovar",
+    "empty": {
+      "title": "Nadie tiene una membresía todavía",
+      "description": "Regístrala desde la página del estudiante o desde Registrar pago → Membresía.",
+      "action": "Ir a Estudiantes"
+    },
+    "card": {
+      "title": "Membresía",
+      "add": "Agregar membresía",
+      "none": "Este estudiante no tiene una membresía.",
+      "loadError": "No se pudo cargar la membresía. Recarga la página.",
+      "paidThrough": "Pagada hasta el {date}.",
+      "endedOn": "Venció el {date}.",
+      "stop": "Dejar de renovar",
+      "resume": "Volver a renovar",
+      "stopped": "La membresía no se renovará.",
+      "resumed": "La membresía se volverá a renovar.",
+      "payments": "Pagos",
+      "covers": "Del {from} al {to}",
+      "online": "En línea",
+      "undo": "Deshacer este pago",
+      "undone": "Pago deshecho.",
+      "stopDialog": {
+        "title": "¿Dejar de renovar?",
+        "body": "Sigue vigente hasta el {date}. Dejaremos de enviar recordatorios para renovarla."
+      },
+      "undoDialog": {
+        "title": "¿Deshacer este pago?",
+        "body": "Se borra el pago de {amount} y la membresía vuelve a la fecha que tenía antes.",
+        "confirm": "Deshacer pago"
+      }
+    },
+    "form": {
+      "membership": "Membresía",
+      "interval": "Paga",
+      "amount": "Monto",
+      "amountRequired": "El monto es obligatorio",
+      "method": "Método de pago",
+      "methodRequired": "El método de pago es obligatorio",
+      "record": "Registrar pago",
+      "recorded": "{name} pagada hasta el {date}.",
+      "current": "Tiene {name}, pagada hasta el {date}.",
+      "noTypesAdmin": "Tu estudio aún no ofrece membresías. <link>Crea una</link> primero.",
+      "noTypesStaff": "Tu estudio aún no ofrece membresías. Pídele a un administrador que cree una."
+    },
+    "errors": {
+      "generic": "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.",
+      "student_not_found": "No encontramos a ese estudiante.",
+      "invalid_membership": "Elige una membresía y si es mensual o anual.",
+      "invalid_amount": "Escribe un monto de 0 o más.",
+      "membership_not_found": "No encontramos esa membresía.",
+      "payment_not_found": "No encontramos ese pago.",
+      "not_undoable": "Solo se puede deshacer el último pago registrado en el estudio.",
+      "studio_read_only": "Tu estudio está en solo lectura hasta que se pague su plan de RitmoPass."
+    },
+    "types": {
+      "title": "Membresías que ofreces",
+      "body": "Los estudiantes pagan por adelantado un mes o un año. Nada se cobra automáticamente: les recordamos antes de que venza.",
+      "add": "Agregar membresía",
+      "new": "Nueva membresía",
+      "edit": "Editar membresía",
+      "name": "Nombre",
+      "namePlaceholder": "p. ej. Ilimitada",
+      "nameRequired": "El nombre es obligatorio",
+      "description": "Qué incluye (opcional)",
+      "descriptionPlaceholder": "p. ej. Todas las clases grupales",
+      "monthlyPrice": "Precio por mes",
+      "yearlyPrice": "Precio por año",
+      "priceHint": "Deja uno vacío si no lo ofreces.",
+      "priceInvalid": "Escribe un precio mayor que 0",
+      "priceNeeded": "Escribe al menos un precio",
+      "offer": "Ofrecer a los estudiantes",
+      "month": "Mes",
+      "year": "Año",
+      "actions": "Acciones",
+      "hidden": "No se ofrece",
+      "editNamed": "Editar {name}",
+      "deleteNamed": "Eliminar {name}",
+      "empty": {
+        "title": "Aún no hay membresías",
+        "description": "Crea una para que los estudiantes paguen por mes o por año."
+      },
+      "flash": {
+        "added": "Membresía agregada.",
+        "updated": "Membresía actualizada.",
+        "deleted": "Membresía eliminada.",
+        "loadFailed": "No se pudieron cargar las membresías.",
+        "saveFailed": "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.",
+        "deleteFailed": "No se pudo eliminar. Inténtalo de nuevo."
+      },
+      "deleteDialog": {
+        "title": "¿Eliminar esta membresía?",
+        "body": "{name} dejará de ofrecerse. Quienes ya la tienen la conservan hasta que venza.",
+        "confirm": "Eliminar"
+      }
+    }
+  },
+  "onlinePayments": {
+    "share": {
+      "whatsapp": "Enviar por WhatsApp",
+      "copy": "Copiar enlace",
+      "copied": "Copiado"
+    },
+    "link": {
+      "title": "Enlace de pago",
+      "body": "El estudiante paga con tarjeta por {provider} y el pago se registra solo.",
+      "testMode": "Cuenta de prueba: no se cobra dinero real.",
+      "notConnected": "Conecta tu cuenta de Wompi o N1co para que los estudiantes paguen con tarjeta desde un enlace.",
+      "connect": "Conectar una cuenta",
+      "what": "Qué va a pagar",
+      "kinds": {
+        "classes": "Clases",
+        "punch_pass": "Pase de clases",
+        "event": "Evento",
+        "membership": "Membresía"
+      },
+      "period": "Período",
+      "classes": "Clases",
+      "classesHint": "El precio sale de la lista de precios del período. Los créditos no se aplican a los enlaces.",
+      "pickFirst": "Elige qué va a pagar el estudiante.",
+      "create": "Crear enlace",
+      "creating": "Creando…",
+      "ready": "{title}: {amount}. El enlace funciona hasta el {date}.",
+      "message": "¡Hola {name}! Este es el enlace para pagar {title} ({amount}) en {studio}:"
+    },
+    "orders": {
+      "student": "Estudiante",
+      "what": "Concepto",
+      "created": "Creado",
+      "amount": "Monto",
+      "actions": "Acciones",
+      "noun": {
+        "one": "enlace",
+        "many": "enlaces"
+      },
+      "status": {
+        "open": "Esperando el pago",
+        "paid": "Pagado",
+        "expired": "Vencido",
+        "cancelled": "Cancelado"
+      },
+      "expires": "Funciona hasta el {date}",
+      "paidOn": "Pagado el {date}",
+      "share": "Enviar el enlace",
+      "check": "Revisar si ya se pagó",
+      "cancel": "Cancelar enlace",
+      "nowPaid": "Ya se pagó y el pago quedó registrado.",
+      "notPaidYet": "Todavía no se ha pagado.",
+      "cancelled": "Enlace cancelado.",
+      "empty": {
+        "title": "Aún no hay enlaces de pago",
+        "description": "Crea uno desde Registrar pago, con el estudiante al que quieres cobrar."
+      },
+      "cancelDialog": {
+        "title": "¿Cancelar este enlace?",
+        "body": "Si el estudiante lo paga de todos modos, te avisaremos aquí para que le devuelvas el dinero."
+      }
+    },
+    "issues": {
+      "title": "{count, plural, one {# pago por devolver} other {# pagos por devolver}}",
+      "body": "Este dinero llegó a tu cuenta pero no corresponde a nada por pagar. Devuélvelo desde tu cuenta de Wompi o N1co y luego márcalo aquí.",
+      "reasons": {
+        "paid_twice": "Se pagó dos veces.",
+        "short": "Se pagó menos de los {amount} que costaba.",
+        "cancelled": "El enlace ya estaba cancelado.",
+        "item_gone": "Lo que se pagó ya no existe."
+      },
+      "reference": "referencia {id}",
+      "resolve": "Ya lo devolví",
+      "resolved": "Marcado como devuelto.",
+      "resolveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+      "resolveDialog": {
+        "title": "¿Ya lo devolviste?",
+        "body": "Esto solo lo quita de la lista. RitmoPass no mueve dinero: primero devuelve los {amount} en tu cuenta de Wompi o N1co."
+      }
+    },
+    "settings": {
+      "title": "Pagos de estudiantes",
+      "body": "Conecta tu propia cuenta de Wompi o N1co. El dinero llega directo a ella; nunca pasa por RitmoPass.",
+      "provider": "Proveedor",
+      "where": {
+        "wompi": "En el panel de Wompi, abre tu negocio (Aplicativo) y copia su App ID y su API Secret.",
+        "n1co": "En el portal de N1co, abre Configuración → Opciones de desarrollador → Checkout Link y copia la llave secreta."
+      },
+      "appId": "App ID",
+      "apiSecret": "API Secret",
+      "secretKey": "Llave secreta",
+      "keepKey": "Déjalo vacío para conservar la actual",
+      "sandbox": "Es una llave de prueba (sandbox)",
+      "required": "Obligatorio",
+      "replaces": "{next} reemplazará a {current}. Los enlaces ya enviados con {current} todavía cuentan si se pagan.",
+      "connect": "Conectar",
+      "checking": "Verificando…",
+      "connected": "Conectada",
+      "testAccount": "Cuenta de prueba",
+      "since": "Desde el {date}",
+      "change": "Cambiar llaves",
+      "disconnect": "Desconectar",
+      "saved": "Guardado.",
+      "disconnected": "Cuenta desconectada.",
+      "safety": "Tus llaves se guardan cifradas y no se vuelven a mostrar. Los datos de las tarjetas se quedan en Wompi o N1co.",
+      "disconnectDialog": {
+        "title": "¿Desconectar la cuenta?",
+        "body": "Los enlaces sin pagar se cancelan y los estudiantes no podrán pagar en línea hasta que conectes una cuenta de nuevo."
+      },
+      "webhook": {
+        "title": "Falta un paso: los avisos de pago",
+        "done": "Los avisos de pago están configurados",
+        "body": "En el portal de N1co, abre Configuración → Webhook, escribe esta dirección y copia aquí el secreto que te da. Mientras tanto, los pagos solo se detectan cuando revisas un enlace, cuando el estudiante regresa después de pagar o durante la noche.",
+        "secret": "Secreto del webhook",
+        "save": "Guardar secreto"
+      }
+    }
+  },
+  "pay": {
+    "loading": {
+      "title": "Revisando tu pago…",
+      "body": "Toma unos segundos."
+    },
+    "paid": {
+      "title": "Pago recibido",
+      "body": "¡Gracias! {studio} ya lo tiene."
+    },
+    "open": {
+      "title": "Todavía no recibimos el pago",
+      "body": "Si acabas de pagar, puede tardar un minuto en llegar. {studio} lo verá en cuanto llegue.",
+      "payNow": "Pagar ahora"
+    },
+    "expired": {
+      "title": "Este enlace venció",
+      "body": "Pídele uno nuevo a {studio}."
+    },
+    "cancelled": {
+      "title": "Este enlace fue cancelado",
+      "body": "Pregunta en {studio} si todavía necesitas pagar."
+    },
+    "notFound": {
+      "title": "No encontramos este pago",
+      "body": "Revisa el enlace o pregunta en tu estudio."
+    }
+  },
+  "emails": {
+    "footer": "Recibes este correo porque administras un estudio en RitmoPass.",
+    "footerStudio": "Enviado por RitmoPass de parte de {studio}. ¿Dudas? Pregunta en tu estudio.",
+    "studioDueSoon": {
+      "subject": "Tu plan de RitmoPass vence el {date}",
+      "title": "Tu plan vence el {date}",
+      "body": "Renueva ahora para que nada se detenga. Si renuevas antes no pierdes días: el tiempo nuevo se suma a lo que ya pagaste.",
+      "button": "Renovar mi plan"
+    },
+    "studioDue": {
+      "subject": "Tu plan de RitmoPass venció",
+      "title": "Tu plan estaba pagado hasta el {date}",
+      "body": "Todo sigue funcionando hasta el {readOnly}. Después, el estudio queda en solo lectura hasta que pagues.",
+      "button": "Renovar mi plan"
+    },
+    "studioGrace": {
+      "subject": "Tu estudio queda en solo lectura el {readOnly}",
+      "title": "Todavía no recibimos tu renovación",
+      "body": "Tu plan estaba pagado hasta el {date}. A partir del {readOnly} podrás ver todo, pero no hacer cambios, hasta que pagues.",
+      "button": "Renovar mi plan"
+    },
+    "studioReceipt": {
+      "subject": "Recibimos tu pago: {amount}",
+      "title": "Gracias por tu pago",
+      "body": "Recibimos {amount} por el plan {plan}. Tu estudio está pagado hasta el {date}.",
+      "button": "Ver mi membresía"
+    },
+    "orderReceipt": {
+      "subject": "Pago recibido: {title}",
+      "title": "Pago recibido",
+      "body": "{studio} recibió tu pago de {amount} por {title}."
+    },
+    "membershipDueSoon": {
+      "subject": "Tu membresía {name} vence el {date}",
+      "title": "Tu membresía vence el {date}",
+      "body": "Renueva {name} en el estudio para seguir. Si renuevas antes no pierdes días."
+    },
+    "membershipDueSoonPay": {
+      "subject": "Tu membresía {name} vence el {date}",
+      "title": "Tu membresía vence el {date}",
+      "body": "Renueva {name} en línea para seguir. Si renuevas antes no pierdes días.",
+      "button": "Renovar ahora"
+    },
+    "membershipDue": {
+      "subject": "Es momento de renovar tu membresía {name}",
+      "title": "Es momento de renovar tu membresía",
+      "body": "{name} estaba pagada hasta el {date}. Tienes 10 días después de esa fecha para renovarla en el estudio."
+    },
+    "membershipDuePay": {
+      "subject": "Es momento de renovar tu membresía {name}",
+      "title": "Es momento de renovar tu membresía",
+      "body": "{name} estaba pagada hasta el {date}. Tienes 10 días después de esa fecha para renovarla.",
+      "button": "Renovar ahora"
+    }
+  },
+  "legal": {
+    "terms": "Términos",
+    "privacy": "Privacidad",
+    "updated": "Última actualización: {date}",
+    "draft": "Borrador: este texto está pendiente de revisión legal y todavía puede cambiar.",
+    "contact": "Contacto",
+    "contactBody": "Escribe a {email}.",
+    "home": "Volver a RitmoPass"
   }
 }

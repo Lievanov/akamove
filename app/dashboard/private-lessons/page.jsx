@@ -31,6 +31,7 @@ import {
 } from "@/app/components/ui/Table";
 import UseClassDialog from "@/app/components/form/UseClassDialog";
 import { useFormat } from "@/app/components/utils/useFormat";
+import { usePaymentMethods } from "@/app/components/utils/usePaymentMethods";
 import { useServerTable } from "@/app/components/utils/useServerTable";
 import { useFlashAlert } from "@/app/components/utils/useFlashAlert";
 
@@ -54,6 +55,7 @@ function Spinner() {
 function LogsRow({ lesson, open }) {
   const t = useTranslations("privateLessons");
   const { formatDate, formatMoney, formatTimeOfDay } = useFormat();
+  const { label: methodLabel } = usePaymentMethods();
   const [logs, setLogs] = useState(null);
 
   useEffect(() => {
@@ -86,6 +88,11 @@ function LogsRow({ lesson, open }) {
             <span>
               <strong>{t("detail.amount")}</strong> {formatMoney(lesson.amount)}
             </span>
+            {lesson.payment_method && (
+              <span>
+                <strong>{t("detail.method")}</strong> {methodLabel(lesson.payment_method)}
+              </span>
+            )}
             <span>
               <strong>{t("detail.perLesson")}</strong> {perLesson}
             </span>

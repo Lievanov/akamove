@@ -12,11 +12,13 @@ import {
   TableHead,
   TableCell,
 } from "@/app/components/ui/Table";
+import { usePaymentMethods } from "@/app/components/utils/usePaymentMethods";
 import { useFormat } from "@/app/components/utils/useFormat";
 
 function EventPaymentsList({ eventId, eventName = "" }) {
   const t = useTranslations("events.payments");
   const { formatDate, formatMoney } = useFormat();
+  const { label: methodLabel } = usePaymentMethods();
 
   const [loading, setLoading] = useState(true);
   const [payments, setPayments] = useState([]);
@@ -105,6 +107,7 @@ function EventPaymentsList({ eventId, eventName = "" }) {
               <TableRow>
                 <TableHead>{t("client")}</TableHead>
                 <TableHead>{t("date")}</TableHead>
+                <TableHead>{t("method")}</TableHead>
                 <TableHead>{t("amount")}</TableHead>
               </TableRow>
             </TableHeader>
@@ -113,13 +116,14 @@ function EventPaymentsList({ eventId, eventName = "" }) {
                 <TableRow key={payment.id}>
                   <TableCell>{payment.client_name || "-"}</TableCell>
                   <TableCell>{formatDate(payment.payment_date)}</TableCell>
+                  <TableCell>{methodLabel(payment.payment_method) || "-"}</TableCell>
                   <TableCell>
                     {formatMoney(payment.payment_amount ?? 0)}
                   </TableCell>
                 </TableRow>
               ))}
               <TableRow className="bg-brand-dark/5 font-bold">
-                <TableCell></TableCell>
+                <TableCell colSpan={2}></TableCell>
                 <TableCell>{t("total")}</TableCell>
                 <TableCell>
                   {formatMoney(payments.reduce((sum, payment) => sum + (payment.payment_amount || 0), 0))}

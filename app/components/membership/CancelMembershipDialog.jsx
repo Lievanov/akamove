@@ -27,8 +27,7 @@ const REASONS = [
 
 // Cancel in one step, then an optional survey. The cancel happens on the
 // first confirm; closing or skipping the survey changes nothing.
-// provider: "wompi" for sv studios (their own cancel routes).
-function CancelMembershipDialog({ open, onOpenChange, tenantId, planName, periodEnd, warnings, onCancelled, provider }) {
+function CancelMembershipDialog({ open, onOpenChange, tenantId, planName, periodEnd, warnings, onCancelled }) {
   const t = useTranslations("membership.cancelDialog");
   const tMembership = useTranslations("membership");
   const errorText = useBillingErrorText();
@@ -55,7 +54,7 @@ function CancelMembershipDialog({ open, onOpenChange, tenantId, planName, period
   const handleCancel = async () => {
     setWorking(true);
     setError("");
-    const { data, error: cancelError } = await cancelMembership(tenantId, provider);
+    const { data, error: cancelError } = await cancelMembership(tenantId);
     setWorking(false);
     if (cancelError) {
       setError(errorText(cancelError));
@@ -69,7 +68,7 @@ function CancelMembershipDialog({ open, onOpenChange, tenantId, planName, period
   const handleFeedback = async () => {
     setWorking(true);
     // Best effort — the cancel already went through.
-    await sendCancelFeedback(tenantId, reason, comment, provider);
+    await sendCancelFeedback(tenantId, reason, comment);
     setWorking(false);
     setStep("thanks");
   };

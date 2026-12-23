@@ -13,7 +13,7 @@ import { OnboardingProvider } from "../context/OnboardingContext";
 import StaffAccessBlocked from "../components/StaffAccessBlocked";
 import BillingNotice from "../components/membership/BillingNotice";
 import { useLocaleSync } from "../components/utils/useLocaleChoice";
-import { canAccess, planAllowsRole } from "./access";
+import { availableInMarket, canAccess, planAllowsRole } from "./access";
 
 function LayoutContent({ children }) {
   const tc = useTranslations("common");
@@ -63,7 +63,8 @@ function LayoutContent({ children }) {
   // self-serve onboarding.
   const needsOnboarding =
     userChecked && !tenantsLoading && availableTenants.length === 0;
-  const allowed = canAccess(pathname, activeTenant?.role);
+  const allowed =
+    canAccess(pathname, activeTenant?.role) && availableInMarket(pathname, activeTenant?.market);
   const planAllowsUser = planAllowsRole(activeTenant?.plan, activeTenant?.role);
 
   useEffect(() => {

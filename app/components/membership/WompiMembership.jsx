@@ -8,9 +8,10 @@ import {
   getWompiBilling,
   getWompiPayments,
   resumeMembership,
-  wompiChangePlan,
+  previewPlanChange,
+  changePlan,
+  startCheckout,
   wompiConfirmReturn,
-  wompiPay,
 } from "@/api/billing/billing";
 import { PageHeader } from "@/app/components/ui/PageHeader";
 import { Toast } from "@/app/components/ui/Toast";
@@ -18,11 +19,12 @@ import { Button, buttonVariants } from "@/app/components/ui/Button";
 import { Alert } from "@/app/components/ui/Alert";
 import { ConfirmDialog } from "@/app/components/ui/ConfirmDialog";
 import { useFormat } from "@/app/components/utils/useFormat";
-import { planPrice } from "@/lib/billing/catalog.mjs";
+import { isPaidPlan, planPrice } from "@/lib/billing/catalog.mjs";
 import { GRACE_DAYS, REMINDER_DAYS, WOMPI_MAX_LINK_AMOUNT, overWompiLimit, wompiState } from "@/lib/wompi/billing";
 import SettingsTabs from "./SettingsTabs";
 import IntervalToggle from "./IntervalToggle";
 import PlanCard from "./PlanCard";
+import BillingDetailsDialog from "./BillingDetailsDialog";
 import CancelMembershipDialog from "./CancelMembershipDialog";
 import { usePlans } from "./usePlans";
 import { useBillingErrorText } from "./useBillingErrorText";
@@ -46,7 +48,7 @@ function WompiMembership() {
   const { formatDate, formatMoney } = useFormat();
   const errorText = useBillingErrorText();
   const router = useRouter();
-  const { plans: PLANS, getPlan, featuresLost, pricePerInterval } = usePlans();
+  const { plans: PLANS, getPlan, featuresLost, pricePerInterval } = usePlans("sv");
   const { activeTenant, refreshTenants } = useActiveTenant();
   const tenantId = activeTenant?.id;
 
@@ -58,6 +60,8 @@ function WompiMembership() {
   const [confirming, setConfirming] = useState(false);
   const [change, setChange] = useState(null); // { plan, preview }
   const [cancelOpen, setCancelOpen] = useState(false);
+  // The invoice details dialog: null, "edit", or the payment it interrupted.
+  const [details, setDetails] = useState(null);
 
   const toast = (text, severity = "success") =>
     setAlert({ text: severity === "error" ? errorText(text) : text, severity });
@@ -138,22 +142,41 @@ function WompiMembership() {
   const onTrial = activeTenant?.trialStatus === "active" && activeTenant?.trialEndsAt;
 
   const renewalAmount = (renewInterval) =>
-    live ? planPrice(nextPlan.value, renewInterval) + testPeriod : null;
+    live ? planPrice(nextPlan.value, renewInterval, "sv") + testPeriod : null;
 
   const pay = async (plan, payInterval, key) => {
     setBusy(key);
-    const { data, error } = await wompiPay(tenantId, plan, payInterval);
+    const { data, error, action } = await startCheckout(tenantId, plan, payInterval);
     if (data?.url) {
       window.location.assign(data.url);
       return;
     }
     setBusy("");
+    if (action === "billing_details") {
+      setDetails({ plan, payInterval, key });
+      return;
+    }
     toast(error, "error");
   };
 
+  // From onboarding with a paid plan picked (?pay=studio&interval=year):
+  // straight on to paying, which asks for the invoice details first.
+  useEffect(() => {
+    if (!tenantId) return;
+    const search = new URLSearchParams(window.location.search);
+    const plan = search.get("pay");
+    if (!isPaidPlan(plan)) return;
+    router.replace("/dashboard/settings/membership");
+    const payInterval = search.get("interval") === "year" ? "year" : "month";
+    setBillingInterval(payInterval);
+    pay(plan, payInterval, `pay-${plan}`);
+    // Runs once, on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tenantId]);
+
   const openChange = async (plan) => {
     setBusy(`change-${plan.value}`);
-    const { data, error } = await wompiChangePlan(tenantId, plan.value, interval, { dryRun: true });
+    const { data, error } = await previewPlanChange(tenantId, plan.value, interval);
     setBusy("");
     if (error) {
       toast(error, "error");
@@ -163,7 +186,7 @@ function WompiMembership() {
   };
 
   const applyChange = async () => {
-    const { data, error } = await wompiChangePlan(tenantId, change.plan.value, interval);
+    const { data, error } = await changePlan(tenantId, change.plan.value, interval);
     if (error) {
       toast(error, "error");
       return;
@@ -177,7 +200,7 @@ function WompiMembership() {
 
   const undoScheduled = async () => {
     setBusy("undo");
-    const { error } = await wompiChangePlan(tenantId, billing.plan, billing.billing_interval);
+    const { error } = await changePlan(tenantId, billing.plan, billing.billing_interval);
     setBusy("");
     if (error) {
       toast(error, "error");
@@ -189,7 +212,7 @@ function WompiMembership() {
 
   const resume = async () => {
     setBusy("resume");
-    const { error } = await resumeMembership(tenantId, "wompi");
+    const { error } = await resumeMembership(tenantId);
     setBusy("");
     if (error) {
       toast(error, "error");
@@ -207,7 +230,7 @@ function WompiMembership() {
     if (!live) {
       const isCurrent = plan.value === current.value;
       if (!paid) return { isCurrent, badge: isCurrent ? tm("badge.current") : null };
-      if (overWompiLimit(planPrice(plan.value, interval))) {
+      if (overWompiLimit(planPrice(plan.value, interval, "sv"))) {
         return {
           isCurrent: isCurrent && onTrial,
           badge: isCurrent && onTrial ? tm("badge.currentTrial") : null,
@@ -223,7 +246,7 @@ function WompiMembership() {
           disabled: !!busy,
           onClick: () => pay(plan.value, interval, `pay-${plan.value}`),
           note: t("card.payNote", {
-            amount: formatMoney(planPrice(plan.value, interval)),
+            amount: formatMoney(planPrice(plan.value, interval, "sv")),
             interval,
           }),
         },
@@ -438,6 +461,11 @@ function WompiMembership() {
           })}
         </ul>
         <p className="mt-4 text-xs text-brand-dark/60">{t("footnote")}</p>
+        {!exempt && (
+          <Button variant="ghost" size="sm" className="mt-2" onClick={() => setDetails("edit")}>
+            {t("details.edit")}
+          </Button>
+        )}
 
         {payments.length > 0 && (
           <section aria-labelledby="wompi-payments-title" className="mt-8">
@@ -466,7 +494,14 @@ function WompiMembership() {
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-2 text-right tabular-nums">{formatMoney(payment.amount)}</td>
+                      <td className="px-4 py-2 text-right tabular-nums">
+                        {formatMoney(payment.amount)}
+                        {payment.dte_number && (
+                          <span className="block text-xs text-brand-dark/60">
+                            {t("history.dte", { number: payment.dte_number })}
+                          </span>
+                        )}
+                      </td>
                       <td className="px-4 py-2">{payment.paid_through_after ? formatDate(new Date(payment.paid_through_after)) : "—"}</td>
                     </tr>
                   ))}
@@ -496,11 +531,22 @@ function WompiMembership() {
         open={cancelOpen}
         onOpenChange={setCancelOpen}
         tenantId={tenantId}
-        provider="wompi"
         planName={current.name}
         periodEnd={paidThrough}
         warnings={null}
         onCancelled={refreshAll}
+      />
+      <BillingDetailsDialog
+        open={!!details}
+        onOpenChange={(open) => !open && setDetails(null)}
+        tenantId={tenantId}
+        submitLabel={details === "edit" ? tc("save") : t("details.saveAndPay")}
+        onSaved={() => {
+          const interrupted = details;
+          setDetails(null);
+          if (interrupted === "edit") toast(t("details.saved"));
+          else pay(interrupted.plan, interrupted.payInterval, interrupted.key);
+        }}
       />
     </>
   );

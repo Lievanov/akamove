@@ -129,6 +129,17 @@ function SetupChecklist() {
                   {!step.done && (
                     <p className="mt-0.5 text-sm text-brand-dark/60">
                       {t(`steps.${step.id}.description`)}
+                      {step.altHref && (
+                        <>
+                          {" "}
+                          <Link
+                            href={step.altHref}
+                            className="font-medium text-brand-vermilion-deep underline"
+                          >
+                            {t(`steps.${step.id}.altAction`)}
+                          </Link>
+                        </>
+                      )}
                     </p>
                   )}
                 </div>

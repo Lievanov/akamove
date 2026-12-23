@@ -1,0 +1,8 @@
+/* The pass purchase on the landing page (BuyPass.jsx) */
+.bp-screen{animation:bp-screen .35s cubic-bezier(.2,.7,.2,1)}
+@keyframes bp-screen{from{opacity:0;transform:translateX(1.25rem)}}
+.bp-check{animation:bp-check .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes bp-check{from{transform:scale(.3);opacity:0}}
+.bp-tap{position:absolute;left:50%;top:50%;width:2.5rem;height:2.5rem;margin:-1.25rem 0 0 -1.25rem;border-radius:9999px;background:rgb(11 31 24/.28);border:2px solid rgb(255 255 255/.75);pointer-events:none;animation:bp-tap .45s ease-out both}
+@keyframes bp-tap{0%{transform:scale(1.7);opacity:0}55%{transform:scale(.8);opacity:1}100%{transform:scale(1);opacity:.9}}
+@media (prefers-reduced-motion:reduce){.bp-screen,.bp-check,.bp-tap{animation:none}}

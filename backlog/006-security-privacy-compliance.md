@@ -109,7 +109,7 @@ invocations. Neither job is a cost risk; the risks are jobs that stop running wi
 | Membership page | after checkout: 10 polls × 2 s; on tab focus | OK — bounded. Tab-focus refetch is 2–3 queries |
 
 - **J1 — Reconcile stops when we leave Vercel.** `vercel.json` is the only scheduler, and on
-  Firebase App Hosting (005) nothing reads it. Billing would drift with no error.
+  Cloud Run (005) nothing reads it. Billing would drift with no error.
   (Already a 005 story; 005's "Cloud Scheduler for period auto-create" story is now removed —
   that job already runs in `pg_cron`, so scheduling it again would run it twice.)
 - **J2 — Reconcile has a scale ceiling.** It syncs every `tenant_billing` row one after another
@@ -154,8 +154,8 @@ invocations. Neither job is a cost risk; the risks are jobs that stop running wi
 - Tests run against local Supabase, never the cloud project.
 
 ## Decisions (proposed 2026-10-13 — change them here if you disagree)
-- **Notification routes:** disabled until the mobile app (003) exists. When 003 ships, rebuild
-  them with auth, per-studio tokens and one send per period/event.
+- **Notification routes:** disabled until the studio app (003, PWA) adds notifications. Then rebuild
+  them with auth, per-studio subscriptions and one send per period/event.
 - **Rate limiter:** Postgres-backed (`rate_limit` table + RPC) — no new vendor or subprocessor.
 - **Staff rights:** staff create students, payments, punches and notes; they can't edit
   payment amounts or delete anything. Admins can do everything.
@@ -202,11 +202,11 @@ student N+1 over the plan limit fails.
       password reset, magic link and `/delete-account` (H2)
 - [ ] `[blocker]` Postgres rate limiter for Next route handlers (per IP + per user), applied to
       every `app/api/*` route except the Stripe webhook (H2)
-- [ ] `[blocker]` Cloud Supabase Auth rate limits reviewed (emails/hour, sign-ins, token refresh, OTP) (H2)
+- [ ] `[blocker]` Auth rate limits reviewed (emails/hour, sign-ins, token refresh, OTP) (H2)
 - [ ] `[blocker]` Custom SMTP (Resend / Postmark / SES) with its own sending cap — Supabase's built-in SMTP
       is for testing only (H2)
 - [ ] `[blocker]` Cap studios per user (e.g. 3) in `create_tenant_and_admin`; throttle trial-code attempts (H2)
-- [ ] `[blocker]` Hard caps: `maxInstances` in `apphosting.yaml`, Supabase spend cap left ON, Firebase
+- [ ] `[blocker]` Hard caps: max instances on every Cloud Run service, Google Cloud
       budget alerts at 50/90/100 %, optional budget → Pub/Sub → disable-billing kill switch (H3)
 - [ ] `[blocker]` Reconcile scheduled on the new host — Cloud Scheduler story in 005 (J1)
 - [ ] `[blocker]` Verify cloud cron state: `select jobname, schedule, active from cron.job;` returns exactly
@@ -228,11 +228,11 @@ test budget.
 
 ## Stories — Phase 4: privacy & legal
 - [ ] `[blocker]` **Privacy Policy** page: what we collect (staff accounts, student names, emails, phone,
-      date of birth, payments), why, subprocessors (Supabase, Google/Firebase, Stripe, Expo,
+      date of birth, payments), why, subprocessors (Google Cloud, Stripe, Wompi, Expo,
       email provider), retention, rights requests, contact. Linked from footer, sign-up, login.
-      Must also say that **every studio's schedule is public** in the RitmoPass mobile app
+      Must also say that **every studio's schedule is public** on the student website and app
       (studio name, locations and addresses, classes, times, levels, prices) and visible to
-      anyone, signed in or not (backlog 003, migration 024) — and the same in the Terms for studios
+      anyone, signed in or not (backlog 013, migration 024) — and the same in the Terms for studios
 - [ ] `[blocker]` **Terms of Service**: subscription + auto-renewal terms, trial terms, cancellation and
       refunds, acceptable use, studio is responsible for having consent for the student data
       it enters (incl. parental consent for minors), limitation of liability, governing law
@@ -248,18 +248,21 @@ test budget.
 - [ ] `[post-launch]` Studio data export (CSV of students, payments) — portability requests and no lock-in
 - [ ] `[post-launch]` Data subject requests: a studio can delete/export one student; documented process for
       students who contact us directly (we forward to the studio)
-- [ ] `[post-launch]` Minors: no student logins until 003; when 003 is planned, COPPA review for under-13 users
+- [ ] `[post-launch]` Minors: no student logins until 013; before it opens, COPPA review for under-13 users
 - [ ] `[post-launch]` Accessibility statement + WCAG 2.1 AA pass (ADA web lawsuits) — overlaps the impeccable audit
 
 **Done when:** `/privacy` and `/terms` are live and linked from sign-up/login/footer; a new
 sign-up stores the terms version; the OAuth consent screen is verified.
 
 ## Stories — Phase 5: ongoing hygiene
-- [ ] `[blocker]` Upgrade Next.js to a supported major (15/16) and React accordingly; re-run e2e (C3)
+- [x] `[blocker]` Upgrade Next.js to a supported major (15/16) and React accordingly; re-run e2e (C3) — 16.5.3 and
+      React 19.3, 2026-12-22. `npm audit` finds nothing in production packages
+- [ ] Fix the React Compiler lint warnings that Next 16 added, then turn those rules back into errors in
+      `eslint.config.mjs`. Do it with 009 phase 1, which rewrites most of that code
 - [ ] `[blocker]` Security headers incl. CSP in `next.config.mjs` (M1)
 - [ ] `[blocker]` Auth: 8+ char passwords with requirements, leaked-password protection (M2)
 - [ ] `[blocker]` Use a Stripe restricted key (`rk_live_…`) with only the permissions billing needs
-- [ ] `[blocker]` Backups: Supabase Pro daily backups (+ PITR if affordable); test a restore once
+- [ ] `[blocker]` Backups: Cloud SQL daily backups (+ PITR if affordable); test a restore once
 - [ ] `[post-launch]` Optional TOTP MFA for admins (M2)
 - [ ] `[post-launch]` GitHub: Dependabot alerts + updates, secret scanning + push protection, branch protection on `main`
 - [ ] `[post-launch]` CI: lint, `npm audit --omit=dev`, e2e on every PR
@@ -274,11 +277,11 @@ a backup restore has been done once.
 ## Business checklist (not code)
 - [ ] Lawyer review of Privacy Policy, Terms, DPA before launch
 - [ ] Operate through an LLC; get cyber liability + tech E&O insurance
-- [ ] MFA on every vendor account (GitHub, Supabase, Stripe, Google Cloud/Firebase, domain registrar, email)
+- [ ] MFA on every vendor account (GitHub, Stripe, Wompi, Google Cloud, domain registrar, email)
 
 ## Open questions
 - Where are the studios (and their students)? US only, or also EU/UK/Latin America? This
   decides whether GDPR / LGPD / other regimes apply and the governing law in the Terms.
 - Trials: keep no-card trials (simpler sign-up, more abuse) or require a card at trial start?
-- Does Cloudflare go in front of Firebase App Hosting, or rely on Google's edge only?
+- Does Cloudflare go in front of Cloud Run, or rely on Google's edge only?
 - How long do we keep a cancelled studio's data before deleting it?

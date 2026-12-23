@@ -1,4 +1,7 @@
 "use client";
+import { getTimezone } from "@/api/settings/settings";
+import { getTodayInTimezone } from "@/app/components/utils/utils";
+import { safeReturnPath, withFlash } from "@/lib/returnTo";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
@@ -15,20 +18,33 @@ import { useFlashAlert } from "@/app/components/utils/useFlashAlert";
 import ClassesByPayment from "@/app/components/lists/ClassesByPayment";
 import PunchPassForm from "@/app/components/form/PunchPassForm";
 import { getPassTypes } from "@/api/punch_pass/punch_pass";
+import { getMembershipTypes, getStudentMembership } from "@/api/membership/membership";
+import MembershipPaymentForm from "@/app/components/form/MembershipPaymentForm";
+import PaymentLinkCard from "@/app/components/payments/PaymentLinkCard";
+import { useActiveTenant } from "@/app/context/TenantContext";
+
+// ?sell= opens a tab, and the payment link starts on the same thing.
+const LINK_KIND = { "punch-pass": "punch_pass", membership: "membership" };
 
 function NewPayment() {
   const t = useTranslations("payments");
   const tStudents = useTranslations("students");
   const router = useRouter();
   const { studentId } = useParams();
-  // ?sell=punch-pass (from the Payments list) opens on the Punch pass tab.
+  // Memberships and online payments are for El Salvador only.
+  const isSv = useActiveTenant().activeTenant?.market === "sv";
   const searchParams = useSearchParams();
+  const sell = searchParams.get("sell");
   const [student, setStudent] = useState({});
   const [period, setPeriod] = useState({});
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [alert, setAlert] = useFlashAlert();
+  // Where the payment was started from (lib/returnTo.js).
+  const returnTo = safeReturnPath(searchParams.get("returnTo"));
   const [passTypes, setPassTypes] = useState([]);
+  const [membershipTypes, setMembershipTypes] = useState([]);
+  const [membership, setMembership] = useState(null);
   const fullName = [student.first_name, student.last_name].filter(Boolean).join(" ");
 
   useEffect(() => {
@@ -39,6 +55,10 @@ function NewPayment() {
     setPeriod(await getLatestPeriod());
     setStudent(await getStudentById(studentId));
     setPassTypes((await getPassTypes()) ?? []);
+    if (isSv) {
+      setMembershipTypes((await getMembershipTypes()) ?? []);
+      setMembership((await getStudentMembership(studentId)) ?? null);
+    }
     setLoading(false);
   };
 
@@ -48,7 +68,7 @@ function NewPayment() {
     setSubmitting(true);
     try {
       if (data.is_event_payment) {
-        const today = new Date().toISOString().split("T")[0];
+        const today = getTodayInTimezone(await getTimezone());
         const clientName =
           data.client_name && data.client_name.trim().length > 0
             ? data.client_name.trim()
@@ -58,6 +78,7 @@ function NewPayment() {
           event_id: data.event_id,
           payment_date: today,
           payment_amount: parseFloat(data.payment_amount),
+          payment_method: data.payment_method,
           client_name: clientName || "Unknown",
         });
 
@@ -71,7 +92,8 @@ function NewPayment() {
           ) {
             await updateStudentCredit(student.id, parseFloat(data.credit));
           }
-          router.back();
+          if (returnTo) router.push(withFlash(returnTo, t("flash.recorded", { name: fullName })));
+          else router.back();
           return;
         }
       } else {
@@ -82,7 +104,7 @@ function NewPayment() {
           // Immediately disable further submissions
           setSubmitting(true); // Keep it true to prevent any further clicks
           router.push(
-            `/dashboard/students?text=${encodeURIComponent(t("flash.recorded", { name: fullName }))}&severity=success`
+            withFlash(returnTo ?? "/dashboard/students", t("flash.recorded", { name: fullName }))
           );
           return;
         }
@@ -103,11 +125,16 @@ function NewPayment() {
     }
   };
 
-  // Show the new pass on the student's page, where entries are recorded.
+  // Without a page to go back to, show the new pass on the student's page,
+  // where entries are recorded.
   const onPassSold = () => {
     router.push(
-      `/dashboard/students/${studentId}?text=${encodeURIComponent(t("flash.passSold", { name: fullName }))}&severity=success`
+      withFlash(returnTo ?? `/dashboard/students/${studentId}`, t("flash.passSold", { name: fullName }))
     );
+  };
+
+  const onMembershipPaid = (text) => {
+    router.push(withFlash(returnTo ?? `/dashboard/students/${studentId}`, text));
   };
 
   if (loading) return <Loading variant="form-page" />;
@@ -139,7 +166,8 @@ function NewPayment() {
             period={period}
             student={student}
             isSubmitting={submitting}
-            defaultTab={searchParams.get("sell") === "punch-pass" ? "punch-pass" : "classes"}
+            cancelTo={returnTo ?? undefined}
+            defaultTab={sell === "punch-pass" || (sell === "membership" && isSv) ? sell : "classes"}
             punchPassPanel={
               <PunchPassForm
                 inline
@@ -148,9 +176,29 @@ function NewPayment() {
                 onSaved={onPassSold}
               />
             }
+            membershipPanel={
+              isSv && (
+                <MembershipPaymentForm
+                  studentId={studentId}
+                  types={membershipTypes}
+                  membership={membership}
+                  onSaved={onMembershipPaid}
+                  cancelTo={returnTo ?? undefined}
+                />
+              )
+            }
           />
         </div>
-        <div className="lg:col-span-5">
+        <div className="px-4 pb-8 lg:col-span-5 lg:pl-0">
+          {isSv && (
+            <PaymentLinkCard
+              student={student}
+              passTypes={passTypes}
+              membershipTypes={membershipTypes}
+              membership={membership}
+              defaultKind={LINK_KIND[sell]}
+            />
+          )}
           <ClassesByPayment studentId={studentId} />
         </div>
       </div>

@@ -64,16 +64,19 @@ sets the text.
       step shows Stripe or Wompi pricing for the chosen country)
 - [x] Settings → General: "Language / Idioma" section (saves this person's language)
 - [x] Staff: the same picker in the sidebar (they can't open Settings), decided 2026-12-21
-- [ ] Onboarding in El Salvador with Pro Studio yearly goes over Wompi's $1,000 link cap:
-      the studio is created and Membership explains; better to steer to monthly in the
-      plan picker
+- [x] Onboarding in El Salvador with Pro Studio yearly went over Wompi's $1,000 link cap:
+      the plan picker now offers Pro Studio monthly only there and says why (2026-12-23)
+- [x] Migration 028 is in the cloud project (checked 2026-12-23)
 - [x] Header EN/ES switch on the landing page (its nav bar); landing, pricing section and
       delete-account page translated. The login page has no switch yet (it follows the
       cookie or the domain)
 - [x] Drop 007 phase 2's "redirect a signed-in user to their studio's market domain":
       the language no longer follows the domain
-- [ ] Supabase Auth: add each domain's URL (and `http://sv.localhost:3000/**` for dev) to
-      Redirect URLs, so Google sign-in returns to the domain it started on
+- [x] Google sign-in sends its return address with a trailing slash: `/**` redirect URLs
+      don't match a bare origin. `sv.` and `en.localhost:3000` are in `supabase/config.toml`
+- [ ] Supabase Auth, by hand in the cloud project: add `http://sv.localhost:3000/**` and
+      `http://en.localhost:3000/**` to Redirect URLs, so Google sign-in returns to the domain
+      it started on. The real domains are added at launch (005)
 - [x] E2E (`e2e/language.spec.mjs`, `e2e/i18n.spec.mjs`):
   - onboarding as US + Spanish and as SV + English: market, payment methods and
     language each follow the right choice
@@ -84,5 +87,5 @@ sets the text.
 
 ## Open questions
 - **Mobile app** (students): follow the device language, or reuse `profiles.locale`
-  (the same profile signs into both)? Today it's still 007's open question.
-- **Emails** (Resend, later): send in the recipient's `profiles.locale`.
+  (the same profile signs into both)? Answered: `profiles.locale`, else the phone's.
+- **Emails**: answered, sent in the recipient's language (`lib/email/`, 007).

@@ -95,6 +95,7 @@ function Periods() {
             onExited={() => setAlert({ text: "", severity: "" })}
           />
         )}
+        <p className="mb-4 max-w-3xl text-sm text-brand-dark/70">{t("hint")}</p>
         {autoPeriods.map((row) => (
           <Alert
             key={row.month}

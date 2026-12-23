@@ -1,46 +1,32 @@
 import supabase from "@/lib/supabase/client";
-import { ilikeAny } from "@/lib/supabase/filters";
+import { ilikeAny, inAny } from "@/lib/supabase/filters";
 import { updateStudentCredit, updateStudentNotes } from "../student/students";
 import { getActiveTenantId } from "@/lib/tenant/activeTenant";
 
-export const getPaymentsPerPeriod = async (period_id) => {
-  try {
-    let { data, error } = await supabase
-      .from("payment")
-      .select("*")
-      .eq("period_id", period_id)
-      .eq("tenant_id", getActiveTenantId());
-    if (error) throw error;
-    return data;
-  } catch (error) {
-    console.error("Error retrieving payments from database");
-  }
-};
+// The search box: name, phone, or payment method. Methods are stored in
+// English, so the caller passes the ones whose label in the page's
+// language matches (usePaymentMethods().matching).
+const matchesSearch = (searchTerm, methods) =>
+  [
+    ilikeAny(["first_name", "last_name", "phone", "payment_method"], searchTerm),
+    methods.length > 0 && inAny("payment_method", methods),
+  ]
+    .filter(Boolean)
+    .join(",");
 
-export const getPayments = async (startPage, endPage, searchTerm) => {
+export const getPayments = async (startPage, endPage, searchTerm, methods = []) => {
   try {
     let { data, error } = await supabase
       .from("filtered_payment_view")
       .select(`*`)
+      .eq("tenant_id", getActiveTenantId())
       .range(startPage, endPage)
-      .or(ilikeAny(["first_name", "last_name", "phone", "payment_method"], searchTerm))
+      .or(matchesSearch(searchTerm, methods))
       .order("created_at", { ascending: false });
     if (error) throw error;
     return data;
   } catch (error) {
     console.error("Error retrieving payments from database");
-  }
-};
-
-export const getPaymentCount = async () => {
-  try {
-    let { count, error } = await supabase
-      .from("filtered_payment_view")
-      .select("id", { count: "exact", head: true });
-    if (error) throw error;
-    return count;
-  } catch (error) {
-    console.error("Error retrieving payment count from database");
   }
 };
 
@@ -58,7 +44,7 @@ export const getPaymentById = async (id) => {
   }
 };
 
-export const getPaymentCountFiltered = async (searchTerm) => {
+export const getPaymentCountFiltered = async (searchTerm, methods = []) => {
   try {
     let { count, error } = await supabase
       .from("filtered_payment_view")
@@ -66,7 +52,8 @@ export const getPaymentCountFiltered = async (searchTerm) => {
         count: "exact",
         head: true,
       })
-      .or(ilikeAny(["first_name", "last_name", "phone", "payment_method"], searchTerm));
+      .eq("tenant_id", getActiveTenantId())
+      .or(matchesSearch(searchTerm, methods));
     if (error) throw error;
     return count;
   } catch (error) {
@@ -82,7 +69,9 @@ export const getPaymentsByStudentId = async (student_id) => {
     let { data, error } = await supabase
       .from("payment_by_student_view")
       .select("*")
+      .eq("tenant_id", getActiveTenantId())
       .eq("student_id", student_id)
+      .order("period_created_at", { ascending: false })
       .limit(10);
     if (error) throw error;
     return data;
@@ -210,19 +199,5 @@ export const getPaymentAmountsForStudentsInPeriod = async (studentIds, periodId)
   } catch (error) {
     console.error("Error retrieving payment amounts for students", error);
     return {};
-  }
-};
-
-export const getTotalIncomePerPeriod = async (periodId) => {
-  try {
-    let { data, error } = await supabase
-      .from("payment")
-      .select("payment_amount")
-      .eq("period_id", periodId)
-      .eq("tenant_id", getActiveTenantId());
-    if (error) throw error;
-    return data.reduce((acc, curr) => acc + curr.payment_amount, 0);
-  } catch (error) {
-    console.error("Error retrieving total income per period from database");
   }
 };

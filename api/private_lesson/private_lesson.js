@@ -7,6 +7,7 @@ export const getPrivateLessons = async (startPage, endPage, searchTerm = "") => 
     let query = supabase
       .from("private_lessons_view")
       .select("*")
+      .eq("tenant_id", getActiveTenantId())
       .range(startPage, endPage)
       .order("is_active", { ascending: false })
       .order("date_purchased", { ascending: false });
@@ -27,7 +28,8 @@ export const getPrivateLessonCount = async (searchTerm = "") => {
   try {
     let query = supabase
       .from("private_lessons_view")
-      .select("id", { count: "exact", head: true });
+      .select("id", { count: "exact", head: true })
+      .eq("tenant_id", getActiveTenantId());
 
     if (searchTerm) {
       query = query.or(ilikeAny(["first_name", "last_name", "instructor_name"], searchTerm));
@@ -64,6 +66,7 @@ export const createPrivateLesson = async ({
   lessons_purchased,
   date_purchased,
   amount,
+  payment_method,
 }) => {
   try {
     const { error } = await supabase.from("private_lessons").insert({
@@ -73,6 +76,7 @@ export const createPrivateLesson = async ({
       lessons_used: 0,
       date_purchased,
       amount,
+      payment_method,
       tenant_id: getActiveTenantId(),
     });
     if (error) throw error;
@@ -90,11 +94,12 @@ export const updatePrivateLesson = async ({
   lessons_purchased,
   date_purchased,
   amount,
+  payment_method,
 }) => {
   try {
     const { error } = await supabase
       .from("private_lessons")
-      .update({ student_id, instructor_id, lessons_purchased, date_purchased, amount })
+      .update({ student_id, instructor_id, lessons_purchased, date_purchased, amount, payment_method })
       .eq("id", id);
     if (error) throw error;
     return true;
@@ -157,20 +162,6 @@ export const setPrivateLessonActive = async (id, is_active) => {
   }
 };
 
-export const deletePrivateLesson = async (id) => {
-  try {
-    const { error } = await supabase
-      .from("private_lessons")
-      .delete()
-      .eq("id", id);
-    if (error) throw error;
-    return true;
-  } catch (error) {
-    console.error("Error deleting private lesson", JSON.stringify(error));
-    return false;
-  }
-};
-
 export const getPrivateLessonLogsReport = async (year, month, instructorId = null) => {
   try {
     const start = new Date(year, month - 1, 1).toISOString();
@@ -205,6 +196,7 @@ export const getPrivateLessonsInRange = async (startDate, endDate) => {
     const { data, error } = await supabase
       .from("private_lessons_view")
       .select("*")
+      .eq("tenant_id", getActiveTenantId())
       .gte("date_purchased", startDate)
       .lte("date_purchased", endDate)
       .order("date_purchased", { ascending: false });

@@ -14,6 +14,7 @@ const bySlotOrder = (a, b) =>
 // Every class with its type, its weekly slots in `periodId` (day, time,
 // location) and how many students paid for it in that period. Without a
 // period, classes come back with no slots and no enrollments.
+// Archived classes show only in periods that scheduled or sold them.
 // Resolves to undefined when a required lookup fails.
 export const getClassCatalog = async (periodId) => {
   const [classes, types, schedule, locations, counts] = await Promise.all([
@@ -38,7 +39,7 @@ export const getClassCatalog = async (periodId) => {
     ...cls,
     slots: slotsByClass.get(cls.id) ?? [],
     enrolled: countByClass.get(cls.id) ?? 0,
-  }));
+  })).filter((cls) => !cls.archived_at || cls.slots.length > 0 || cls.enrolled > 0);
 
   // Grouped by class type (A–Z), levels in their set order.
   return [...types]

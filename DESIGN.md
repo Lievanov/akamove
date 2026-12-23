@@ -91,13 +91,13 @@ There's no drawn logo yet. `app/components/brand/Wordmark.jsx` sets "Ritmo" in i
 
 - **Operate (dashboard):** dense, form- and table-first, compact padding, built for scanning and fast entry.
 - **Persuade (public site, `app/components/landing/Sections.jsx`):** nine sections, each answering one question with a real product screen:
-  1. The opening: a full-bleed green picture of a studio in miniature (`StudioHero`, `app/components/landing/studio/`): an isometric model studio, drawn with the anatomy skill's kit, where one person (a wooden mannequin, in vermilion) scans their pass on their phone at the check-in kiosk, then takes each class in turn (salsa, yoga, a pilates reformer, a barbell squat), fading out of one station and into the next with no walking, on a loop of about 58 s. Buttons (Check-in, Salsa, Yoga, Pilates, Pesas) jump to a step, a pause button stops it and reduced motion shows one still frame. The name, promise and action sit over its open top-left corner.
+  1. The opening: one person (a wooden mannequin, in vermilion) goes through six little isometric sets (`StudioHero`, `app/components/landing/studio/`, drawn with the anatomy skill's kit): reception, where they scan the QR on the kiosk (the RitmoPass name sits under the code, not on the wall), then salsa, yoga, a pilates reformer, a barbell squat and a bouldering wall they climb, top out on and cheer from, and back to the start, on a loop of about 35 s (`TEMPO` in `scene.mjs` sets the pace of each activity). Each set is its own place, never corners of one gym, with its own light made from the brand's green and bone (reception green, salsa night, yoga bone, pilates sage, weights mid green, climbing plywood; the `[data-set]` blocks in `studio.css`). The one transition is a jump: they crouch, tuck, and the next set spreads in a circle from where they land. The pass card belongs to the studio on show ("Estudio de baile", its own pass size and count) and takes one class off per check-in; never one pass counting down across activities, since a pass is only good at the studio that sold it. Reception ("Tu estudio") goes from 7 to 6, the example the next section goes on with. Hips and ribcage move separately, feet stay planted until they step, every foot casts a contact shadow and nobody holds perfectly still; keep those when changing or adding an activity. Buttons (Check-in, Baile, Yoga, Pilates, Pesas, Escalada) jump to a step and a pause button stops it (a step picked while paused shows its best pose). Without JavaScript, and under reduced motion until Play is pressed, it shows the QR at the kiosk with the pass held up to it.
   2. How a check-in works.
   3. The notebook next to the roster.
   4. A sample pass sale the reader can change.
   5. One recorded class.
   6. Studio types, with a sample week.
-  7. A pass with no classes left.
+  7. A pass with no classes left: the student buys one on their phone (`BuyPass`). It plays once when it comes into view, the visitor can tap through it or pause it, and under reduced motion it waits for "Ver la compra". Paying in the app isn't built, so the section says "próximamente".
   8. The public schedule.
   9. Pricing, then the closing band.
 
@@ -113,7 +113,7 @@ Buttons and inputs use `rounded-md`. Dialogs use `rounded-lg`. Chips and pills u
 ### Do:
 - **Do** keep to green, vermilion and bone (plus ink and their opacity steps) everywhere: dashboard, mobile app, emails.
 - **Do** use vermilion-deep for any vermilion that carries or is text.
-- **Do** show real RitmoPass screens on the public site and label the sample data in them.
+- **Do** show real RitmoPass screens on the public site and label the sample data in them. A screen for something not built yet says "próximamente".
 
 ### Don't:
 - **Don't** put vermilion text on green, or green fills inside the dashboard's working surfaces beyond the wordmark and small accents.

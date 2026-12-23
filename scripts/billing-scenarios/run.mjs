@@ -223,7 +223,7 @@ const scenarios = {
     assert.ok(synced.p_latest_invoice_url, "pay link for the banner");
     await assert.rejects(
       changePlan(await billingFor(sub.id), { plan: "pro studio", interval: "month" }),
-      /payment didn't go through/
+      /owesMoney/
     );
     const cancelled = await cancelSubscription(await billingFor(sub.id));
     assert.equal(cancelled.immediate, true);

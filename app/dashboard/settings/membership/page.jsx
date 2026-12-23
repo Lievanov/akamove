@@ -13,8 +13,7 @@ import {
   resumeMembership,
   startCheckout,
 } from "@/api/billing/billing";
-import { getStudentCount } from "@/api/student/students";
-import { getActiveVsNonActiveStudents } from "@/api/charts/students";
+import { getActiveStudentCount, getStudentCount } from "@/api/student/students";
 import { PageHeader } from "@/app/components/ui/PageHeader";
 import { Toast } from "@/app/components/ui/Toast";
 import { Button, buttonVariants } from "@/app/components/ui/Button";
@@ -49,7 +48,7 @@ const CARD_BRANDS = {
 };
 
 function StripeMembership() {
-  const { plans: PLANS, getPlan, featuresLost, pricePerInterval } = usePlans();
+  const { plans: PLANS, getPlan, featuresLost, pricePerInterval } = usePlans("us");
   const tErrors = useTranslations("tenantErrors");
   const t = useTranslations("membership");
   const tSettings = useTranslations("settings");
@@ -91,9 +90,9 @@ function StripeMembership() {
   }, [tenantId, loadBilling]);
 
   useEffect(() => {
-    Promise.all([getStudentCount(), getActiveVsNonActiveStudents(), getStaffCount(tenantId)]).then(
+    Promise.all([getStudentCount(), getActiveStudentCount(), getStaffCount(tenantId)]).then(
       ([total, active, staff]) =>
-        setCounts({ total: total ?? null, active: active?.[0]?.active_students ?? null, staff })
+        setCounts({ total: total ?? null, active: active ?? null, staff })
     );
   }, [tenantId]);
 

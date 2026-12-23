@@ -93,9 +93,7 @@ async function seedStudioData(tenant_id, adminId) {
     name: start.toLocaleString("en-US", { month: "long", year: "numeric" }),
     start_date: iso(start),
     end_date: iso(end),
-    classes: classes.map((c) => c.id),
     prices: SAMPLE.defaultPrices,
-    is_current: true,
   }]));
   await insert("period_location_class", t([
     { period_id: period.id, location_id: locations[0].id, class_id: classes[0].id, day_of_week: "Monday", class_time: "18:00", sort_order: 0 },
@@ -105,7 +103,7 @@ async function seedStudioData(tenant_id, adminId) {
   ]));
 
   const students = await insert("student", t(SAMPLE.students.map((s) => ({
-    is_active: true, ...s, classes: [],
+    is_active: true, ...s,
   }))));
   const [ana, ben, chloe] = students;
 
@@ -136,7 +134,7 @@ async function seedStudioData(tenant_id, adminId) {
     date_of_event_price: 20,
   }]));
   await insert("event_payment", t([
-    { event_id: event.id, payment_date: iso(now), payment_amount: 15, client_name: "Ana Lopez", student_id: ana.id },
+    { event_id: event.id, payment_date: iso(now), payment_amount: 15, client_name: "Ana Lopez", student_id: ana.id, payment_method: "Cash" },
   ]));
 
   const [lesson] = await insert("private_lessons", t([{
@@ -146,6 +144,7 @@ async function seedStudioData(tenant_id, adminId) {
     lessons_used: 1,
     date_purchased: iso(now),
     amount: 200,
+    payment_method: "Card",
   }]));
   await insert("private_lesson_logs", t([
     { private_lesson_id: lesson.id, instructor_id: instructors[0].id },

@@ -22,7 +22,7 @@ test.describe("email + password auth", () => {
   test("signing up in Spanish sends the email in Spanish", async ({ page }) => {
     test.setTimeout(60_000);
     const email = uniqueEmail("signup-es");
-    await page.goto("http://sv.localhost:3100/login?mode=signup");
+    await page.goto(`http://sv.localhost:${process.env.E2E_PORT ?? 3100}/login?mode=signup`);
     // First visit to this host compiles the page: allow for it under load.
     await expect(page.getByLabel("Tu nombre")).toBeVisible({ timeout: 30_000 });
     await page.getByLabel("Tu nombre").fill("Dueña Nueva");

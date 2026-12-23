@@ -19,24 +19,24 @@ export function Phone({ children, className }) {
 }
 
 // The student's pass card, as the app shows it (mobile PassCard).
-export function PassScreen({ t, remaining = 7 }) {
+export function PassScreen({ t, remaining = 7, total = 10, dates = t("sample.dates") }) {
   return (
     <>
       <div className="flex flex-col gap-2 rounded-2xl bg-white p-4">
         <div className="flex items-start justify-between gap-2">
-          <p className="text-[0.95rem] font-bold text-brand-dark">{t("sample.pass")}</p>
+          <p className="text-[0.95rem] font-bold text-brand-dark">{t("sample.pass", { count: total })}</p>
           <span className="shrink-0 whitespace-nowrap rounded-full bg-success-soft px-2 py-0.5 text-xs font-bold text-success">
             {t("sample.inUse")}
           </span>
         </div>
         <p className="flex items-baseline gap-2">
           <span className="text-4xl font-extrabold text-brand-vermilion-deep">{remaining}</span>
-          <span className="text-sm text-brand-dark/65">{t("sample.of")}</span>
+          <span className="text-sm text-brand-dark/65">{t("sample.of", { count: total })}</span>
         </p>
         <div className="h-2 overflow-hidden rounded bg-brand-bone">
-          <div className="h-full rounded bg-brand-vermilion-deep" style={{ width: `${remaining * 10}%` }} />
+          <div className="h-full rounded bg-brand-vermilion-deep" style={{ width: `${(remaining / total) * 100}%` }} />
         </div>
-        <p className="text-xs text-brand-dark/60">{t("sample.dates")}</p>
+        <p className="text-xs text-brand-dark/60">{dates}</p>
         <span className="mt-1 flex h-10 items-center justify-center rounded-lg bg-brand-vermilion-deep text-sm font-semibold text-white">
           {t("sample.checkIn")}
         </span>

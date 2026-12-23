@@ -81,11 +81,6 @@ export const TOURS = {
         key: "s3",
         target: "locations-table",
         side: "top"
-      },
-      {
-        key: "s4",
-        target: "nav-location-picker",
-        side: "right"
       }
     ]
   },

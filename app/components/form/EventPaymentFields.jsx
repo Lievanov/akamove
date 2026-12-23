@@ -1,6 +1,7 @@
 "use client";
 import { useTranslations } from "next-intl";
 import { Combobox } from "@/app/components/ui/Combobox";
+import { Select } from "@/app/components/ui/Select";
 import TextInput from "@/app/components/ui/TextInput";
 
 const EventPaymentFields = ({
@@ -10,6 +11,7 @@ const EventPaymentFields = ({
   isEventPayment,
   onSelectEvent,
   renderPaymentAmountField,
+  paymentMethodOptions,
 }) => {
   const t = useTranslations("paymentForm");
   return (
@@ -45,6 +47,14 @@ const EventPaymentFields = ({
             placeholder={t("clientNamePlaceholder")}
           />
           {renderPaymentAmountField()}
+          <Select
+            label={t("method")}
+            property="payment_method"
+            errors={errors}
+            control={control}
+            required={t("methodRequired")}
+            options={paymentMethodOptions}
+          />
         </div>
       )}
     </>

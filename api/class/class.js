@@ -1,62 +1,42 @@
 import supabase from "@/lib/supabase/client";
 import { getActiveTenantId } from "@/lib/tenant/activeTenant";
 import { ilikeAny } from "@/lib/supabase/filters";
+import { classLabel } from "@/lib/classLabel";
 
-export const getClasses = async (startPage, endPage, searchTerm) => {
-  try {
-    let { data, error } = await supabase
-      .from("class")
-      .select("*")
-      .range(startPage, endPage)
-      .or(ilikeAny(["name"], searchTerm))
-      .eq("tenant_id", getActiveTenantId());
-    if (error) throw error;
-    return data;
-  } catch (error) {
-    console.error("Error retrieving classes from database");
-  }
-};
-
-export const getClassCountFiltered = async (searchTerm) => {
-  try {
-    let { count, error } = await supabase
-      .from("class")
-      .select("id", { count: "exact", head: true })
-      .or(ilikeAny(["name"], searchTerm))
-      .eq("tenant_id", getActiveTenantId());
-    if (error) throw error;
-    return count;
-  } catch (error) {
-    console.error("Error retrieving class count from database");
-  }
-};
-
+// Includes archived classes, so old payments and schedules keep their
+// names. Offer only activeClasses() for new ones.
 export const getAllClasses = async () => {
   try {
     const tenantId = getActiveTenantId();
     const [classResult, typeResult] = await Promise.all([
       supabase
         .from("class")
-        .select("id, name, level, class_type, order")
+        .select("id, name, level, class_type, order, archived_at")
         .eq("tenant_id", tenantId),
       supabase.from("class_type").select("id, name").eq("tenant_id", tenantId),
     ]);
     const { data, error } = classResult;
     if (error) throw error;
-    // class.class_type has no foreign key, so join the type names here.
     const typeNames = new Map((typeResult.data ?? []).map((t) => [t.id, t.name]));
     // e.g. "Salsa Beginner 1"
     const updatedData = data.map((item) => ({
       ...item,
-      label: [typeNames.get(item.class_type), item.name, item.level]
-        .filter((part) => part !== null && part !== undefined && part !== "")
-        .join(" "),
+      label: classLabel({
+        type: typeNames.get(item.class_type),
+        name: item.name,
+        level: item.level,
+      }),
     }));
     return updatedData;
   } catch (error) {
     console.error("Error retrieving classes from database");
   }
 };
+
+// The classes to offer in a picker. keepIds: ones already chosen, which
+// stay even if archived.
+export const activeClasses = (classes, keepIds = []) =>
+  (classes ?? []).filter((c) => !c.archived_at || keepIds.includes(c.id));
 
 // Given a list of classes (with class_type + order), map each class id to the
 // next class in the same class_type track (the smallest order strictly greater
@@ -76,39 +56,12 @@ export const buildNextClassMap = (classes = []) => {
   return map;
 };
 
-export const getClassById = async (id) => {
-  try {
-    let { data, error } = await supabase
-      .from("class")
-      .select("id, name, level")
-      .eq("id", id)
-      .eq("tenant_id", getActiveTenantId());
-    const updatedData = data.map((item) => ({
-      ...item,
-      label: `${item.name} ${item.level}`,
-    }));
-    if (error) throw error;
-    return updatedData;
-  } catch (error) {
-    console.error(error);
-    console.error("Error retrieving class by Id from database");
-  }
-};
-
-export const formatClasses = async (classes) => {
-  return await Promise.all(
-    classes.map(async (c) => {
-      const formattedClasses = await getClassById(c);
-      return formattedClasses[0];
-    })
-  );
-};
-
 export const getClassesCount = async () => {
   try {
     let { count, error } = await supabase
       .from("class")
       .select("id", { count: "exact", head: true })
+      .is("archived_at", null)
       .eq("tenant_id", getActiveTenantId());
     if (error) throw error;
     return count;
@@ -123,6 +76,7 @@ export const getClassesByType = async (classType) => {
       .from("class")
       .select("*")
       .eq("class_type", classType)
+      .is("archived_at", null)
       .eq("tenant_id", getActiveTenantId())
       .order("order");
     if (error) throw error;
@@ -142,6 +96,7 @@ export const getClassesByStudent = async (
     let query = supabase
       .from("classes_by_student_view")
       .select("*")
+      .eq("tenant_id", getActiveTenantId())
       .range(startPage, endPage)
       .order("class_info", { ascending: true })
       .order("last_name", { ascending: true });
@@ -168,6 +123,7 @@ export const getClassRoster = async (classId, periodId) => {
     const { data, error } = await supabase
       .from("classes_by_student_view")
       .select("id, first_name, last_name, phone")
+      .eq("tenant_id", getActiveTenantId())
       .eq("class_id", classId)
       .eq("period_id", periodId)
       .order("last_name", { ascending: true })
@@ -183,7 +139,8 @@ export const getClassesByStudentCount = async (searchTerm, period_name) => {
   try {
     let query = supabase
       .from("classes_by_student_view")
-      .select("id", { count: "exact", head: true });
+      .select("id", { count: "exact", head: true })
+      .eq("tenant_id", getActiveTenantId());
 
     if (searchTerm) {
       query = query.or(ilikeAny(["first_name", "last_name", "phone", "class_info"], searchTerm));
@@ -238,16 +195,15 @@ export const updateClassById = async (id, data) => {
   }
 };
 
-export const deleteClassById = async (id) => {
+// Deletes a class, or archives it when someone paid for it or attended it
+// (migration 032). Returns "deleted", "archived", or null if it failed.
+export const removeClass = async (id) => {
   try {
-    let { error } = await supabase.from("class").delete().eq("id", id);
+    const { data, error } = await supabase.rpc("remove_class", { p_class_id: id });
     if (error) throw error;
-    return true;
+    return data;
   } catch (error) {
-    console.error(
-      "Error deleting class by id from database",
-      JSON.stringify(error)
-    );
-    return false;
+    console.error("Error removing class", JSON.stringify(error));
+    return null;
   }
 };

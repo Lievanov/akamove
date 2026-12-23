@@ -20,6 +20,18 @@ Wompi only offers payment links: no saved cards and no automatic recurring charg
 stay in Wompi, never in our system. So a "monthly membership" is a **prepaid period**. We
 store a paid-through date, remind them before it ends, and each payment moves it forward.
 
+## What's left (2026-12-22)
+All the code is written and tested locally, with simulated payments. Each of these needs an account,
+a decision or a professional:
+1. Run migrations 030 and 031 in the cloud project (030 together with the deploy) and set the new
+   variables in `.env.example` (`PAYMENT_KEYS_SECRET`, Resend, `CRON_SECRET`, `APP_URL_SV`)
+2. A real Wompi test payment on a public URL: our account (phase 4) and a studio's (phase 5)
+3. Resend account with a verified domain
+4. DTE provider, after an accountant answers the open questions
+5. Legal review of `/privacy` and `/terms`, company name and contact email
+6. Domains: Supabase Auth and Google OAuth redirect URLs
+7. Pro Studio yearly over Wompi's $1,000 limit
+
 ## Decisions (2026-12-18)
 - **A studio's market sets everything.** `tenant.market` is `'us' | 'sv'` and is fixed at
   creation. An `sv` studio is **entirely in Spanish for every role** (no per-user language
@@ -61,7 +73,7 @@ store a paid-through date, remind them before it ends, and each payment moves it
       over section by section; weekday names and relative times go with their sections
 - [x] Translate the UI kit (`app/components/ui/`): DatePicker, Pagination, Combobox empty
       states, Dialog close labels, Toast/Alert defaults
-- [ ] Extract strings, one section per commit (each one can ship on its own):
+- [x] Extract strings, one section per commit (each one can ship on its own):
   - [x] Shell: `DashboardNavbar`, login, reset password, onboarding, home, access pages,
         trial badge, setup checklist, help menu, glossary and every page tour. Shared
         pieces moved to message keys on the way: pricing tiers/plans (`usePlans()`,
@@ -81,25 +93,24 @@ store a paid-through date, remind them before it ends, and each payment moves it
         charts are left for the Charts story
   - [x] Payments (tabs, PaymentForm, enrollments, punch pass sales), private lessons + reports, events.
         Times of day and month names come from `useFormat()` (`formatTimeOfDay`, `monthNames`).
-        Known gap: the payments search matches the stored (English) method, so in Spanish
-        the placeholder doesn't offer method search
+        The payments search matches a method by its label on screen
   - [x] Check-in (check-in RPC errors are codes, `checkin.errors.*`)
   - [x] Settings + Membership: general, punch pass types, team, the Stripe membership page,
         upgrade and cancel dialogs (survey reasons stay English values, labels translated).
         Stripe Checkout and the billing portal open in the page's language
   - [x] Charts (titles, columns, labels; dates and money in the page's language)
   - [x] Public pages: landing/pricing (`app/components/landing/`), delete-account (and its route's errors)
-- [ ] Server-side messages (data layer started: `api/tenant` returns error codes): route-handler errors and form validation messages
+- [x] Server-side messages (data layer started: `api/tenant` returns error codes): route-handler errors and form validation messages
       (react-hook-form rules) come from message keys, not hardcoded English. Billing routes done:
       `BillingError` takes a `billingErrors.*` key and the response is translated with next-intl's
-      `getTranslations` (it reads the host like the pages). Left: account deletion routes
-- [ ] Database values stay in English (`'pro studio'`, cancellation reasons, statuses);
+      `getTranslations` (it reads the host like the pages). Account deletion routes too
+- [x] Database values stay in English (`'pro studio'`, cancellation reasons, statuses);
       only their labels are translated
 - [x] Lint guard: `npm run i18n:check` fails when `messages/es.json` is missing keys from
       `en.json` (wire into CI when there is one)
-- [ ] E2E: run a smoke project of the Playwright suite with the `sv` market
-      (Spanish UI), alongside the existing English run. Started: `e2e/i18n.spec.mjs` checks the
-      host → language switch on `sv.localhost`; grow it as sections are translated
+- [x] E2E: run a smoke project of the Playwright suite with the `sv` market
+      (Spanish UI), alongside the existing English run. Done as specs, not a second project: `e2e/i18n.spec.mjs` checks the
+      host → language switch on `sv.localhost` and walks every section; `member-payments` and `wompi-billing` also run in Spanish
 - [x] Update the `tailwind-ui-kit` skill and CLAUDE.md: every new UI string goes through
       `useTranslations`
 
@@ -107,34 +118,30 @@ store a paid-through date, remind them before it ends, and each payment moves it
 - [x] Migration: `tenant.market text not null default 'us' check (market in ('us','sv'))`,
       set at studio creation from the domain it was created on; users can't change it
       (done in 027 with phase 4)
-- [ ] Studio timezone default per market (`America/El_Salvador` for `sv`)
-- [ ] `usePaymentMethods` picks the market from the page's locale today; switch it to
-      the studio's `tenant.market`
-- [ ] Auto-created period names in the studio's language: `auto_period_name()` uses English
-      month names (`to_char` 'Month'), so an `sv` studio gets "November 2026". The Settings
-      format examples ("November 2026", "Nov 2026") are left in English until then
-- [ ] Per-market app URL: `appUrl()` (Stripe return URLs, `lib/billing/route.js`) uses the single
-      `NEXT_PUBLIC_APP_URL`, so a `.sv` studio would come back from Checkout on the English domain
-- [ ] ~~Middleware: redirect a signed-in user to their active studio's market domain~~
+- [x] Studio timezone default per market (`America/El_Salvador` for `sv`; trigger, 030)
+- [x] `usePaymentMethods` uses the studio's `tenant.market` (done in 008)
+- [x] Auto-created period names follow the studio's country ("Noviembre 2026" for `sv`), and so do
+      the examples in Settings (030)
+- [x] Per-market app URL: `appUrl(path, market)` uses `APP_URL_SV` for `sv` studios when it's set
+- ~~Middleware: redirect a signed-in user to their active studio's market domain~~
       (dropped: language is a personal choice now, see 008)
 - [ ] Supabase Auth: Site URL + redirect URLs for both domains; Google OAuth redirect URIs
       for both
-- [ ] Per-market pricing in `lib/billing/catalog.mjs` (same amounts for now)
+- [x] Per-market pricing in `lib/billing/catalog.mjs` (same amounts for now)
 
 ## Phase 3: Billing provider refactor (Stripe behaviour unchanged)
-- [ ] Migration: `tenant_billing.provider ('stripe' | 'wompi')`; provider-neutral columns
-      (customer/subscription/price ids), with `stripe_*` kept or renamed with a view
-- [ ] Generalise `stripe_event` → `payment_event(provider, event_id)` for webhook idempotency
-- [ ] Replace `apply_stripe_subscription()` with a provider-neutral plan writer (still the
-      only writer of `tenant.plan` for subscribed studios)
-- [ ] `lib/billing/` behind a provider interface (checkout, change plan, cancel, resume,
-      status); `app/api/billing/*` routes pick the provider from `tenant.market`
-- [ ] `npm run billing:scenarios` still passes for Stripe
+- ~~Migration: `tenant_billing.provider`, provider-neutral columns~~ (dropped: Wompi has no customers
+  or subscriptions, so each provider keeps its own table, `tenant_billing` and `wompi_billing`)
+- [x] Generalise `stripe_event` → `payment_event(provider, event_id)` for webhook idempotency
+- [x] Provider-neutral plan writer: `set_studio_plan()`, the only writer of `tenant.plan` for
+      paying studios; `apply_stripe_subscription()` and the Wompi functions call it (030)
+- [x] `lib/billing/providers/` (checkout, preview, change plan, cancel, resume,
+      cancel feedback); `app/api/billing/*` routes pick the provider from `tenant.market`
+- [x] `npm run billing:scenarios` still passes for Stripe (10 of 10, 2026-12-22)
 
 ## Phase 4: Wompi for clients (studios → RitmoPass)
-Built alongside Stripe rather than after the phase 3 refactor: its own tables and
-`app/api/billing/wompi/*` routes, and `billingRoute` refuses the other market's
-provider. Stripe code is unchanged. Migration `027_wompi_billing.sql`.
+Built before the phase 3 refactor, with its own tables. Since phase 3 it answers the same routes as
+Stripe; only its return and webhook are in `app/api/billing/wompi/`. Migration `027_wompi_billing.sql`.
 - [x] Our Wompi credentials in env (`WOMPI_CLIENT_ID`, `WOMPI_CLIENT_SECRET`), server-only
       (`lib/wompi/client.js`). `WOMPI_FAKE=1` for tests
 - [x] Checkout: a Wompi payment link for plan + interval (month/year); the reference is
@@ -150,18 +157,20 @@ provider. Stripe code is unchanged. Migration `027_wompi_billing.sql`.
       period" amount added to the next renewal link
 - [x] Downgrades, monthly↔yearly and cancel: stored as scheduled, applied at the next renewal
       (cancel: Starter at `paid_through`, no grace)
-- [ ] Daily job and reminders:
+- [x] Daily job and reminders:
   - [x] States computed from `paid_through` (no job needed): T−5 banner with a renew
         link, grace T…T+10 (full access, banner), T+10 **read-only** (trigger on every
         studio-data table, also inside RPCs), banner for staff too
   - [x] T+10+1 month: Starter (`sweep_wompi_billing`, nightly in `/api/billing/reconcile`).
         Data is kept (default chosen; see open questions)
-  - [ ] Email reminders at T−5, T and during grace (needs Resend)
+  - [x] Email reminders at T−5, T and T+5 (`lib/email/reminders.js`, nightly). Nothing is sent until
+        Resend is set up
 - [x] Membership tab for Wompi: "paid through" date, renew buttons (month / year with
       amounts), yearly as the default choice, payment history
 - [x] Yearly plans via Wompi (one 12-month link)
-- [ ] DTE for clients: billing details (NIT/NRC, business name, address) collected at
-      checkout; issue a DTE per payment through a provider (provider not chosen yet)
+- [x] DTE, invoice details: asked for before the first payment, editable in Membership, and copied
+      onto each payment (`billing_details`, 030)
+- [ ] DTE, issuing: through a provider (not chosen yet). By hand until then: `docs/runbooks/dte.md`
 - [x] Simulated webhooks in `e2e/wompi-billing.spec.mjs` (pay, retry, bad signature,
       short payment, upgrade + test period, early renewal, downgrade, late webhook,
       grace → read-only → Starter)
@@ -176,27 +185,34 @@ provider. Stripe code is unchanged. Migration `027_wompi_billing.sql`.
       the proxy, and the `/TransaccionCompra/{id}` fields the return page reads
 
 ## Phase 5: Wompi for members (students → studio)
-- [ ] Studio Wompi settings: credentials stored **encrypted** (Supabase Vault), in a
-      service-role-only table, never returned to the client; admin-only setup screen
-- [ ] Per-studio webhook (`/api/wompi/studio/[tenantId]/webhook`) verified with that studio's
-      event secret
-- [ ] Pay for classes / punch passes / events by payment link; webhook creates the `payment` (or
-      `punch_pass`/`event_payment`) row
-- [ ] Member memberships: a studio-defined monthly/yearly membership with the same prepaid
-      model (paid-through, T−5 reminder, grace). Details TBD in its own stories
-- [ ] Staff see online vs. manual payments in the payments roster
+- [x] Settings → Online payments (admins): the studio connects Wompi or N1co. Keys are checked with
+      the provider, encrypted by the app (`PAYMENT_KEYS_SECRET`; not Vault, which 009 removes) in a
+      service-role-only table, and never returned
+- [x] Webhook per connected account (`/api/payments/webhook/[accountId]`), verified with that
+      account's secret. Missed ones are found on return, by hand, or overnight
+- [x] Pay for classes / punch passes / events / memberships by a link staff create in Record payment
+      and send by WhatsApp; the sale is recorded by `apply_student_payment()` (031)
+- [x] Member memberships: monthly/yearly types the studio defines, prepaid online or at the desk,
+      T−5 and end-date reminders, 10 days of grace. Class limits per membership wait for 010
+- [ ] A real test payment with a studio's own Wompi account, on a public URL
+- [ ] When buying passes in the app ships: take the "próximamente" tag and `edge.today` off the
+      landing page (`app/components/landing/BuyPass.jsx`)
+- [x] Staff see online vs. manual payments in the payments roster and pass sales, and every link in
+      Payments → Online, with the ones to refund
 
 ## Phase 6: Mobile app, emails, legal
 - [x] Mobile (`mobile/`): its own small `t()` (`mobile/src/i18n/`, no new native package);
       language = the account's `profiles.locale`, else the phone's last choice, else the
       phone's language (Spanish unless English). EN/ES switch on sign-in and home; keys
       checked by `npm run i18n:check`
-- [ ] Resend for transactional email (reminders, receipts), localised per market
+- [x] Resend for transactional email (reminders, receipts), in each person's language. The account
+      and the verified domain are still missing
 - [x] Supabase Auth email templates (`supabase/templates/`): sign-up confirmation and password
       reset, Spanish unless the user's metadata `locale` is "en" (set at sign-up and on every
       language choice). Local stack uses them via config.toml; **paste them into the cloud
       project by hand** (Authentication → Emails)
-- [ ] Terms and privacy pages in Spanish (none exist yet; deletion page done); DTE / IVA wording reviewed by an accountant
+- [x] Terms and privacy pages in Spanish and English (`/terms`, `/privacy`), marked as drafts
+- [ ] Legal review of both; DTE / IVA wording reviewed by an accountant
 
 ## Open questions
 - After the read-only month: drop to Starter, lock completely, or schedule data deletion?
@@ -206,7 +222,7 @@ provider. Stripe code is unchanged. Migration `027_wompi_billing.sql`.
   difference or switch plans. Worth a look for members (phase 5)
 - ~~Mobile app language~~: decided 2026-12-21 — per person, like the web (see Phase 6).
 - Member payments on the English side: will US studios get Stripe Connect for this, or is
-  student online payment SV-only for now?
+  student online payment SV-only for now? (Built as SV-only.)
 - Which DTE provider, and does the studio need to be registered with Hacienda before using it?
 - Does the "test period" difference show on the current DTE, or only on the next renewal's?
 - Exact domains (English and `.sv`), and do both point to the same deployment from day one?

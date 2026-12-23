@@ -9,6 +9,11 @@ const ROUTE_ACCESS = [
   { prefix: "/dashboard/instructors", roles: ["admin"] },
   { prefix: "/dashboard/locations", roles: ["admin"] },
   { prefix: "/dashboard/settings", roles: ["admin"] },
+  { prefix: "/dashboard/punch-passes/types", roles: ["admin"] },
+  { prefix: "/dashboard/memberships/types", roles: ["admin"] },
+  // Front desk sees events and records payments; only admins manage them.
+  { prefix: "/dashboard/events/new", roles: ["admin"] },
+  { pattern: /^\/dashboard\/events\/[^/]+\/edit$/, roles: ["admin"] },
   { prefix: "/dashboard/events", roles: ["admin", "staff"] },
 ];
 
@@ -16,8 +21,22 @@ const matchesPrefix = (pathname, prefix) =>
   pathname === prefix || pathname.startsWith(`${prefix}/`);
 
 export function canAccess(pathname, role) {
-  const rule = ROUTE_ACCESS.find((r) => matchesPrefix(pathname, r.prefix));
+  const rule = ROUTE_ACCESS.find((r) =>
+    r.pattern ? r.pattern.test(pathname) : matchesPrefix(pathname, r.prefix)
+  );
   return !rule || rule.roles.includes(role);
+}
+
+// Sections only some countries have (tenant.market). The rest have every
+// section.
+const MARKET_SECTIONS = [
+  { prefix: "/dashboard/memberships", markets: ["sv"] },
+  { prefix: "/dashboard/settings/online-payments", markets: ["sv"] },
+];
+
+export function availableInMarket(pathname, market) {
+  const section = MARKET_SECTIONS.find((s) => matchesPrefix(pathname, s.prefix));
+  return !section || section.markets.includes(market);
 }
 
 // Starter has no team roles (see pricing): only admins can use the

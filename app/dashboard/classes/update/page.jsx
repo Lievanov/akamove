@@ -9,7 +9,7 @@ import { PageHeader } from "@/app/components/ui/PageHeader";
 import { Button } from "@/app/components/ui/Button";
 import { Select } from "@/app/components/ui/Select";
 import ClassTypeForm from "@/app/components/form/ClassTypeForm";
-import { deleteClassById, updateAllClassesByClassType } from "@/api/class/class";
+import { removeClass, updateAllClassesByClassType } from "@/api/class/class";
 import { Alert } from "@/app/components/ui/Alert";
 import { useOnboarding, usePageTour } from "@/app/context/OnboardingContext";
 import { TOURS } from "@/app/components/onboarding/tours";
@@ -61,8 +61,9 @@ function UpdateClass() {
   const onSubmit = async () => {
     if (!classList || saving) return;
     setSaving(true);
-    const deleteResults = await Promise.all(removedIds.map(deleteClassById));
+    const deleteResults = await Promise.all(removedIds.map(removeClass));
     const failedDeletes = removedIds.filter((_, i) => !deleteResults[i]);
+    const archived = deleteResults.filter((result) => result === "archived").length;
     const newClassList = classList.map((c, i) => {
       return { ...c, order: i + 1 };
     });
@@ -70,14 +71,16 @@ function UpdateClass() {
       newClassList.length === 0 || (await updateAllClassesByClassType(newClassList));
     setSaving(false);
     if (res && failedDeletes.length === 0) {
-      setAlert({ text: t("saved"), severity: "success" });
+      setAlert({
+        text: archived > 0 ? t("savedArchived", { count: archived }) : t("saved"),
+        severity: "success",
+      });
       setClassList(null);
       setRemovedIds([]);
       setLevelsVersion((v) => v + 1);
       refreshSetup?.();
     } else if (res) {
-      // Levels still referenced elsewhere (e.g. scheduled in a period) can't
-      // be deleted; reloading shows them back in the list.
+      // Reloading shows the ones that weren't removed back in the list.
       setRemovedIds([]);
       setClassList(null);
       setLevelsVersion((v) => v + 1);
@@ -129,7 +132,7 @@ function UpdateClass() {
           {classType && (
             <div className="mt-4 flex justify-end">
               <Button onClick={() => onSubmit()} disabled={!classList || saving}>
-                {saving ? tc("saving") : t("title")}
+                {saving ? tc("saving") : tc("save")}
               </Button>
             </div>
           )}

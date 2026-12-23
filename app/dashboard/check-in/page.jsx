@@ -1,7 +1,7 @@
 "use client";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { QrCode } from "lucide-react";
+import { Camera, QrCode } from "lucide-react";
 import { PageHeader } from "@/app/components/ui/PageHeader";
 import { Alert } from "@/app/components/ui/Alert";
 import { Button } from "@/app/components/ui/Button";
@@ -9,10 +9,19 @@ import { Select } from "@/app/components/ui/Select";
 import { useSelectedLocation } from "@/app/context/LocationContext";
 import { getAllLocations } from "@/api/location/location";
 import { getCurrentPeriod, getStudioToday, getTodaysClasses } from "@/api/dashboard/today";
+import { getPaidStatus } from "@/api/dashboard/frontDesk";
+import { recordPunch } from "@/api/punch_pass/punch_pass";
+import { getStudentById } from "@/api/student/students";
+import PersonCard from "@/app/components/frontdesk/PersonCard";
+import StudentSearch, { studentName } from "@/app/components/frontdesk/StudentSearch";
+import { Toast } from "@/app/components/ui/Toast";
+import { useFlashAlert } from "@/app/components/utils/useFlashAlert";
 import { lookupCheckin, parseCheckinQr, redeemCheckin } from "@/api/punch_pass/checkin";
 import { useFormat } from "@/app/components/utils/useFormat";
 
 const NO_CLASS = "none";
+// Remembers, on this device, that the desk scans QR codes.
+const CAMERA_KEY = "checkinCamera";
 
 // Minutes from now to a "HH:MM[:SS]" time today (negative = already started).
 const minutesUntil = (time) => {
@@ -91,13 +100,17 @@ function QrCamera({ active, onCode, onError }) {
   );
 }
 
-// Front-desk check-in: scan the QR a student shows from their punch pass
-// in the RitmoPass app, confirm, and the punch is recorded (migration 026).
+// Front-desk check-in. By name first: find the student, see whether
+// they're paid up, then use a punch pass entry or take a payment. Or scan
+// the QR a student shows from their pass in the RitmoPass app (migration
+// 026); the camera only opens when asked, and stays on for that device.
 export default function CheckInPage() {
   const t = useTranslations("checkin");
   const tc = useTranslations("common");
   const { formatDate, formatTime } = useFormat();
-  const { selectedLocation } = useSelectedLocation();
+  const tPunch = useTranslations("punchErrors");
+  const [alert, setAlert] = useFlashAlert();
+  const { selectedLocation, setSelectedLocation } = useSelectedLocation();
   const [locations, setLocations] = useState([]);
   const [locationId, setLocationId] = useState("");
   const [todaysClasses, setTodaysClasses] = useState([]);
@@ -110,6 +123,13 @@ export default function CheckInPage() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const [cameraError, setCameraError] = useState(null);
+  const [cameraOn, setCameraOn] = useState(false);
+  // Checking in by name: the student picked, and what getPaidStatus says.
+  const [person, setPerson] = useState(null);
+  const [personStatus, setPersonStatus] = useState(null);
+  const [personError, setPersonError] = useState(null);
+  const [personSaving, setPersonSaving] = useState(false);
+  const personRef = useRef(null);
   // The camera reports a code several times a second; handle one at a time.
   const handlingRef = useRef(false);
 
@@ -130,9 +150,89 @@ export default function CheckInPage() {
   }, []);
 
   useEffect(() => {
-    if (selectedLocation?.id) setLocationId(selectedLocation.id);
+    // The remembered location may belong to another studio.
+    if (locations.some((loc) => loc.id === selectedLocation?.id)) setLocationId(selectedLocation.id);
     else if (locations.length === 1) setLocationId(locations[0].id);
   }, [selectedLocation?.id, locations]);
+
+  const loadPerson = useCallback(
+    async (student) => {
+      personRef.current = student.id;
+      setPerson(student);
+      setPersonStatus(null);
+      setPersonError(null);
+      setResult(null);
+      setError(null);
+      const status = await getPaidStatus(student.id);
+      if (personRef.current !== student.id) return;
+      if (status) setPersonStatus(status);
+      else setPersonError(t("person.loadFailed"));
+    },
+    [t]
+  );
+
+  const closePerson = () => {
+    personRef.current = null;
+    setPerson(null);
+    setPersonStatus(null);
+    setPersonError(null);
+  };
+
+  const recordEntry = async () => {
+    if (personSaving) return;
+    setPersonSaving(true);
+    setPersonError(null);
+    const pass = personStatus.pass;
+    const { entry, error: punchError } = await recordPunch({
+      studentId: person.id,
+      classId: classId === NO_CLASS ? null : classId,
+      locationId,
+    });
+    setPersonSaving(false);
+    if (punchError) {
+      setPersonError(tPunch(punchError));
+      return;
+    }
+    // Someone else may have used an entry meanwhile; ask for the balance
+    // again instead of subtracting one.
+    const after = await getPaidStatus(person.id);
+    const remaining =
+      after && entry?.punch_pass_id === pass.id
+        ? after.pass?.id === pass.id
+          ? after.pass.remaining
+          : 0
+        : pass.remaining - 1;
+    setResult({
+      student_name: studentName(person),
+      pass_name: pass.name,
+      total_entries: pass.total_entries,
+      remaining,
+    });
+    closePerson();
+  };
+
+  useEffect(() => {
+    try {
+      setCameraOn(localStorage.getItem(CAMERA_KEY) === "on");
+    } catch {}
+    // Back from taking a payment (?student=…): pick up where they left off.
+    const url = new URL(window.location.href);
+    const studentId = url.searchParams.get("student");
+    if (!studentId) return;
+    url.searchParams.delete("student");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search);
+    getStudentById(studentId).then((student) => student && loadPerson(student));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const toggleCamera = () => {
+    const next = !cameraOn;
+    setCameraOn(next);
+    setCameraError(null);
+    try {
+      localStorage.setItem(CAMERA_KEY, next ? "on" : "off");
+    } catch {}
+  };
 
   const classesHere = todaysClasses.filter((c) => !locationId || c.locationId === locationId);
 
@@ -206,31 +306,47 @@ export default function CheckInPage() {
   return (
     <>
       <PageHeader title={t("title")} />
-      <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-2">
-        <div className="space-y-4">
-          <p className="text-sm text-brand-dark/70">
-            {t.rich("intro", { strong: (chunks) => <strong>{chunks}</strong> })}
-          </p>
-          {cameraError ? (
-            <Alert severity="error">{cameraError}</Alert>
-          ) : (
-            <QrCamera active={step === "scanning"} onCode={handleCode} onError={handleCameraError} />
-          )}
-        </div>
-
-        <div className="space-y-4">
+      {alert.text && (
+        <Toast
+          text={alert.text}
+          severity={alert.severity}
+          duration={5000}
+          onExited={() => setAlert({ text: "", severity: "" })}
+        />
+      )}
+      <div className="mx-auto grid max-w-5xl grid-cols-1 items-start gap-6 px-4 py-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
+        <div className="space-y-4 lg:col-start-1">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {locations.length > 1 && (
               <Select
                 label={t("location")}
                 value={locationId}
-                onChange={setLocationId}
+                onChange={(id) => {
+                  setLocationId(id);
+                  setSelectedLocation(locations.find((loc) => loc.id === id) ?? null);
+                }}
                 options={locations.map((loc) => ({ value: loc.id, label: loc.name }))}
                 placeholder={t("pickLocation")}
               />
             )}
             <Select label={t("class")} value={classId} onChange={setClassId} options={classOptions} />
           </div>
+          <StudentSearch label={t("findStudent")} onSelect={loadPerson} />
+        </div>
+
+        {/* On phones the result sits between the search and the camera. */}
+        <div className="space-y-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          {person && (
+            <PersonCard
+              student={person}
+              status={personStatus}
+              error={personError}
+              saving={personSaving}
+              onUseEntry={recordEntry}
+              onClose={closePerson}
+              onRetry={() => loadPerson(person)}
+            />
+          )}
 
           {result && (
             <Alert severity="success">
@@ -283,11 +399,34 @@ export default function CheckInPage() {
             </div>
           )}
 
-          {step === "scanning" && !result && !error && (
+          {step === "scanning" && !person && !result && !error && (
             <div className="flex items-center gap-3 rounded-xl border border-dashed border-brand-dark/20 p-5 text-sm text-brand-dark/70">
               <QrCode className="h-5 w-5 shrink-0" aria-hidden="true" />
-              {t("waiting")}
+              {cameraOn ? t("waiting") : t("start")}
             </div>
+          )}
+        </div>
+
+        <div className="space-y-3 lg:col-start-1">
+          <Button variant="outline" onClick={toggleCamera} aria-expanded={cameraOn}>
+            <Camera className="mr-2 h-4 w-4" aria-hidden="true" />
+            {cameraOn ? t("cameraClose") : t("cameraOpen")}
+          </Button>
+          {cameraOn && (
+            <>
+              <p className="text-sm text-brand-dark/70">
+                {t.rich("intro", { strong: (chunks) => <strong>{chunks}</strong> })}
+              </p>
+              {cameraError ? (
+                <Alert severity="error">{cameraError}</Alert>
+              ) : (
+                <QrCamera
+                  active={step === "scanning" && !person}
+                  onCode={handleCode}
+                  onError={handleCameraError}
+                />
+              )}
+            </>
           )}
         </div>
       </div>

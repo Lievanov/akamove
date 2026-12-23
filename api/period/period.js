@@ -1,6 +1,7 @@
 import supabase from "@/lib/supabase/client";
 import { getPrivateLessonRevenueInRange } from "../private_lesson/private_lesson";
 import { getEventRevenueInRange } from "../events/event_payment";
+import { getMembershipRevenueInRange } from "../membership/membership";
 import { getPassRevenueInRange } from "../punch_pass/punch_pass";
 import { getActiveTenantId } from "@/lib/tenant/activeTenant";
 
@@ -111,6 +112,7 @@ export const studentCountByPeriod = async (periodId) => {
     let { data, error } = await supabase
       .from("student_count_by_period_id")
       .select("*")
+      .eq("tenant_id", getActiveTenantId())
       .eq("period_id", periodId);
     if (error) throw error;
     return data;
@@ -124,6 +126,7 @@ export const classByPeriodPerStudentCount = async (periodId) => {
     let { data, error } = await supabase
       .from("class_period_student_count")
       .select("*")
+      .eq("tenant_id", getActiveTenantId())
       .order("student_count", { ascending: false })
       .eq("period_id", periodId);
     if (error) throw error;
@@ -150,6 +153,7 @@ export const classByPeriodWithCorrectRevenue = async (periodId) => {
     let { data: classData, error: classError } = await supabase
       .from("class_period_student_count")
       .select("*")
+      .eq("tenant_id", getActiveTenantId())
       .eq("period_id", periodId);
 
     if (classError) throw classError;
@@ -207,12 +211,13 @@ export const getPeriodRevenueSummary = async (periodId) => {
     const period = await getPeriodById(periodId);
     if (!period) throw new Error("Period not found");
 
-    const [classesRevenue, privateLessonsRevenue, eventsRevenue, punchPassesRevenue] =
+    const [classesRevenue, privateLessonsRevenue, eventsRevenue, punchPassesRevenue, membershipsRevenue] =
       await Promise.all([
         getClassesRevenueForPeriod(periodId),
         getPrivateLessonRevenueInRange(period.start_date, period.end_date),
         getEventRevenueInRange(period.start_date, period.end_date),
         getPassRevenueInRange(period.start_date, period.end_date),
+        getMembershipRevenueInRange(period.start_date, period.end_date),
       ]);
 
     return {
@@ -220,8 +225,13 @@ export const getPeriodRevenueSummary = async (periodId) => {
       privateLessonsRevenue,
       eventsRevenue,
       punchPassesRevenue,
+      membershipsRevenue,
       totalRevenue:
-        classesRevenue + privateLessonsRevenue + eventsRevenue + punchPassesRevenue,
+        classesRevenue +
+        privateLessonsRevenue +
+        eventsRevenue +
+        punchPassesRevenue +
+        membershipsRevenue,
     };
   } catch (error) {
     console.error("Error retrieving period revenue summary", error);
@@ -230,6 +240,7 @@ export const getPeriodRevenueSummary = async (periodId) => {
       privateLessonsRevenue: 0,
       eventsRevenue: 0,
       punchPassesRevenue: 0,
+      membershipsRevenue: 0,
       totalRevenue: 0,
     };
   }

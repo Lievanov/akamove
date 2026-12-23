@@ -8,6 +8,8 @@ import { debounce } from "lodash";
 import { BackButton } from "@/app/components/ui/BackButton";
 import { Button } from "@/app/components/ui/Button";
 import TextInput from "@/app/components/ui/TextInput";
+import { Select } from "@/app/components/ui/Select";
+import { usePaymentMethods } from "@/app/components/utils/usePaymentMethods";
 import { Combobox } from "@/app/components/ui/Combobox";
 import { DatePicker } from "@/app/components/ui/DatePicker";
 import { getStudents } from "@/api/student/students";
@@ -22,13 +24,17 @@ const PrivateLessonForm = ({
   const t = useTranslations("privateLessons.form");
   const tc = useTranslations("common");
   const { formatMoney } = useFormat();
+  const { options: paymentMethodOptions } = usePaymentMethods(lesson?.payment_method);
   const {
     control,
     setValue,
     watch,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm();
+  } = useForm({
+    // Older lessons have no method; leave it blank rather than guess one.
+    defaultValues: { payment_method: lesson ? lesson.payment_method ?? "" : "Card" },
+  });
 
   const watchedAmount = watch("amount");
   const watchedLessonsPurchased = watch("lessons_purchased");
@@ -98,6 +104,7 @@ const PrivateLessonForm = ({
       date_purchased: moment(datePurchased).format("YYYY-MM-DD"),
       lessons_purchased: Number(data.lessons_purchased),
       amount: Number(data.amount),
+      payment_method: data.payment_method || null,
     });
   };
 
@@ -148,6 +155,14 @@ const PrivateLessonForm = ({
               type="number"
               step="0.01"
               prefix="$"
+            />
+            <Select
+              label={t("method")}
+              property="payment_method"
+              errors={errors}
+              control={control}
+              required={lesson && !lesson.payment_method ? undefined : t("methodRequired")}
+              options={paymentMethodOptions}
             />
             {perLesson && (
               <p className="text-sm text-brand-dark/60">

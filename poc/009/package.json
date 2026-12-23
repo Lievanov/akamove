@@ -1,0 +1,23 @@
+{
+  "name": "ritmopass-poc-009",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:up": "docker compose up -d --build --wait",
+    "db:down": "docker compose down -v",
+    "migrate": "node --env-file=.env.poc scripts/migrate.mjs",
+    "build": "node --env-file=.env.poc node_modules/next/dist/bin/next build",
+    "test:db": "WEB_POOL=1 node --env-file=.env.poc --test test/database.test.mjs",
+    "test:login": "node --env-file=.env.poc --test test/login.test.mjs",
+    "test:browser": "node --env-file=.env.poc --test test/browser.test.mjs"
+  },
+  "dependencies": {
+    "better-auth": "1.7.31",
+    "kysely": "0.29.10",
+    "next": "14.2.16",
+    "nodemailer": "11.1.0",
+    "pg": "8.23.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}

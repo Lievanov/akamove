@@ -112,6 +112,8 @@
     "allLocations": "Todas las sedes",
     "noClasses": "No hay clases en esta sede en este período.",
     "level": "Nivel {level}",
+    "events": "Próximos eventos",
+    "eventPrices": "{advance} anticipado · {dayOf} el mismo día",
     "locations": { "one": "Sede", "other": "Sedes" }
   },
   "days": { "Monday": "Lunes", "Tuesday": "Martes", "Wednesday": "Miércoles", "Thursday": "Jueves", "Friday": "Viernes", "Saturday": "Sábado", "Sunday": "Domingo" }

@@ -40,6 +40,7 @@ export default function StudioSchedule() {
 
   const period = schedule?.periods[periodIndex] ?? schedule?.periods[0];
   const locations = schedule?.locations ?? [];
+  const events = schedule?.events ?? [];
 
   const days = useMemo(() => {
     const slots = (period?.slots ?? []).filter((slot) => !locationId || slot.location_id === locationId);
@@ -144,6 +145,26 @@ export default function StudioSchedule() {
                   ))}
                 </View>
               ))
+            )}
+
+            {events.length > 0 && (
+              <View style={styles.card}>
+                <Text style={styles.sectionTitle}>{t("schedule.events")}</Text>
+                {events.map((event) => (
+                  <View key={event.id} style={styles.slot}>
+                    <Text style={styles.time}>{format.day(event.date)}</Text>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.className}>{event.name}</Text>
+                      <Text style={styles.body}>
+                        {t("schedule.eventPrices", {
+                          advance: format.price(event.advance_price),
+                          dayOf: format.price(event.day_of_price),
+                        })}
+                      </Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
             )}
 
             {locations.length > 0 && (

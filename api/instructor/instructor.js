@@ -84,14 +84,3 @@ export const getAllInstructors = async () => {
     console.error("Error retrieving all instructors from database");
   }
 };
-
-export const deleteInstructor = async (id) => {
-  try {
-    const { error } = await supabase.from("instructors").delete().eq("id", id);
-    if (error) throw error;
-    return true;
-  } catch (error) {
-    console.error("Error deleting instructor from database", JSON.stringify(error));
-    return false;
-  }
-};

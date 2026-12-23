@@ -2,7 +2,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { getAllClasses } from "@/api/class/class";
+import { activeClasses, getAllClasses } from "@/api/class/class";
 import Loading from "../Loading";
 import { BackButton } from "@/app/components/ui/BackButton";
 import { Button } from "@/app/components/ui/Button";
@@ -37,7 +37,10 @@ const PaymentForm = ({
   isSubmitting = false,
   // Optional "Punch pass" tab content (a pass sale isn't a payment row).
   punchPassPanel = null,
+  // Optional "Membership" tab content (sv studios).
+  membershipPanel = null,
   defaultTab = "classes",
+  cancelTo = "/dashboard/students",
 }) => {
   const t = useTranslations("paymentForm");
   const { options: paymentMethodOptions } = usePaymentMethods(payment?.payment_method);
@@ -331,6 +334,7 @@ const PaymentForm = ({
           isEventPayment={isEventPayment}
           onSelectEvent={handleEventSelect}
           renderPaymentAmountField={renderPaymentAmountField}
+          paymentMethodOptions={paymentMethodOptions}
         />
 
         {isEventPayment && hasStudent ? renderCreditFields() : null}
@@ -353,7 +357,7 @@ const PaymentForm = ({
               label={t("classes")}
               value={studentClass}
               onChange={classOnChange}
-              options={classes}
+              options={activeClasses(classes, studentClass.map((c) => c.id))}
               getOptionLabel={(option) => option?.label ?? option?.name ?? ""}
               multiple
               placeholder={t("classesPlaceholder")}
@@ -390,7 +394,7 @@ const PaymentForm = ({
         )}
       </div>
       <div className="mt-6 flex justify-end gap-2">
-        <BackButton routeTo="/dashboard/students" />
+        <BackButton routeTo={cancelTo} />
         <Button type="submit" autoFocus disabled={isSubmitting}>
           {isSubmitting ? t("processing") : payment ? t("update") : t("submit")}
         </Button>
@@ -442,6 +446,9 @@ const PaymentForm = ({
               {punchPassPanel && (
                 <TabsTrigger value="punch-pass">{t("tabs.punchPass")}</TabsTrigger>
               )}
+              {membershipPanel && (
+                <TabsTrigger value="membership">{t("tabs.membership")}</TabsTrigger>
+              )}
             </TabsList>
             <TabsContent value="classes" className="p-0">
               {paymentForm}
@@ -452,6 +459,11 @@ const PaymentForm = ({
             {punchPassPanel && (
               <TabsContent value="punch-pass" className="p-0">
                 {punchPassPanel}
+              </TabsContent>
+            )}
+            {membershipPanel && (
+              <TabsContent value="membership" className="p-0">
+                {membershipPanel}
               </TabsContent>
             )}
           </Tabs>

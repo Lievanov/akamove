@@ -5,8 +5,8 @@ import { adminClient, makeStudio, makeUser } from "./helpers.mjs";
 // Backlog 008: language is per person and independent of the studio's
 // country. Each test uses its own user so the seeded fixtures keep no
 // saved language (the Spanish specs rely on the domain deciding).
-const EN = "http://localhost:3100";
-const SV = "http://sv.localhost:3100";
+const EN = `http://localhost:${process.env.E2E_PORT ?? 3100}`;
+const SV = `http://sv.localhost:${process.env.E2E_PORT ?? 3100}`;
 
 async function login(page, origin, email) {
   await page.goto(`${origin}/login`);
@@ -52,6 +52,28 @@ test("onboarding: El Salvador is the country, the US is not offered yet", async 
     .poll(async () => (await adminClient().auth.admin.getUserById(user.id)).data.user.user_metadata.locale)
     .toBe("es");
   expect((await studioOf(user.id)).market).toBe("sv");
+});
+
+test("onboarding: Pro Studio is paid monthly with Wompi, even with Yearly picked", async ({ page }) => {
+  const user = await makeUser("lang-sv-pro");
+  await login(page, SV, user.email);
+  await expect(page).toHaveURL(/onboarding\/create-tenant/, { timeout: 20_000 });
+  await page.getByLabel("Nombre del estudio").fill("Mambo Santa Ana");
+  await page.getByRole("switch", { name: /Elige un plan/ }).click();
+  await expect(page.getByText(/en el siguiente paso, con Wompi/)).toBeVisible();
+
+  // Yearly is the default; Studio's yearly price fits in one Wompi payment.
+  await expect(page.getByRole("radio", { name: /^Studio/ })).toContainText("$765");
+  const pro = page.getByRole("radio", { name: /^Pro Studio/ });
+  await expect(pro).toContainText("$150");
+  await expect(pro).toContainText("Wompi acepta hasta $1,000 por pago");
+  await pro.click();
+
+  const checkout = page.waitForRequest("**/api/billing/checkout");
+  await page.getByRole("button", { name: "Continuar al pago" }).click();
+  expect((await checkout).postDataJSON()).toMatchObject({ plan: "pro studio", interval: "month" });
+  // Nothing refused: it goes on to the invoice details.
+  await expect(page.getByRole("dialog")).toBeVisible({ timeout: 20_000 });
 });
 
 test("signed out, the EN/ES switch changes the site and is remembered", async ({ page }) => {

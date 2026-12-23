@@ -8,10 +8,11 @@ import { useFormat } from "@/app/components/utils/useFormat";
 import { cn } from "@/app/components/ui/utils/cn";
 import { Phone, PassScreen, QrScreen } from "./Phone";
 import StudioHero from "./StudioHero";
+import BuyPass from "./BuyPass";
 
 // The public landing page's sections (DESIGN.md, "Persuade"). Every
-// screen shown is a real RitmoPass feature; names, prices and schedules
-// in them are samples and say so.
+// screen shown is a real RitmoPass feature (or tagged as coming soon);
+// names, prices and schedules in them are samples and say so.
 
 const wrap = "mx-auto w-full max-w-6xl px-6 sm:px-10";
 const h2 = "font-display text-[2.1rem] font-bold leading-[1.08] tracking-[-0.02em] text-brand-dark sm:text-5xl";
@@ -36,7 +37,7 @@ export function Opening({ onStartFree }) {
             <p className="text-sm text-brand-bone/80">{t("opening.free")}</p>
           </div>
         </div>
-        <StudioHero className="mt-4 pb-8 sm:-mt-2 lg:absolute lg:bottom-6 lg:right-[-7%] lg:mt-0 lg:w-[74%] lg:pb-0" />
+        <StudioHero className="mx-auto mt-6 max-w-[42rem] pb-8 lg:absolute lg:bottom-6 lg:right-2 lg:mt-0 lg:w-[55%] lg:max-w-[44rem] lg:pb-0" />
       </div>
     </section>
   );
@@ -360,10 +361,9 @@ export function Kinds() {
   );
 }
 
-// 7. Edge case: no classes left, and the smallest correction.
+// 7. Edge case: no classes left, and the student buys a pass on their phone.
 export function Edge() {
   const t = useTranslations("landing");
-  const [sold, setSold] = useState(false);
   return (
     <section className="bg-brand-bone py-24">
       <div className={cn(wrap, "grid gap-12 lg:grid-cols-[1fr_auto_1fr] lg:items-center")}>
@@ -371,23 +371,7 @@ export function Edge() {
           <h2 className={h2}>{t("edge.heading")}</h2>
           <p className={lead}>{t("edge.body")}</p>
         </div>
-        <Phone className="mx-auto">
-          {sold ? (
-            <PassScreen t={t} remaining={10} />
-          ) : (
-            <>
-              <p role="note" className="rounded-xl bg-danger-soft p-4 text-sm leading-snug text-danger">
-                {t("edge.phone")}
-              </p>
-            </>
-          )}
-        </Phone>
-        <div className="flex flex-col items-start gap-3" aria-live="polite">
-          <Button variant="secondary" onClick={() => setSold(true)} disabled={sold}>
-            {t("edge.sellNew")}
-          </Button>
-          {sold ? <p className="font-medium text-success">{t("edge.sold")}</p> : null}
-        </div>
+        <BuyPass passes={PASSES} />
       </div>
     </section>
   );
@@ -453,9 +437,17 @@ export function Closing({ onStartFree }) {
       </div>
       <div className={cn(wrap, "flex flex-wrap items-center justify-between gap-4 border-t border-brand-bone/15 py-6 text-sm text-brand-bone/70")}>
         <span>{t("closing.footer", { year: new Date().getFullYear() })}</span>
-        <a href="/delete-account" className="underline-offset-4 hover:text-brand-bone hover:underline">
-          {t("closing.deleteAccount")}
-        </a>
+        <nav aria-label={t("closing.legal")} className="flex flex-wrap gap-x-6 gap-y-2">
+          <a href="/terms" className="underline-offset-4 hover:text-brand-bone hover:underline">
+            {t("closing.terms")}
+          </a>
+          <a href="/privacy" className="underline-offset-4 hover:text-brand-bone hover:underline">
+            {t("closing.privacy")}
+          </a>
+          <a href="/delete-account" className="underline-offset-4 hover:text-brand-bone hover:underline">
+            {t("closing.deleteAccount")}
+          </a>
+        </nav>
       </div>
     </footer>
   );

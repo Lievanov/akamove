@@ -12,11 +12,13 @@ const ALL_RELATIONS = [
   "cancellation_feedback", "class", "class_type", "deletion_requests", "event_payment", "events",
   "instructors", "location", "notes", "payment", "period", "period_auto_run", "period_location_class",
   "private_lesson_logs", "private_lessons", "profiles", "punch_checkin", "punch_pass", "punch_pass_entry",
-  "punch_pass_type", "settings", "stripe_event", "student", "tenant", "tenant_billing", "tenant_invite",
-  "trial_code", "trial_usage", "user_credit_balances", "user_tenant", "wompi_billing", "wompi_payment",
-  "active_vs_nonactive_students_view", "all_students_by_last_payments_view", "class_period_student_count",
+  "punch_pass_type", "settings", "payment_event", "student", "tenant", "tenant_billing", "tenant_invite",
+  "trial_code", "trial_usage", "user_tenant", "wompi_billing", "wompi_payment",
+  "billing_details", "email_log", "payment_account", "membership_type", "student_membership", "membership_payment",
+  "student_order", "student_order_payment",
+  "all_students_by_last_payments_view", "class_period_student_count",
   "classes_by_student_view", "filtered_payment_view", "payment_by_student_view", "private_lessons_view",
-  "student_count_by_period_id", "students_by_last_payments_view", "student_credit_balance",
+  "student_count_by_period_id",
 ];
 
 const anon = () => createClient("http://127.0.0.1:54321", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
@@ -64,7 +66,7 @@ test.describe("signed out (public anon key)", () => {
     expect(error).not.toBeNull();
   });
 
-  for (const fn of ["apply_stripe_subscription", "expire_due_trials", "auto_create_periods", "consume_trial_code", "create_tenant_and_admin", "accept_pending_invites"]) {
+  for (const fn of ["apply_stripe_subscription", "expire_due_trials", "auto_create_periods", "consume_trial_code", "create_tenant_and_admin", "accept_pending_invites", "set_studio_plan", "apply_student_payment", "extend_membership", "record_membership_payment", "undo_membership_payment", "resolve_order_issue", "online_payments_status"]) {
     test(`can't call ${fn}()`, async () => {
       const { error } = await anon().rpc(fn, {});
       expect(error).not.toBeNull();
@@ -82,7 +84,10 @@ async function exposedRelations() {
 }
 
 // Aggregate-only views: no row identity to compare across studios.
-const NO_ROW_KEY = ["active_vs_nonactive_students_view"];
+const NO_ROW_KEY = [];
+
+// Only the server reads these: a signed-in admin gets no rows at all.
+const SERVICE_ONLY = ["email_log", "payment_account", "payment_event"];
 
 test.describe("RLS coverage", () => {
   test("every exposed table and view is in ALL_RELATIONS (so the anon test covers it)", async () => {
@@ -98,6 +103,11 @@ test.describe("RLS coverage", () => {
     const failures = [];
 
     for (const { name, columns } of await exposedRelations()) {
+      if (SERVICE_ONLY.includes(name)) {
+        const { data } = await pro.from(name).select("*").limit(1);
+        if (data?.length) failures.push(`${name}: readable by a studio admin`);
+        continue;
+      }
       if (columns.includes("tenant_id")) {
         const { data } = await pro.from(name).select("tenant_id");
         const foreign = (data ?? []).filter((row) => !proTenants.has(row.tenant_id));

@@ -1,6 +1,8 @@
 import supabase from "@/lib/supabase/client";
 import { getActiveTenantId } from "@/lib/tenant/activeTenant";
 import { ilikeAny } from "@/lib/supabase/filters";
+import { getTimezone } from "@/api/settings/settings";
+import { getTodayInTimezone } from "@/app/components/utils/utils";
 
 export const getEvents = async (startPage, endPage, searchTerm = "") => {
   try {
@@ -78,29 +80,18 @@ export const updateEvent = async (eventId, eventData) => {
       .eq("id", eventId)
       .select();
     if (error) throw error;
-    return data && data.length > 0 ? data[0] : true;
+    // No row back = not allowed to change it (admins only, migration 029).
+    return data && data.length > 0 ? data[0] : false;
   } catch (error) {
     console.error("Error updating event in database", error);
     return false;
   }
 };
 
-export const deleteEvent = async (eventId) => {
-  try {
-    let { error } = await supabase
-      .from("events")
-      .delete()
-      .eq("id", eventId);
-    if (error) throw error;
-    return true;
-  } catch (error) {
-    console.error("Error deleting event from database");
-  }
-};
-
 export const getUpcomingEvents = async () => {
   try {
-    const today = new Date().toISOString().split("T")[0];
+    // The studio's today: in El Salvador UTC is already tomorrow at 6 pm.
+    const today = getTodayInTimezone(await getTimezone());
     let { data, error } = await supabase
       .from("events")
       .select("*")

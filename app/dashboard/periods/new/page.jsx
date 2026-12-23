@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPeriod, getLatestPeriod } from "@/api/period/period";
 import { getScheduleByPeriod, upsertScheduleForPeriod } from "@/api/period/period_location_class";
-import { getAllClasses, buildNextClassMap } from "@/api/class/class";
+import { activeClasses, getAllClasses, buildNextClassMap } from "@/api/class/class";
 import { getPeriodClassesMode, DEFAULT_PERIOD_CLASSES } from "@/api/settings/settings";
 import PeriodForm from "@/app/components/form/PeriodForm";
 import { Toast } from "@/app/components/ui/Toast";
@@ -32,8 +32,11 @@ function NewPeriod() {
         ]);
         // The form either keeps these classes or advances each one to the
         // next in its class_type track (e.g. order 3 -> order 4), per `mode`.
-        setPreviousSchedule(schedule ?? []);
-        setNextClassMap(buildNextClassMap(classes ?? []));
+        // Archived classes don't carry over.
+        const offered = activeClasses(classes);
+        const offeredIds = new Set(offered.map((c) => c.id));
+        setPreviousSchedule((schedule ?? []).filter((slot) => offeredIds.has(slot.class_id)));
+        setNextClassMap(buildNextClassMap(offered));
         setClassesMode(mode);
         setPreviousPeriodName(latestPeriod.name);
       }

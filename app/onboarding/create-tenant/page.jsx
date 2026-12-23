@@ -14,8 +14,10 @@ import {
 import { saveTimezone, guessTimezone } from "@/api/settings/settings";
 import { useTimezoneOptions } from "@/app/components/utils/useTimezoneOptions";
 import { createLocation } from "@/api/location/location";
-import { startCheckout, wompiPay } from "@/api/billing/billing";
+import { startCheckout } from "@/api/billing/billing";
 import { DEFAULT_MARKET, MARKETS } from "@/lib/market";
+import { planPrice } from "@/lib/billing/catalog.mjs";
+import { WOMPI_MAX_LINK_AMOUNT, overWompiLimit } from "@/lib/wompi/billing";
 import LanguageSelect from "@/app/components/LanguageSelect";
 import { useLocaleSync, writeLocaleCookie } from "@/app/components/utils/useLocaleChoice";
 import { saveProfileLocale } from "@/api/profiles/profiles";
@@ -56,8 +58,8 @@ function CreateTenant() {
   // itself — "Serious Business" is a sales-contact tier. The plans are
   // built from the marketing page's pricing tiers and the billing
   // catalog, so prices and copy match the public site and Stripe.
-  const { plans: SIGNUP_PLANS, intervalPrice } = usePlans();
-  const pricingTiers = usePricingTiers();
+  const { plans: SIGNUP_PLANS, intervalPrice } = usePlans(market);
+  const pricingTiers = usePricingTiers(market);
   // The trial is Pro Studio, so list every feature it unlocks outright
   // instead of Pro's "Everything in Studio" shorthand.
   const trialTierIndex = pricingTiers.findIndex((tier) => tier.id === "proStudio");
@@ -75,6 +77,10 @@ function CreateTenant() {
   const [showCodeInput, setShowCodeInput] = useState(false);
   // sv studios prepay through Wompi: yearly is the default there.
   const [interval, setBillingInterval] = useState(market === "sv" ? "year" : "month");
+  // Pro Studio's yearly price is over what Wompi takes in one payment, so
+  // in El Salvador that plan is offered monthly whatever the switch says.
+  const monthlyOnly = (plan) => market === "sv" && overWompiLimit(planPrice(plan, "year", market) ?? 0);
+  const intervalFor = (plan) => (monthlyOnly(plan) ? "month" : interval);
 
   const {
     control,
@@ -171,11 +177,15 @@ function CreateTenant() {
         }),
     ]);
 
+    // Wompi: the invoice details come first, on the Membership page.
+    if (payingNow && market === "sv") {
+      const params = new URLSearchParams({ pay: data.plan, interval: intervalFor(data.plan) });
+      router.push(`/dashboard/settings/membership?${params}`);
+      return;
+    }
+
     if (payingNow) {
-      const { data: checkout } =
-        market === "sv"
-          ? await wompiPay(tenant.id, data.plan, interval)
-          : await startCheckout(tenant.id, data.plan, interval);
+      const { data: checkout } = await startCheckout(tenant.id, data.plan, intervalFor(data.plan));
       if (checkout?.url) {
         window.location.assign(checkout.url);
         return;
@@ -425,7 +435,7 @@ function CreateTenant() {
                 </span>
                 <p className="mb-3 text-xs text-brand-dark/50">
                   {trialUsed && `${t("trialUsed")} `}
-                  {t("planHint")}
+                  {t("planHint", { market })}
                 </p>
                 <IntervalToggle
                   value={interval}
@@ -477,13 +487,18 @@ function CreateTenant() {
                               <span className="text-xl font-semibold text-brand-dark">
                                 {plan.monthlyPrice == null
                                   ? plan.priceLabel
-                                  : intervalPrice(plan, interval)}
+                                  : intervalPrice(plan, intervalFor(plan.value))}
                               </span>
                               <span className="text-xs text-brand-dark/50">
-                                {plan.monthlyPrice == null ? plan.cadence : tPricing(`intervalSuffix.${interval}`)}
+                                {plan.monthlyPrice == null ? plan.cadence : tPricing(`intervalSuffix.${intervalFor(plan.value)}`)}
                               </span>
                             </p>
                             <p className="mt-0.5 text-xs text-brand-dark/50">{plan.cap}</p>
+                            {interval === "year" && monthlyOnly(plan.value) && (
+                              <p className="mt-2 text-xs font-medium text-brand-dark/70">
+                                {t("monthlyOnly", { max: `$${WOMPI_MAX_LINK_AMOUNT.toLocaleString("en-US")}` })}
+                              </p>
+                            )}
                             <ul className="mt-3 space-y-1.5">
                               {plan.features.map((feature, i) => (
                                 <li

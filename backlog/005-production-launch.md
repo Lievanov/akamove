@@ -1,35 +1,44 @@
 ---
 status: idea
 priority: high
-depends_on: [001-punch-pass, 002-same-period-and-auto-create, 006-security-privacy-compliance]
+depends_on: [001-punch-pass, 002-same-period-and-auto-create, 006-security-privacy-compliance, 007-spanish-and-wompi, 009-leave-supabase, 010-limited-classes-and-booking, 012-n1co-payments, 013-student-web-portal]
 ---
-# Production launch (Firebase App Hosting + Supabase Pro)
+# Production launch (Google Cloud)
 
 ## Goal
-Move the app from the dev setup (Vercel Hobby + Supabase Free) to production before the
-first paying studio. Host the Next.js app on **Firebase App Hosting** and keep Supabase as
-the database and auth. Vercel Hobby does not allow commercial use, and Supabase Free pauses
-projects after a week of inactivity and has no backups.
+Move the app from the dev setup (Vercel Hobby + hosted Supabase) to production on **Google Cloud**
+before the first paying studio: Cloud Run for the app, Cloud SQL for the database. No Firebase and
+no Supabase (decided 2026-12-22). Removing Supabase is 009 and comes first. Services,
+variables and the deploy pipeline: `docs/ci-cd/README.md`.
 
-The only Vercel-specific piece is `vercel.json` (the daily `/api/billing/reconcile` cron).
-The route already checks `Authorization: Bearer $CRON_SECRET`, so Cloud Scheduler can call it unchanged.
+The daily `/api/billing/reconcile` cron in `vercel.json` moves to Cloud Scheduler. The route already
+checks `Authorization: Bearer $CRON_SECRET`, so it can be called unchanged.
+
+## Required before launch (decided 2026-12-22)
+- Booking, including students booking for themselves: 010, all steps
+- Student website: 013, all phases
+- Students pay online, each studio with its own connected account: 007 phase 5 and 013 phase 4
+- Both Wompi and N1co: 012 A and B
 
 ## Stories — hosting
-- [ ] Firebase project on the Blaze plan, with a budget alert
-- [ ] `apphosting.yaml`: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-      `NEXT_PUBLIC_APP_URL` available at BUILD + RUNTIME; `SUPABASE_SERVICE_ROLE_KEY`,
-      `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `CRON_SECRET` in Secret Manager;
-      `STRIPE_PORTAL_CONFIGURATION_ID` as a plain value
-- [ ] App Hosting backend connected to the GitHub repo (`main` → production), in a region close to the Supabase project
-- [ ] Cloud Scheduler job: daily `GET /api/billing/reconcile` with the `CRON_SECRET` bearer header
-- [ ] Custom domain + SSL on App Hosting; switch DNS once the Firebase URL is verified
+- [ ] Two GCP projects, staging and production, each with a budget alert
+- [ ] PR checks and branch rulesets on GitHub
+- [ ] Dockerfile; one image per environment (`NEXT_PUBLIC_*` values are baked in at build time)
+- [ ] Workload Identity Federation for GitHub Actions; secrets in Secret Manager
+- [ ] Staging: automatic deploy from `staging`, then a smoke check
+- [ ] Production: deploy from `main` after manual approval, then a smoke check
+- [ ] Set `APP_ENV=production` in production (read by `lib/env.js` since 007); otherwise it accepts
+      test payments
+- [ ] Cloud Scheduler job: daily 09:00 UTC `GET /api/billing/reconcile` with the `CRON_SECRET` bearer header
+- [ ] The same for the two jobs added in 007: `/api/payments/reconcile` and `/api/emails/reminders`
+      (times in `vercel.json`)
+- [ ] Custom domain + SSL; switch DNS once the Cloud Run URL is verified
 - [ ] Remove `vercel.json` and update the Vercel references in CLAUDE.md and backlog 002
 
-## Stories — Supabase
-- [ ] Upgrade to Supabase Pro (daily backups, no pausing)
-- [ ] Auth: set Site URL and redirect URLs to the production domain (Google OAuth, password reset)
-- [ ] Google Cloud OAuth client: add production redirect URIs if needed
-- [ ] Confirm all migrations (`api/db/migrations/`) are applied and the verification scripts pass
+## Stories — database and auth
+- [ ] 009 is done, and production runs on its own Cloud SQL instance
+- [ ] Production domain set in the auth redirect URLs and the Google OAuth client
+- [ ] All migrations applied by the pipeline and the verification scripts pass
 
 ## Stories — Stripe
 - [ ] Switch to live-mode keys and run `npm run stripe:setup` against live mode
@@ -38,10 +47,10 @@ The route already checks `Authorization: Bearer $CRON_SECRET`, so Cloud Schedule
 
 ## Stories — launch checks
 - [ ] Smoke test in production: sign-up → trial → checkout → webhook → plan change → cancel
+- [ ] A real student payment to a studio's own connected account, once with Wompi and once with N1co: the pass or payment appears, once
 - [ ] Error monitoring/logging (Cloud Logging alerts on 5xx at minimum)
-- [ ] Privacy policy and terms pages live (also needed by 003) — see 006 Phase 4
+- [ ] Privacy policy and terms pages live (also needed by 013 and 003) — see 006 Phase 4
 
 ## Open questions
-- Keep a staging environment (second App Hosting backend + second Supabase project) or go straight to prod?
-- Which region for Supabase and App Hosting, given where the first studios are?
-- Launch before the native app (003) and check-in (004), or wait for them?
+- Which region, given that the first studios are in El Salvador? Proposed: `us-east1`
+- Launch before the studio app (003, PWA) and check-in (004), or wait for them? The native app (015) is paused and doesn't hold the launch

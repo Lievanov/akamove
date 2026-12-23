@@ -147,13 +147,15 @@ function Events() {
                           ) : (
                             <Chip label={t("ended")} tone="neutral" />
                           )}
-                          <Link
-                            href={`/dashboard/events/${row.id}/edit`}
-                            aria-label={t("updateNamed", { name: row.event_name })}
-                            className={iconButtonClass}
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Link>
+                          {isAdmin && (
+                            <Link
+                              href={`/dashboard/events/${row.id}/edit`}
+                              aria-label={t("updateNamed", { name: row.event_name })}
+                              className={iconButtonClass}
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Link>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>

@@ -39,6 +39,7 @@ Defined in `tailwind.config.js theme.extend`:
 | `ClassChips.jsx` | Domain-specific chip list for class assignments. Props: `colorIds`, `classes`, `router`, `periodId`, `openInNewTab`. Fixed 10-color id→hex palette. Built on `Chip.jsx`. |
 | `Alert.jsx` | Inline, non-dismissing-by-default banner. `severity`: `success`/`error`/`warning`/`info`, optional `onClose`. |
 | `Toast.jsx` | Wraps `Alert.jsx` with a self-dismiss `duration`/`onExited` contract, for post-redirect success/error banners. |
+| `SectionTabs.jsx` | Sub-navigation under a `PageHeader` where each tab is its own route (`label`, `tabs`: `{ href, label }`). Used by Settings and Punch passes. |
 | `PageHeader.jsx` | Page-title header bar (`title` prop). Inside the dashboard it also renders the `?` help menu (`app/components/onboarding/HelpMenu.jsx`: replay this page's tour, glossary, setup checklist). |
 | `Drawer.jsx` | Right-side sheet: `Drawer` (root, `open`/`onOpenChange`), `DrawerTrigger`, `DrawerContent` (`title`, `description`). Built on `@radix-ui/react-dialog`, like `Dialog.jsx`. |
 | `EmptyState.jsx` | Dashed placeholder for an empty list/section: `icon` (lucide component), `title`, `description`, `action` (e.g. a `Button`). Use instead of rendering an empty `Table`. |

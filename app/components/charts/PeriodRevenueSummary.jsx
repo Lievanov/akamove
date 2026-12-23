@@ -27,6 +27,7 @@ const PeriodRevenueSummary = ({ periodId, selectedCategory, onSelectCategory }) 
     privateLessonsRevenue: 0,
     eventsRevenue: 0,
     punchPassesRevenue: 0,
+    membershipsRevenue: 0,
     totalRevenue: 0,
   });
 
@@ -72,6 +73,13 @@ const PeriodRevenueSummary = ({ periodId, selectedCategory, onSelectCategory }) 
           selected={selectedCategory === "punch_passes"}
           onClick={() => onSelectCategory?.("punch_passes")}
         />
+        {/* Only sv studios sell memberships. */}
+        {summary.membershipsRevenue > 0 && (
+          <div className="flex items-center justify-between px-2 py-1.5 text-sm text-brand-dark">
+            <span>{t("revenue.memberships")}</span>
+            <span>{formatMoney(summary.membershipsRevenue)}</span>
+          </div>
+        )}
       </div>
     </div>
   );

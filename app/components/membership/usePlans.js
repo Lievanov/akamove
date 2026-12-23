@@ -2,7 +2,8 @@
 import { useMemo } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { pricingTiers } from "@/app/components/landing/sectionsData";
-import { intlLocaleFor } from "@/lib/market";
+import { DEFAULT_MARKET, intlLocaleFor } from "@/lib/market";
+import { planPrice } from "@/lib/billing/catalog.mjs";
 import { PLANS, featureKeysLost } from "./plans";
 
 // Plan and pricing data with its text in the page's language (backlog
@@ -19,18 +20,32 @@ const localize = (tier, t) => ({
   features: tier.features.map((key) => t(`features.${key}`)),
 });
 
-export function usePricingTiers() {
+// Prices are the studio's country's (tenant.market); without one yet
+// (landing page), the main market's.
+const priced = (item, plan, market) =>
+  item.monthlyPrice == null
+    ? item
+    : {
+        ...item,
+        monthlyPrice: planPrice(plan, "month", market),
+        yearlyPrice: planPrice(plan, "year", market),
+      };
+
+export function usePricingTiers(market = DEFAULT_MARKET) {
   const t = useTranslations("pricing");
-  return useMemo(() => pricingTiers.map((tier) => localize(tier, t)), [t]);
+  return useMemo(
+    () => pricingTiers.map((tier) => localize(priced(tier, tier.name.toLowerCase(), market), t)),
+    [t, market]
+  );
 }
 
-export function usePlans() {
+export function usePlans(market = DEFAULT_MARKET) {
   const t = useTranslations("pricing");
   const locale = useLocale();
   return useMemo(() => {
     const money = (amount) => `$${amount.toLocaleString(intlLocaleFor(locale))}`;
     const plans = PLANS.map((plan) => {
-      const localized = localize(plan, t);
+      const localized = localize(priced(plan, plan.value, market), t);
       if (plan.monthlyPrice != null) localized.priceLabel = money(plan.monthlyPrice);
       return localized;
     });
@@ -51,5 +66,5 @@ export function usePlans() {
       intervalPrice: (plan, interval) =>
         money(interval === "year" ? plan.yearlyPrice : plan.monthlyPrice),
     };
-  }, [t, locale]);
+  }, [t, locale, market]);
 }
