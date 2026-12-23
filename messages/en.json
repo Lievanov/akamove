@@ -353,7 +353,9 @@
       "noPeriodRunning": "No period is running today. {period} ran {start} – {end}.",
       "noClassesToday": "{scope, select, location {No classes on {days} at {where}.} other {No classes on {days}.}}",
       "periodReport": "Period report",
-      "allClasses": "All classes"
+      "allClasses": "All classes",
+      "booked": "{taken} of {capacity} booked",
+      "cancelled": "Cancelled"
     },
     "recentPayments": {
       "title": "Recent payments",
@@ -806,7 +808,8 @@
     "recordDescription": "Uses 1 of {entries} left (from {name}).",
     "undoDialog": {
       "title": "Undo this entry?",
-      "description": "The {date} entry is removed and goes back on {name}."
+      "description": "The {date} entry is removed and goes back on {name}.",
+      "bookedDescription": "The {date} entry goes back on {name}, and the spot booked with it is freed."
     },
     "deleteDialog": {
       "title": "Delete this pass?",
@@ -863,7 +866,8 @@
       "noLocation": "No location",
       "notes": "Notes",
       "optional": "Optional"
-    }
+    },
+    "booked": "Booked"
   },
   "punchPasses": {
     "title": "Punch passes",
@@ -926,7 +930,8 @@
     "sell_failed": "Couldn't sell the pass. Check your connection and try again.",
     "update_failed": "Couldn't update the pass. Check your connection and try again.",
     "record_failed": "Couldn't record the entry. Check your connection and try again.",
-    "update_entry_failed": "Couldn't update the entry. Check your connection and try again."
+    "update_entry_failed": "Couldn't update the entry. Check your connection and try again.",
+    "class_needs_booking": "This class has a maximum of students. Check them in, or add them from the class's page."
   },
   "notes": {
     "title": "Notes",
@@ -1136,8 +1141,15 @@
       "levelInteger": "Level must be an integer",
       "adding": "Adding…",
       "addLevelSubmit": "Add Level",
-      "savedArchived": "Saved. {count, plural, one {# level} other {# levels}} with payments or attendance {count, plural, one {was} other {were}} archived: hidden from new schedules and payments, kept in past ones."
-    }
+      "savedArchived": "Saved. {count, plural, one {# level} other {# levels}} with payments or attendance {count, plural, one {was} other {were}} archived: hidden from new schedules and payments, kept in past ones.",
+      "capacity": "Maximum students",
+      "noLimit": "No limit",
+      "capacityHint": "With a maximum, students book a spot for each date. Leave it empty for classes paid by period.",
+      "capacityInvalid": "The maximum must be a whole number above 0, or empty.",
+      "capacityChip": "Max. {count}",
+      "savedHasBookings": "Saved, but {count, plural, one {# level has} other {# levels have}} upcoming bookings and {count, plural, one {wasn't} other {weren't}} removed. Cancel those dates first, from the class's page."
+    },
+    "maxStudents": "Up to {count, plural, one {# student} other {# students}} per class"
   },
   "periods": {
     "title": "Periods",
@@ -1175,7 +1187,8 @@
       "created": "Period created.",
       "updated": "Period updated.",
       "createFailed": "Couldn't create the period. Check your connection and try again.",
-      "updateFailed": "Couldn't update the period. Check your connection and try again."
+      "updateFailed": "Couldn't update the period. Check your connection and try again.",
+      "scheduleFailed": "The period was created, but its schedule couldn't be saved. Add it here and save again."
     },
     "form": {
       "introEdit": "Update the period details and class schedule below.",
@@ -1209,9 +1222,17 @@
       "removeSlot": "Remove class from schedule",
       "addClass": "Add Class",
       "create": "Create Period",
-      "update": "Update Period"
+      "update": "Update Period",
+      "capacity": "Maximum students for this time",
+      "capacityHint": "Classes with a maximum let you set another one for a time, e.g. in a smaller room."
     },
-    "hint": "A period is one round of classes, usually a month. It holds the dates, prices and weekly schedule, and students pay for it."
+    "hint": "A period is one round of classes, usually a month. It holds the dates, prices and weekly schedule, and students pay for it.",
+    "conflict": {
+      "title": "Cancel these bookings?",
+      "body": "Students already booked these dates, and they would no longer be on the schedule. If you save, their bookings are cancelled and everyone gets their class back. They aren't notified automatically.",
+      "date": "{class}, {date}, {time}: {count, plural, one {# student} other {# students}}",
+      "confirm": "Save and cancel bookings"
+    }
   },
   "payments": {
     "title": "Payments",
@@ -1345,7 +1366,8 @@
     "noEvents": "No active events",
     "clientName": "Client's Name",
     "clientNameRequired": "Client name is required",
-    "clientNamePlaceholder": "Client full name"
+    "clientNamePlaceholder": "Client full name",
+    "limitedHint": "Classes with a maximum of students are booked by date and can't be paid by period. To charge a single class, tick “Is Drop-In Student”."
   },
   "events": {
     "title": "Events",
@@ -1551,7 +1573,13 @@
       "no_active_pass": "This student has no pass with entries left. Sell a new pass or extend an expired one from their page.",
       "invalid_class": "That class isn't part of this studio.",
       "invalid_location": "That location isn't part of this studio.",
-      "failed": "Couldn't check this code. Check your connection and try again."
+      "failed": "Couldn't check this code. Check your connection and try again.",
+      "class_full": "This class is full. To fit more people, an admin raises the maximum.",
+      "class_cancelled": "This date is cancelled.",
+      "not_scheduled": "This class isn't on the schedule at that time.",
+      "already_checked_in": "They're already checked in to this class.",
+      "booked_today": "They have a class booked today. Pick the class they came for, so they aren't charged twice.",
+      "pass_expires_before_class": "Their pass expires before this class. Extend it, or have them pay at the studio."
     },
     "findStudent": "Find a student",
     "start": "Find a student by name, or scan the code from their app.",
@@ -1582,7 +1610,25 @@
       "activeMembership": "Active membership",
       "membershipThrough": "paid through {date}",
       "membershipEnded": "ended {date}, still in its 10 extra days",
-      "renewMembership": "Renew membership"
+      "renewMembership": "Renew membership",
+      "bookedToday": "Booked today"
+    },
+    "classesError": "Couldn't load today's classes. Refresh the page.",
+    "doneBooked": "<strong>{name}</strong> is checked in. Their spot was already booked, so nothing else was used.",
+    "donePlain": "<strong>{name}</strong> is checked in.",
+    "donePays": "They pay at the studio.",
+    "spot": {
+      "booked": "Booked: {time}, {class}. Nothing else is used.",
+      "bookedPays": "Booked: {time}, {class}. Pays at the studio.",
+      "checkIn": "Check in to {class}",
+      "alreadyIn": "Already checked in to {class}.",
+      "free": "{class}: {taken} of {capacity} spots taken.",
+      "full": "{class} is full: {taken} of {capacity}.",
+      "cancelled": "{class} is cancelled today.",
+      "cancelledShort": "cancelled",
+      "take": "Take a spot",
+      "takeAndPay": "Take a spot, pays at the studio",
+      "membershipOnly": "Their membership covers classes with a maximum. Pick one above to give them a spot."
     }
   },
   "settings": {
@@ -1662,6 +1708,14 @@
       "title": "Your language",
       "body": "Only for you: each teammate picks their own. It changes right away.",
       "saveFailed": "The language changed on this device, but couldn't be saved to your account. Check your connection and try again."
+    },
+    "booking": {
+      "title": "Bookings",
+      "body": "For classes with a maximum of students. Someone who cancels late or doesn't come loses that class.",
+      "cancel_hours": "Hours before class to cancel for free",
+      "cancel_hours_hint": "After that, the class stays used.",
+      "days_ahead": "Days ahead students can book",
+      "days_ahead_hint": "For when students book online by themselves. Staff can book any scheduled date."
     }
   },
   "membership": {
@@ -2652,5 +2706,104 @@
     "contact": "Contact",
     "contactBody": "Write to {email}.",
     "home": "Back to RitmoPass"
+  },
+  "booking": {
+    "dates": {
+      "title": "Upcoming dates",
+      "hint": "Up to {count, plural, one {# student} other {# students}} per date, unless a time has its own maximum. Open a date to add or remove students.",
+      "loadError": "Couldn't load the dates. Check your connection and refresh.",
+      "emptyTitle": "No upcoming dates",
+      "empty": "Dates show up here once a current or upcoming period has this class on its schedule.",
+      "full": "Full",
+      "cancelled": "Cancelled",
+      "offSchedule": "Not on the schedule",
+      "more": "Show more"
+    },
+    "cover": {
+      "pass": "Pass",
+      "membership": "Membership",
+      "pay_at_studio": "Pays at the studio"
+    },
+    "status": {
+      "booked": "Booked",
+      "attended": "Attended",
+      "no_show": "Didn't come",
+      "late_cancelled": "Cancelled late",
+      "cancelled": "Cancelled"
+    },
+    "date": {
+      "spots": "{taken} of {capacity} spots taken",
+      "taken": "{count, plural, one {# student} other {# students}}",
+      "loading": "Loading students…",
+      "loadError": "Couldn't load the students. Check your connection and try again.",
+      "empty": "Nobody has booked yet.",
+      "unnamed": "Unnamed student",
+      "attended": "Attended",
+      "noShow": "Didn't come",
+      "remove": "Remove",
+      "undo": "Undo",
+      "recordPayment": "Record payment",
+      "add": "Add a student",
+      "other": "Pick someone else",
+      "coverLabel": "Covered by",
+      "coverAuto": "Their membership or pass",
+      "book": "Book the spot",
+      "added": {
+        "pass": "{name} is booked. One class was used from their pass.",
+        "membership": "{name} is booked with their membership.",
+        "pay_at_studio": "{name} is booked and pays at the studio."
+      },
+      "isFull": "This date is full. To fit more people, an admin raises the maximum.",
+      "isCancelled": "This date is cancelled. Nobody can book it.",
+      "offSchedule": "This date is no longer on the schedule. Remove these students to give them their class back.",
+      "lateTitle": "Cancelled late",
+      "cancel": "Cancel this date",
+      "cancelBody": "{count, plural, =0 {Nobody will be able to book this date.} one {# student loses their spot and gets their class back.} other {# students lose their spot and get their class back.}} They aren't notified automatically.",
+      "cancelConfirm": "Cancel the date",
+      "cancelKeep": "Keep it",
+      "cancelDone": "Date cancelled. {count, plural, =0 {Nobody was booked.} one {# student got their class back.} other {# students got their class back.}}",
+      "restore": "Open this date again",
+      "restored": "This date can be booked again. Earlier bookings don't come back."
+    },
+    "cancel": {
+      "title": "Cancel the booking for {name}?",
+      "confirm": "Cancel booking",
+      "inTimeReturned": "The class goes back on their pass.",
+      "inTime": "The spot is freed.",
+      "lateUsed": "{hours, plural, =0 {The class already started} one {It's less than # hour before class} other {It's less than # hours before class}}, so the class stays used.",
+      "late": "{hours, plural, =0 {The class already started} one {It's less than # hour before class} other {It's less than # hours before class}}. It's recorded as a late cancellation; nothing is charged.",
+      "keepUsed": "Cancel, class stays used",
+      "giveBack": "Cancel and give the class back",
+      "recordLate": "Cancel as late",
+      "dontRecord": "Cancel without recording it",
+      "done": "Booking cancelled.",
+      "doneReturned": "Booking cancelled. The class is back on their pass.",
+      "doneLate": "Booking cancelled late. It's on their record.",
+      "doneLateUsed": "Booking cancelled late. The class stays used."
+    },
+    "student": {
+      "title": "Bookings",
+      "past": "Past and cancelled",
+      "loadError": "Couldn't load the bookings. Check your connection and refresh."
+    }
+  },
+  "bookingErrors": {
+    "class_full": "This class is full. To fit more people, an admin raises the maximum.",
+    "class_cancelled": "This date is cancelled.",
+    "class_over": "This date has passed.",
+    "not_scheduled": "This class isn't on the schedule at that time.",
+    "class_not_limited": "This class has no maximum, so it isn't booked.",
+    "already_booked": "They already have a spot in this class.",
+    "no_active_pass": "They have no usable pass or membership. Sell them a pass, or have them pay at the studio.",
+    "pass_expires_before_class": "Their pass expires before this class. Extend it, or have them pay at the studio.",
+    "already_checked_in": "They're already checked in to this class.",
+    "booked_today": "They have a class booked today. Pick the class they came for, so they aren't charged twice.",
+    "too_early": "This class hasn't started yet.",
+    "not_cancellable": "This booking was already changed. Refresh the page.",
+    "class_has_attendance": "Someone already attended this class, so it can't be cancelled.",
+    "student_not_found": "Couldn't find this student.",
+    "invalid_class": "That class isn't part of this studio.",
+    "invalid_location": "That location isn't part of this studio.",
+    "failed": "Couldn't save it. Check your connection and try again."
   }
 }

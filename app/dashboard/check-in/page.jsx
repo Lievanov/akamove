@@ -10,14 +10,17 @@ import { useSelectedLocation } from "@/app/context/LocationContext";
 import { getAllLocations } from "@/api/location/location";
 import { getCurrentPeriod, getStudioToday, getTodaysClasses } from "@/api/dashboard/today";
 import { getPaidStatus } from "@/api/dashboard/frontDesk";
-import { recordPunch } from "@/api/punch_pass/punch_pass";
+import { checkInStudent } from "@/api/booking/booking";
 import { getStudentById } from "@/api/student/students";
+import Link from "next/link";
+import CheckInActions from "@/app/components/frontdesk/CheckInActions";
 import PersonCard from "@/app/components/frontdesk/PersonCard";
 import StudentSearch, { studentName } from "@/app/components/frontdesk/StudentSearch";
 import { Toast } from "@/app/components/ui/Toast";
 import { useFlashAlert } from "@/app/components/utils/useFlashAlert";
 import { lookupCheckin, parseCheckinQr, redeemCheckin } from "@/api/punch_pass/checkin";
 import { useFormat } from "@/app/components/utils/useFormat";
+import { paymentHref } from "@/lib/returnTo";
 
 const NO_CLASS = "none";
 // Remembers, on this device, that the desk scans QR codes.
@@ -108,13 +111,15 @@ export default function CheckInPage() {
   const t = useTranslations("checkin");
   const tc = useTranslations("common");
   const { formatDate, formatTime } = useFormat();
-  const tPunch = useTranslations("punchErrors");
+  const tBooking = useTranslations("bookingErrors");
   const [alert, setAlert] = useFlashAlert();
   const { selectedLocation, setSelectedLocation } = useSelectedLocation();
   const [locations, setLocations] = useState([]);
   const [locationId, setLocationId] = useState("");
   const [todaysClasses, setTodaysClasses] = useState([]);
-  const [classId, setClassId] = useState(NO_CLASS);
+  const [classesError, setClassesError] = useState(false);
+  // The slot picked, not the class: one class can run twice in a day.
+  const [slotId, setSlotId] = useState(NO_CLASS);
 
   // scanning → looking → confirm → saving → (done | error) → scanning
   const [step, setStep] = useState("scanning");
@@ -133,21 +138,24 @@ export default function CheckInPage() {
   // The camera reports a code several times a second; handle one at a time.
   const handlingRef = useRef(false);
 
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      const [locs, today] = await Promise.all([getAllLocations(), getStudioToday()]);
-      const current = await getCurrentPeriod(today.date);
-      const classes =
-        current?.period && current.isRunning ? await getTodaysClasses(current.period.id, today.weekday) : [];
-      if (!active) return;
-      setLocations(locs ?? []);
-      setTodaysClasses(classes);
-    })();
-    return () => {
-      active = false;
-    };
+  const loadClasses = useCallback(async () => {
+    const today = await getStudioToday();
+    const current = await getCurrentPeriod(today.date);
+    try {
+      setTodaysClasses(
+        current?.period && current.isRunning ? await getTodaysClasses(current.period.id, today) : []
+      );
+      setClassesError(false);
+    } catch (err) {
+      console.error("Error loading today's classes", err);
+      setClassesError(true);
+    }
   }, []);
+
+  useEffect(() => {
+    getAllLocations().then((locs) => setLocations(locs ?? []));
+    loadClasses();
+  }, [loadClasses]);
 
   useEffect(() => {
     // The remembered location may belong to another studio.
@@ -178,36 +186,25 @@ export default function CheckInPage() {
     setPersonError(null);
   };
 
-  const recordEntry = async () => {
+  // chosen: from CheckInActions; a class's own location wins.
+  const checkInPerson = async (chosen) => {
     if (personSaving) return;
     setPersonSaving(true);
     setPersonError(null);
-    const pass = personStatus.pass;
-    const { entry, error: punchError } = await recordPunch({
+    const { data, error: checkinError } = await checkInStudent({
       studentId: person.id,
-      classId: classId === NO_CLASS ? null : classId,
-      locationId,
+      classId: chosen.classId,
+      locationId: chosen.locationId ?? locationId,
+      time: chosen.time,
+      cover: chosen.cover ?? null,
     });
     setPersonSaving(false);
-    if (punchError) {
-      setPersonError(tPunch(punchError));
+    loadClasses();
+    if (checkinError) {
+      setPersonError(tBooking(checkinError));
       return;
     }
-    // Someone else may have used an entry meanwhile; ask for the balance
-    // again instead of subtracting one.
-    const after = await getPaidStatus(person.id);
-    const remaining =
-      after && entry?.punch_pass_id === pass.id
-        ? after.pass?.id === pass.id
-          ? after.pass.remaining
-          : 0
-        : pass.remaining - 1;
-    setResult({
-      student_name: studentName(person),
-      pass_name: pass.name,
-      total_entries: pass.total_entries,
-      remaining,
-    });
+    setResult(data);
     closePerson();
   };
 
@@ -237,10 +234,14 @@ export default function CheckInPage() {
   const classesHere = todaysClasses.filter((c) => !locationId || c.locationId === locationId);
 
   useEffect(() => {
-    setClassId(classHappeningNow(classesHere)?.classId ?? NO_CLASS);
+    // Counts are loaded again after each check-in: keep a class staff picked.
+    setSlotId((prev) =>
+      classesHere.some((c) => c.id === prev) ? prev : classHappeningNow(classesHere)?.id ?? NO_CLASS
+    );
     // Re-pick when the location or the day's classes change, not on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locationId, todaysClasses]);
+  const slot = classesHere.find((c) => c.id === slotId) ?? null;
 
   const handleCode = useCallback(
     async (text) => {
@@ -272,12 +273,14 @@ export default function CheckInPage() {
     setCameraError(t("cameraError"));
   }, [t]);
 
-  const confirm = async () => {
+  const confirm = async (chosen) => {
     setStep("saving");
     const { result: done, error: redeemError } = await redeemCheckin(code, {
-      classId: classId === NO_CLASS ? null : classId,
-      locationId,
+      classId: chosen.classId,
+      locationId: chosen.locationId ?? locationId,
+      time: chosen.time,
     });
+    loadClasses();
     if (redeemError) {
       setError(t(`errors.${redeemError}`));
       setStep("error");
@@ -300,8 +303,29 @@ export default function CheckInPage() {
 
   const classOptions = [
     { value: NO_CLASS, label: t("noClass") },
-    ...classesHere.map((c) => ({ value: c.classId, label: `${formatTime(c.time)} · ${c.label}` })),
+    ...classesHere.map((c) => ({
+      value: c.id,
+      label: [
+        formatTime(c.time),
+        c.label,
+        c.cancelled ? t("spot.cancelledShort") : c.capacity != null && `${c.taken} / ${c.capacity}`,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    })),
   ];
+
+  // The scanned student's spots, as CheckInActions takes them.
+  const scannedBookings = (checkin?.bookings ?? []).map((b) => ({
+    id: b.id,
+    status: "booked",
+    classId: b.class_id,
+    locationId: b.location_id,
+    time: b.class_time,
+    covered_by: b.covered_by,
+    label: todaysClasses.find((c) => c.classId === b.class_id)?.label ?? t("class"),
+  }));
+  const usesScannedPass = !!checkin?.pass_name && !checkin.has_membership;
 
   return (
     <>
@@ -329,8 +353,9 @@ export default function CheckInPage() {
                 placeholder={t("pickLocation")}
               />
             )}
-            <Select label={t("class")} value={classId} onChange={setClassId} options={classOptions} />
+            <Select label={t("class")} value={slotId} onChange={setSlotId} options={classOptions} />
           </div>
+          {classesError && <Alert severity="error">{t("classesError")}</Alert>}
           <StudentSearch label={t("findStudent")} onSelect={loadPerson} />
         </div>
 
@@ -342,7 +367,8 @@ export default function CheckInPage() {
               status={personStatus}
               error={personError}
               saving={personSaving}
-              onUseEntry={recordEntry}
+              slot={slot}
+              onCheckIn={checkInPerson}
               onClose={closePerson}
               onRetry={() => loadPerson(person)}
             />
@@ -350,13 +376,25 @@ export default function CheckInPage() {
 
           {result && (
             <Alert severity="success">
-              {t.rich("done", {
+              {t.rich(result.was_booked ? "doneBooked" : result.pass_name ? "done" : "donePlain", {
                 name: result.student_name,
                 remaining: result.remaining,
                 total: result.total_entries,
                 pass: result.pass_name,
                 strong: (chunks) => <strong>{chunks}</strong>,
               })}
+              {result.covered_by === "pay_at_studio" && (
+                <>
+                  {" "}
+                  {t("donePays")}{" "}
+                  <Link
+                    href={paymentHref(result.student_id, { returnTo: "/dashboard/check-in" })}
+                    className="font-semibold underline"
+                  >
+                    {t("person.recordPayment")}
+                  </Link>
+                </>
+              )}
             </Alert>
           )}
 
@@ -378,20 +416,34 @@ export default function CheckInPage() {
               <div>
                 <p className="text-lg font-semibold text-brand-dark">{checkin.student_name}</p>
                 <p className="text-sm text-brand-dark/70">
-                  {checkin.pass_name} ·{" "}
-                  {t("left", { remaining: checkin.remaining, total: checkin.total_entries })}
-                  {checkin.expires_on ? ` · ${t("expires", { date: formatDate(checkin.expires_on) })}` : ""}
+                  {[
+                    checkin.has_membership && t("person.activeMembership"),
+                    checkin.pass_name,
+                    checkin.pass_name && t("left", { remaining: checkin.remaining, total: checkin.total_entries }),
+                    checkin.pass_name && checkin.expires_on && t("expires", { date: formatDate(checkin.expires_on) }),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </p>
               </div>
-              <p className="text-sm text-brand-dark/70">
-                {checkin.remaining === 1 ? t("usesLast") : t("uses")}
-              </p>
+              {usesScannedPass && scannedBookings.length === 0 && (
+                <p className="text-sm text-brand-dark/70">
+                  {checkin.remaining === 1 ? t("usesLast") : t("uses")}
+                </p>
+              )}
+              {!checkin.pass_name && scannedBookings.length === 0 && slot?.capacity == null && (
+                <p className="text-sm text-brand-dark/70">{t("spot.membershipOnly")}</p>
+              )}
+              <CheckInActions
+                bookings={scannedBookings}
+                slot={slot}
+                hasPass={!!checkin.pass_name}
+                hasMembership={checkin.has_membership}
+                saving={step === "saving"}
+                entryLabel={t("confirm", { name: checkin.student_name.split(" ")[0] })}
+                onCheckIn={confirm}
+              />
               <div className="flex flex-wrap gap-2">
-                <Button onClick={confirm} disabled={step === "saving"}>
-                  {step === "saving"
-                    ? t("saving")
-                    : t("confirm", { name: checkin.student_name.split(" ")[0] })}
-                </Button>
                 <Button variant="outline" onClick={scanNext} disabled={step === "saving"}>
                   {tc("cancel")}
                 </Button>

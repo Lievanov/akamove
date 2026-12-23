@@ -14,6 +14,7 @@ const PUNCH_ERROR_CODES = [
   "student_not_found",
   "invalid_class",
   "invalid_location",
+  "class_needs_booking",
   "entries_below_used",
 ];
 
@@ -131,7 +132,8 @@ const PASS_SELECT = `*,
   entries:punch_pass_entry(id, used_at, notes, class_id, location_id,
     class:class_id(name, level),
     location:location_id(name),
-    recorder:recorded_by(full_name))`;
+    recorder:recorded_by(full_name),
+    booking:class_booking(id, status))`;
 
 const sortEntries = (pass) => ({
   ...pass,
@@ -236,7 +238,12 @@ export const deletePass = async (id) => {
 
 // --- Entries (punches) -------------------------------------------------
 
-// The database picks which pass to punch (see record_punch in 019).
+// An entry taken by a booking for a class that hasn't started: it counts as
+// used, and goes back on the pass if the booking is cancelled in time.
+export const isUpcomingEntry = (entry) =>
+  entry.booking?.status === "booked" && new Date(entry.used_at) > new Date();
+
+// The database picks which pass to punch (see record_punch in 033).
 export const recordPunch = async ({
   studentId,
   usedAt,

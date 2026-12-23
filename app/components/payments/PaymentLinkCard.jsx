@@ -2,7 +2,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { activeClasses, getAllClasses } from "@/api/class/class";
+import { activeClasses, getAllClasses, unlimitedClasses } from "@/api/class/class";
 import { getUpcomingEvents } from "@/api/events/events";
 import { createPaymentLink, getOnlinePaymentsStatus } from "@/api/online_payments/online_payments";
 import { getLastestThreePeriods } from "@/api/period/period";
@@ -46,7 +46,7 @@ function PaymentLinkCard({ student, passTypes, membershipTypes, membership, defa
         getUpcomingEvents(),
       ]);
       setPeriods(periodRows ?? []);
-      setClasses(activeClasses(classRows));
+      setClasses(unlimitedClasses(activeClasses(classRows)));
       setEvents(eventRows ?? []);
       setChoice((prev) => ({ ...prev, periodId: periodRows?.[0]?.id }));
     });

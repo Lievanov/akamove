@@ -7,6 +7,7 @@ const TIMEZONE_KEY = "timezone";
 const CHECKLIST_DISMISSED_KEY = "onboarding_checklist_dismissed";
 const PERIOD_CLASSES_KEY = "new_period_classes";
 const PERIOD_AUTO_CREATE_KEY = "period_auto_create";
+const BOOKING_RULES_KEY = "booking_rules";
 
 // How a new period carries over the previous period's schedule: "advance"
 // moves each class up to its next level, "same" keeps the classes as they are.
@@ -118,6 +119,30 @@ export const getPeriodClassesMode = async () => {
 
 export const savePeriodClassesMode = async (mode) =>
   upsertSetting(PERIOD_CLASSES_KEY, mode || DEFAULT_PERIOD_CLASSES);
+
+// Booking classes with a limit. Read by booking_rules() (migration 033),
+// which has the same defaults. cancel_hours: until when a student can
+// cancel and get the class back. days_ahead: how early students can book by
+// themselves; staff can book any scheduled date.
+export const DEFAULT_BOOKING_RULES = { cancel_hours: 12, days_ahead: 30 };
+
+export const getBookingRules = async () => {
+  const value = await getSetting(BOOKING_RULES_KEY);
+  return { ...DEFAULT_BOOKING_RULES, ...(value && typeof value === "object" ? value : {}) };
+};
+
+const wholeNumber = (value, fallback, min, max) => {
+  const number = Math.round(Number(value));
+  return value === "" || !Number.isFinite(number) ? fallback : Math.min(Math.max(number, min), max);
+};
+
+export const cleanBookingRules = ({ cancel_hours, days_ahead }) => ({
+  cancel_hours: wholeNumber(cancel_hours, DEFAULT_BOOKING_RULES.cancel_hours, 0, 168),
+  days_ahead: wholeNumber(days_ahead, DEFAULT_BOOKING_RULES.days_ahead, 1, 365),
+});
+
+export const saveBookingRules = async (rules) =>
+  upsertSetting(BOOKING_RULES_KEY, cleanBookingRules(rules));
 
 // Automatic monthly periods (Studio and Pro Studio). Read by the hourly
 // auto_create_periods() job (migration 020): on or after `day` of the

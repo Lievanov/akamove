@@ -1,5 +1,5 @@
 "use client";
-import { activeClasses } from "@/api/class/class";
+import { activeClasses, unlimitedClasses } from "@/api/class/class";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import moment from "moment";
@@ -108,7 +108,8 @@ const PunchEntryForm = ({
             onChange={setClassId}
             options={[
               { value: NONE, label: t("noClass") },
-              ...activeClasses(classes, [entry?.class_id]).map((c) => ({ value: c.id, label: c.label })),
+              // Limited classes get their entries from bookings.
+              ...unlimitedClasses(activeClasses(classes, [entry?.class_id]), [entry?.class_id]).map((c) => ({ value: c.id, label: c.label })),
             ]}
           />
           <Select

@@ -57,6 +57,7 @@ The application manages these main entities (schema: `supabase/migrations/`):
 - `event` / `event_payment` - Special events with day-of vs. advance pricing
 - `private_lesson` - One-off private lessons, separate from recurring classes
 - `punch_pass_type` / `punch_pass` / `punch_pass_entry` - Punch passes: a studio's pass catalog, passes sold to students (own price, not a `payment` row), and one entry per class attended. Punches go through the `record_punch` RPC, which uses the oldest usable pass first
+- `class.capacity` / `class_session` / `class_booking` - Classes with a maximum of students (033, `api/booking/booking.js`). A class with a capacity is booked by date and never paid by period; without one it works by period. A slot can have its own maximum (`period_location_class.capacity`). A session is saved on its first booking; the maximum is always read live, never copied. A booking is covered by a membership, a pass (charged at booking) or `pay_at_studio`. Written only through RPCs, which lock the session so nobody goes over the maximum. Save a period's schedule only with `savePeriodSchedule()`, which protects booked dates
 - `membership_type` / `student_membership` / `membership_payment` - Memberships students prepay to an sv studio by month or year (031, `api/membership/`). `paid_through` is the last day covered, then 10 days of grace. Written only through RPCs. "Membership" in Settings is the studio's own RitmoPass plan, a different thing
 - `payment_account` / `student_order` / `student_order_payment` - Students paying online (sv only): the studio's own Wompi or N1co account, each payment link, and each payment confirmed. See Online payments below
 - `student.credit` - Student account credit (applied via the Payment form's credit fields); a column, not a table
@@ -68,7 +69,7 @@ The application manages these main entities (schema: `supabase/migrations/`):
 
 ### Project Structure
 
-- `api/` - Backend data-access modules organized by entity (`class`, `events`, `punch_pass`, `instructor`, `location`, `notes`, `payment`, `period`, `private_lesson`, `profiles`, `settings`, `student`)
+- `api/` - Backend data-access modules organized by entity (`booking`, `class`, `events`, `punch_pass`, `instructor`, `location`, `notes`, `payment`, `period`, `private_lesson`, `profiles`, `settings`, `student`)
 - `app/` - Next.js App Router pages and components
   - `dashboard/` - Main application interface with nested routes (see Dashboard Sections below)
   - `api/` - Next.js Route Handlers for account deletion and Stripe billing
@@ -78,9 +79,9 @@ The application manages these main entities (schema: `supabase/migrations/`):
 
 ### Dashboard Sections (`app/dashboard/`)
 
-- **Check-in** (`check-in/`) - Front desk. Find a student by name (`api/dashboard/frontDesk.js`: paid status, use a pass entry, record a payment), or open the QR scanner (camera, decoded with `jsqr`): reads the code a student shows from their punch pass in the mobile app, shows who it is and their balance, and records the punch on confirm (migration 026, `api/punch_pass/checkin.js`). All roles
+- **Check-in** (`check-in/`) - Front desk. Find a student by name (`api/dashboard/frontDesk.js`: paid status, use a pass entry, record a payment), or open the QR scanner (camera, decoded with `jsqr`): reads the code a student shows from their punch pass in the mobile app, shows who it is and their balance, and records the punch on confirm (migration 026, `api/punch_pass/checkin.js`). Both go through `CheckInActions`: a booked class is marked attended without charging again, a limited class takes a free spot. All roles
 - **Students** (`students/`) - Roster, student detail/edit pages, new-student flow, and **To renew** (`students/renewals/`: who hasn't paid again or whose pass is ending; rules in `buildRenewals`). `?enrolled=no` filters to students not in the latest period. The detail page holds the punch pass card (sell a pass, record/correct/undo entries)
-- **Classes** (`classes/`) - Class catalog by type with each class's weekly schedule and enrollment count for a period (`?periodId=`, default latest); `classes/[id]` is a class's roster (schedule + students who paid for it). Bulk update flow in `classes/update`
+- **Classes** (`classes/`) - Class catalog by type with each class's weekly schedule and enrollment count for a period (`?periodId=`, default latest); `classes/[id]` is a class's roster (schedule + students who paid for it) or, with a maximum, its upcoming dates and their bookings (`ClassDates`). Bulk update flow in `classes/update`
 - **Periods** (`periods/`) - Create/edit periods, per-location schedules, class assignment
 - **Instructors** (`instructors/`) - Instructor roster and detail pages; a tab of Settings
 - **Locations** (`locations/`) - Studio location roster and detail pages; a tab of Settings
@@ -90,7 +91,7 @@ The application manages these main entities (schema: `supabase/migrations/`):
 - **Punch passes** (`punch-passes/`) - Sold passes (all roles) and, in `punch-passes/types/`, the pass types the studio offers (admins only)
 - **Notes** (`notes/`) - Student notes
 - **Memberships** (`memberships/`, sv only) - Who has one (all roles) and, in `memberships/types/`, what the studio offers (admins)
-- **Settings** (`settings/`) - Default class prices, private-lesson studio fee, studio timezone. `settings/online-payments` (sv only) connects Wompi or N1co. Sections only one country has are listed in `availableInMarket()` (`access.js`)
+- **Settings** (`settings/`) - Default class prices, private-lesson studio fee, studio timezone, booking rules (`getBookingRules`). `settings/online-payments` (sv only) connects Wompi or N1co. Sections only one country has are listed in `availableInMarket()` (`access.js`)
 
 ### Key Components
 

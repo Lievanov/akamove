@@ -4,6 +4,7 @@ import { getTimezone } from "@/api/settings/settings";
 import { getLatestPeriod, classByPeriodPerStudentCount } from "@/api/period/period";
 import { getScheduleByPeriod } from "@/api/period/period_location_class";
 import { getAllClasses } from "@/api/class/class";
+import { getClassDates } from "@/api/booking/booking";
 import { intlLocaleFor } from "@/lib/market";
 
 // Data for the dashboard home ("today at the studio"). "Today" is always
@@ -71,8 +72,9 @@ export const getCurrentPeriod = async (today) => {
 };
 
 // Today's scheduled classes for a period, with how many students are
-// enrolled in each. Returns [] when nothing is scheduled.
-export const getTodaysClasses = async (periodId, weekday) => {
+// enrolled in each. Returns [] when nothing is scheduled. Classes with a
+// limit also get `capacity`, `taken` and `cancelled` for `date` (today).
+export const getTodaysClasses = async (periodId, { weekday, date }) => {
   const [schedule, classes, counts] = await Promise.all([
     getScheduleByPeriod(periodId),
     getAllClasses(),
@@ -82,10 +84,20 @@ export const getTodaysClasses = async (periodId, weekday) => {
   const countByClass = new Map(
     (counts ?? []).map((row) => [row.class_id, row.student_count])
   );
-  return (schedule ?? [])
-    .filter((slot) => slot.day_of_week === weekday && slot.class_id)
+  const slots = (schedule ?? []).filter((slot) => slot.day_of_week === weekday && slot.class_id);
+  const isLimited = (slot) => classById.get(slot.class_id)?.capacity != null;
+  const dates = slots.some(isLimited) ? await getClassDates({ from: date, to: date }) : [];
+  // Without the counts, "0 of 8" would invite someone into a full class.
+  if (!dates) throw new Error("Couldn't load today's bookings");
+  return slots
     .map((slot) => {
       const cls = classById.get(slot.class_id);
+      const booked = dates.find(
+        (d) =>
+          d.class_id === slot.class_id &&
+          d.location_id === slot.location_id &&
+          d.class_time === slot.class_time.slice(0, 5)
+      );
       return {
         id: slot.id ?? `${slot.location_id}-${slot.class_id}-${slot.class_time}`,
         locationId: slot.location_id,
@@ -94,6 +106,9 @@ export const getTodaysClasses = async (periodId, weekday) => {
         classType: cls?.class_type,
         label: cls?.label ?? "Class",
         enrolled: countByClass.get(slot.class_id) ?? 0,
+        capacity: isLimited(slot) ? (booked?.capacity ?? cls.capacity) : null,
+        taken: booked?.taken ?? 0,
+        cancelled: !!booked?.cancelled,
       };
     })
     .sort((a, b) => String(a.time).localeCompare(String(b.time)));

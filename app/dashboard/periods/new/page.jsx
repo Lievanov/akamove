@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPeriod, getLatestPeriod } from "@/api/period/period";
-import { getScheduleByPeriod, upsertScheduleForPeriod } from "@/api/period/period_location_class";
+import { getScheduleByPeriod, savePeriodSchedule } from "@/api/period/period_location_class";
 import { activeClasses, getAllClasses, buildNextClassMap } from "@/api/class/class";
 import { getPeriodClassesMode, DEFAULT_PERIOD_CLASSES } from "@/api/settings/settings";
 import PeriodForm from "@/app/components/form/PeriodForm";
@@ -54,9 +54,11 @@ function NewPeriod() {
       });
       return;
     }
-    await upsertScheduleForPeriod(periodId, schedule);
+    const { error } = await savePeriodSchedule(periodId, schedule);
     router.push(
-      `/dashboard/periods?text=${encodeURIComponent(t("flash.created"))}&severity=success`
+      error
+        ? `/dashboard/periods/${periodId}?text=${encodeURIComponent(t("flash.scheduleFailed"))}&severity=error`
+        : `/dashboard/periods?text=${encodeURIComponent(t("flash.created"))}&severity=success`
     );
   };
 

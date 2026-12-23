@@ -11,7 +11,7 @@ export const getAllClasses = async () => {
     const [classResult, typeResult] = await Promise.all([
       supabase
         .from("class")
-        .select("id, name, level, class_type, order, archived_at")
+        .select("id, name, level, class_type, order, archived_at, capacity")
         .eq("tenant_id", tenantId),
       supabase.from("class_type").select("id, name").eq("tenant_id", tenantId),
     ]);
@@ -37,6 +37,11 @@ export const getAllClasses = async () => {
 // stay even if archived.
 export const activeClasses = (classes, keepIds = []) =>
   (classes ?? []).filter((c) => !c.archived_at || keepIds.includes(c.id));
+
+// Classes with a maximum are booked by date (api/booking), so a period
+// payment can't include them.
+export const unlimitedClasses = (classes, keepIds = []) =>
+  (classes ?? []).filter((c) => c.capacity == null || keepIds.includes(c.id));
 
 // Given a list of classes (with class_type + order), map each class id to the
 // next class in the same class_type track (the smallest order strictly greater
@@ -196,10 +201,13 @@ export const updateClassById = async (id, data) => {
 };
 
 // Deletes a class, or archives it when someone paid for it or attended it
-// (migration 032). Returns "deleted", "archived", or null if it failed.
+// (migration 032). Returns "deleted", "archived", "has_bookings" when
+// someone has a spot in an upcoming date (nothing changes), or null if it
+// failed.
 export const removeClass = async (id) => {
   try {
     const { data, error } = await supabase.rpc("remove_class", { p_class_id: id });
+    if (error?.message === "class_has_bookings") return "has_bookings";
     if (error) throw error;
     return data;
   } catch (error) {

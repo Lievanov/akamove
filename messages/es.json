@@ -68,7 +68,7 @@
       "students": "Estudiantes",
       "classes": "Clases",
       "payments": "Pagos",
-      "punchPasses": "Pases de clases",
+      "punchPasses": "Clase por pase",
       "events": "Eventos",
       "periods": "Períodos",
       "privateLessons": "Clases privadas",
@@ -353,7 +353,9 @@
       "noPeriodRunning": "Hoy no hay ningún período activo. {period} fue del {start} al {end}.",
       "noClassesToday": "{scope, select, location {No hay clases los {days} en {where}.} other {No hay clases los {days}.}}",
       "periodReport": "Reporte del período",
-      "allClasses": "Todas las clases"
+      "allClasses": "Todas las clases",
+      "booked": "{taken} de {capacity} reservados",
+      "cancelled": "Cancelada"
     },
     "recentPayments": {
       "title": "Pagos recientes",
@@ -566,7 +568,7 @@
     "steps": {
       "settings": {
         "title": "Define tus precios",
-        "description": "Las opciones de precio que los estudiantes pueden pagar por un período. Cada período nuevo empieza con ellas. ¿Cobras por pase de clases?",
+        "description": "Las opciones de precio que los estudiantes pueden pagar por un período. Cada período nuevo empieza con ellas. ¿Cobras clase por pase?",
         "action": "Abrir Configuración",
         "altAction": "Crea un tipo de pase"
       },
@@ -754,7 +756,7 @@
     "create": "Crear estudiante"
   },
   "punchPass": {
-    "title": "Pase de clases",
+    "title": "Clase por pase",
     "entries": "{count, plural, one {# entrada} other {# entradas}}",
     "entriesLeft": "{count, plural, one {entrada restante} other {entradas restantes}}",
     "sellPass": "Vender pase",
@@ -763,7 +765,7 @@
     "recordEntry": "Registrar entrada",
     "loadError": "No se pudieron cargar los pases. Revisa tu conexión y recarga la página.",
     "empty": {
-      "title": "Sin pase de clases",
+      "title": "Sin pase",
       "description": "Véndele un pase a {name} para descontar cada clase a la que asista.",
       "thisStudent": "este estudiante"
     },
@@ -806,7 +808,8 @@
     "recordDescription": "Usa 1 de {entries} restantes (de {name}).",
     "undoDialog": {
       "title": "¿Deshacer esta entrada?",
-      "description": "Se elimina la entrada del {date} y vuelve a {name}."
+      "description": "Se elimina la entrada del {date} y vuelve a {name}.",
+      "bookedDescription": "La entrada del {date} vuelve a {name} y se libera el cupo reservado con ella."
     },
     "deleteDialog": {
       "title": "¿Eliminar este pase?",
@@ -820,7 +823,7 @@
       "passDeleteFailed": "No se pudo eliminar el pase. Revisa tu conexión e inténtalo de nuevo."
     },
     "form": {
-      "sellTitle": "Vender un pase de clases",
+      "sellTitle": "Vender un pase",
       "editTitle": "Editar pase",
       "sell": "Vender pase",
       "sold": "Pase vendido.",
@@ -863,17 +866,18 @@
       "noLocation": "Sin sede",
       "notes": "Notas",
       "optional": "Opcional"
-    }
+    },
+    "booked": "Reservada"
   },
   "punchPasses": {
-    "title": "Pases de clases",
+    "title": "Clase por pase",
     "tabs": {
-      "label": "Secciones de pases de clases",
+      "label": "Secciones de clase por pase",
       "sold": "Vendidos",
       "types": "Tipos de pase"
     },
     "types": {
-      "title": "Tipos de pase de clases",
+      "title": "Tipos de pase",
       "body": "Los pases que vendes, como 5 o 10 clases a un precio fijo. Cada clase a la que asiste un estudiante usa una entrada. Cambiar un tipo no cambia los pases ya vendidos.",
       "add": "Agregar tipo de pase",
       "new": "Nuevo tipo de pase",
@@ -926,7 +930,8 @@
     "sell_failed": "No se pudo vender el pase. Revisa tu conexión e inténtalo de nuevo.",
     "update_failed": "No se pudo actualizar el pase. Revisa tu conexión e inténtalo de nuevo.",
     "record_failed": "No se pudo registrar la entrada. Revisa tu conexión e inténtalo de nuevo.",
-    "update_entry_failed": "No se pudo actualizar la entrada. Revisa tu conexión e inténtalo de nuevo."
+    "update_entry_failed": "No se pudo actualizar la entrada. Revisa tu conexión e inténtalo de nuevo.",
+    "class_needs_booking": "Esta clase tiene un máximo de estudiantes. Haz su check-in o agrégalo desde la página de la clase."
   },
   "notes": {
     "title": "Notas",
@@ -1136,8 +1141,15 @@
       "levelInteger": "El nivel debe ser un número entero",
       "adding": "Agregando…",
       "addLevelSubmit": "Agregar nivel",
-      "savedArchived": "Se guardó. {count, plural, one {# nivel con pagos o asistencia se archivó: ya no aparece} other {# niveles con pagos o asistencia se archivaron: ya no aparecen}} en horarios ni pagos nuevos, pero se {count, plural, one {conserva} other {conservan}} en los anteriores."
-    }
+      "savedArchived": "Se guardó. {count, plural, one {# nivel con pagos o asistencia se archivó: ya no aparece} other {# niveles con pagos o asistencia se archivaron: ya no aparecen}} en horarios ni pagos nuevos, pero se {count, plural, one {conserva} other {conservan}} en los anteriores.",
+      "capacity": "Máximo de estudiantes",
+      "noLimit": "Sin límite",
+      "capacityHint": "Con un máximo, los estudiantes reservan un cupo en cada fecha. Déjalo vacío si la clase se paga por período.",
+      "capacityInvalid": "El máximo debe ser un número entero mayor que 0, o quedar vacío.",
+      "capacityChip": "Máx. {count}",
+      "savedHasBookings": "Se guardó, pero {count, plural, one {# nivel tiene reservas próximas y no se quitó} other {# niveles tienen reservas próximas y no se quitaron}}. Primero cancela esas fechas desde la página de la clase."
+    },
+    "maxStudents": "Hasta {count, plural, one {# estudiante} other {# estudiantes}} por clase"
   },
   "periods": {
     "title": "Períodos",
@@ -1175,7 +1187,8 @@
       "created": "Período creado.",
       "updated": "Período actualizado.",
       "createFailed": "No se pudo crear el período. Revisa tu conexión e inténtalo de nuevo.",
-      "updateFailed": "No se pudo actualizar el período. Revisa tu conexión e inténtalo de nuevo."
+      "updateFailed": "No se pudo actualizar el período. Revisa tu conexión e inténtalo de nuevo.",
+      "scheduleFailed": "El período se creó, pero no se pudo guardar su horario. Agrégalo aquí y guarda de nuevo."
     },
     "form": {
       "introEdit": "Edita los detalles del período y el horario de clases.",
@@ -1209,9 +1222,17 @@
       "removeSlot": "Quitar clase del horario",
       "addClass": "Agregar clase",
       "create": "Crear período",
-      "update": "Guardar período"
+      "update": "Guardar período",
+      "capacity": "Máximo de estudiantes en este horario",
+      "capacityHint": "En las clases con un máximo puedes poner otro para un horario, por ejemplo en una sala más pequeña."
     },
-    "hint": "Un período es una temporada de clases, normalmente un mes. Tiene sus fechas, precios y horario semanal, y es lo que pagan los estudiantes."
+    "hint": "Un período es una temporada de clases, normalmente un mes. Tiene sus fechas, precios y horario semanal, y es lo que pagan los estudiantes.",
+    "conflict": {
+      "title": "¿Cancelar estas reservas?",
+      "body": "Hay estudiantes con reserva en estas fechas, que ya no estarían en el horario. Si guardas, sus reservas se cancelan y cada quien recupera su clase. No se les avisa automáticamente.",
+      "date": "{class}, {date}, {time}: {count, plural, one {# estudiante} other {# estudiantes}}",
+      "confirm": "Guardar y cancelar reservas"
+    }
   },
   "payments": {
     "title": "Pagos",
@@ -1239,7 +1260,7 @@
     "updateFrom": "Editar pago de {name}",
     "moreActions": "Más acciones para {name}",
     "recordNew": "Registrar pago nuevo",
-    "sellPass": "Vender pase de clases",
+    "sellPass": "Vender pase",
     "viewStudent": "Ver estudiante",
     "noStudents": {
       "title": "Aún no hay estudiantes",
@@ -1256,7 +1277,7 @@
     "editTitle": "Editar pago: {name}",
     "flash": {
       "recorded": "Pago registrado para {name}.",
-      "passSold": "Pase de clases vendido a {name}.",
+      "passSold": "Pase vendido a {name}.",
       "updated": "Pago actualizado.",
       "createFailed": "No se pudo crear el pago. Revisa tu conexión e inténtalo de nuevo.",
       "recordFailed": "No se pudo registrar el pago. Revisa tu conexión e inténtalo de nuevo.",
@@ -1276,8 +1297,8 @@
     },
     "passSales": {
       "empty": {
-        "title": "Aún no se han vendido pases de clases",
-        "description": "Vende un pase desde la página de un estudiante, o desde Registrar pago → Pase de clases."
+        "title": "Aún no se han vendido pases",
+        "description": "Vende un pase desde la página de un estudiante, o desde Registrar pago → Clase por pase."
       },
       "noun": {
         "one": "pase",
@@ -1336,7 +1357,7 @@
     "tabs": {
       "classes": "Clases",
       "event": "Evento",
-      "punchPass": "Pase de clases",
+      "punchPass": "Clase por pase",
       "membership": "Membresía"
     },
     "event": "Evento",
@@ -1345,7 +1366,8 @@
     "noEvents": "No hay eventos activos",
     "clientName": "Nombre del cliente",
     "clientNameRequired": "El nombre del cliente es obligatorio",
-    "clientNamePlaceholder": "Nombre completo del cliente"
+    "clientNamePlaceholder": "Nombre completo del cliente",
+    "limitedHint": "Las clases con un máximo de estudiantes se reservan por fecha y no se pagan por período. Para cobrar una sola clase, marca “Pagar clase única”."
   },
   "events": {
     "title": "Eventos",
@@ -1528,7 +1550,7 @@
     "title": "Check-in",
     "cameraPaused": "Cámara en pausa",
     "cameraError": "No se pudo abrir la cámara. Permite el acceso a la cámara para este sitio en la configuración de tu navegador y recarga la página.",
-    "intro": "Pídele al estudiante que abra su pase de clases en la app de RitmoPass y toque <strong>Check-in</strong>; luego apunta la cámara al código QR.",
+    "intro": "Pídele al estudiante que abra su pase en la app de RitmoPass y toque <strong>Check-in</strong>; luego apunta la cámara al código QR.",
     "location": "Sede",
     "pickLocation": "Elige una sede",
     "class": "Clase",
@@ -1551,7 +1573,13 @@
       "no_active_pass": "Este estudiante no tiene un pase con entradas disponibles. Véndele un pase nuevo o extiende uno vencido desde su página.",
       "invalid_class": "Esa clase no es de este estudio.",
       "invalid_location": "Esa sede no es de este estudio.",
-      "failed": "No se pudo revisar este código. Revisa tu conexión e inténtalo de nuevo."
+      "failed": "No se pudo revisar este código. Revisa tu conexión e inténtalo de nuevo.",
+      "class_full": "Esta clase está llena. Para que quepan más personas, un administrador sube el máximo.",
+      "class_cancelled": "Esta fecha está cancelada.",
+      "not_scheduled": "Esta clase no está en el horario a esa hora.",
+      "already_checked_in": "Ya hizo check-in en esta clase.",
+      "booked_today": "Tiene una clase reservada hoy. Elige a qué clase viene para no cobrarle dos veces.",
+      "pass_expires_before_class": "Su pase vence antes de esta clase. Extiéndelo o elige que pague en el estudio."
     },
     "findStudent": "Busca un estudiante",
     "start": "Busca al estudiante por nombre o escanea el código de su app.",
@@ -1566,7 +1594,7 @@
       "period": "Este período",
       "noPeriod": "Hoy no hay ningún período activo.",
       "noPayment": "Sin pago en {period}",
-      "pass": "Pase de clases",
+      "pass": "Pase",
       "noPass": "Sin pase disponible",
       "alreadyToday": "Ya usó una entrada hoy a las {time}.",
       "nothingToRecord": "Pagó el período, así que no hay nada que registrar.",
@@ -1582,7 +1610,25 @@
       "activeMembership": "Membresía activa",
       "membershipThrough": "pagada hasta el {date}",
       "membershipEnded": "venció el {date}, todavía en sus 10 días extra",
-      "renewMembership": "Renovar membresía"
+      "renewMembership": "Renovar membresía",
+      "bookedToday": "Con reserva hoy"
+    },
+    "classesError": "No se pudieron cargar las clases de hoy. Recarga la página.",
+    "doneBooked": "<strong>{name}</strong> hizo check-in. Su cupo ya estaba reservado, así que no se usó nada más.",
+    "donePlain": "<strong>{name}</strong> hizo check-in.",
+    "donePays": "Paga en el estudio.",
+    "spot": {
+      "booked": "Reserva: {time}, {class}. No se usa nada más.",
+      "bookedPays": "Reserva: {time}, {class}. Paga en el estudio.",
+      "checkIn": "Check-in a {class}",
+      "alreadyIn": "Ya hizo check-in en {class}.",
+      "free": "{class}: {taken} de {capacity} cupos ocupados.",
+      "full": "{class} está llena: {taken} de {capacity}.",
+      "cancelled": "{class} está cancelada hoy.",
+      "cancelledShort": "cancelada",
+      "take": "Tomar un cupo",
+      "takeAndPay": "Tomar un cupo, paga en el estudio",
+      "membershipOnly": "Su membresía cubre las clases con un máximo. Elige una arriba para darle un cupo."
     }
   },
   "settings": {
@@ -1662,6 +1708,14 @@
       "title": "Tu idioma",
       "body": "Solo para ti: cada persona de tu equipo elige el suyo. Cambia de inmediato.",
       "saveFailed": "El idioma cambió en este dispositivo, pero no se pudo guardar en tu cuenta. Revisa tu conexión e inténtalo de nuevo."
+    },
+    "booking": {
+      "title": "Reservas",
+      "body": "Para las clases con un máximo de estudiantes. Quien cancela tarde o no llega pierde esa clase.",
+      "cancel_hours": "Horas antes de la clase para cancelar sin perderla",
+      "cancel_hours_hint": "Después de ese momento, la clase queda usada.",
+      "days_ahead": "Días de anticipación para reservar",
+      "days_ahead_hint": "Para cuando los estudiantes reserven en línea. El personal puede reservar cualquier fecha del horario."
     }
   },
   "membership": {
@@ -2027,7 +2081,7 @@
           "body": "Cada sede con su propio horario en cada período."
         },
         "passes": {
-          "title": "Pases de clases",
+          "title": "Clase por pase",
           "body": "Paquetes de clases con vencimiento, descontados en cada check-in."
         },
         "privateLessons": {
@@ -2224,7 +2278,7 @@
       "classes": "Clases",
       "privateLessons": "Clases privadas",
       "events": "Eventos",
-      "punchPasses": "Pases de clases",
+      "punchPasses": "Clase por pase",
       "memberships": "Membresías"
     },
     "classes": {
@@ -2245,7 +2299,7 @@
       "lessons": "Clases"
     },
     "punchPasses": {
-      "title": "Pases de clases vendidos en este período",
+      "title": "Pases vendidos en este período",
       "pass": "Pase",
       "method": "Método"
     },
@@ -2262,9 +2316,9 @@
     "unnamed": "Estudiante sin nombre"
   },
   "renewals": {
-    "hint": "Pagaron en {previous} y todavía no en {period}, o su pase de clases terminó o está por terminar.",
-    "hintFirstPeriod": "Estudiantes con un pase de clases que terminó o está por terminar. A partir de tu segundo período, aquí también aparecen quienes no han vuelto a pagar.",
-    "hintNoPeriod": "Estudiantes con un pase de clases que terminó o está por terminar. Hoy no hay ningún período activo, así que no se comparan los pagos por período.",
+    "hint": "Pagaron en {previous} y todavía no en {period}, o su pase terminó o está por terminar.",
+    "hintFirstPeriod": "Estudiantes con un pase que terminó o está por terminar. A partir de tu segundo período, aquí también aparecen quienes no han vuelto a pagar.",
+    "hintNoPeriod": "Estudiantes con un pase que terminó o está por terminar. Hoy no hay ningún período activo, así que no se comparan los pagos por período.",
     "count": "{count, plural, one {# estudiante} other {# estudiantes}}",
     "why": "Motivo",
     "sellPass": "Vender pase",
@@ -2460,7 +2514,7 @@
       "what": "Qué va a pagar",
       "kinds": {
         "classes": "Clases",
-        "punch_pass": "Pase de clases",
+        "punch_pass": "Clase por pase",
         "event": "Evento",
         "membership": "Membresía"
       },
@@ -2652,5 +2706,104 @@
     "contact": "Contacto",
     "contactBody": "Escribe a {email}.",
     "home": "Volver a RitmoPass"
+  },
+  "booking": {
+    "dates": {
+      "title": "Próximas fechas",
+      "hint": "Hasta {count, plural, one {# estudiante} other {# estudiantes}} por fecha, salvo horarios con su propio máximo. Abre una fecha para agregar o quitar estudiantes.",
+      "loadError": "No se pudieron cargar las fechas. Revisa tu conexión y recarga la página.",
+      "emptyTitle": "No hay próximas fechas",
+      "empty": "Las fechas aparecen aquí cuando un período actual o próximo tiene esta clase en su horario.",
+      "full": "Llena",
+      "cancelled": "Cancelada",
+      "offSchedule": "Fuera del horario",
+      "more": "Ver más"
+    },
+    "cover": {
+      "pass": "Pase",
+      "membership": "Membresía",
+      "pay_at_studio": "Paga en el estudio"
+    },
+    "status": {
+      "booked": "Reservada",
+      "attended": "Asistió",
+      "no_show": "No llegó",
+      "late_cancelled": "Canceló tarde",
+      "cancelled": "Cancelada"
+    },
+    "date": {
+      "spots": "{taken} de {capacity} cupos ocupados",
+      "taken": "{count, plural, one {# estudiante} other {# estudiantes}}",
+      "loading": "Cargando estudiantes…",
+      "loadError": "No se pudieron cargar los estudiantes. Revisa tu conexión e inténtalo de nuevo.",
+      "empty": "Aún no hay reservas.",
+      "unnamed": "Estudiante sin nombre",
+      "attended": "Asistió",
+      "noShow": "No llegó",
+      "remove": "Quitar",
+      "undo": "Deshacer",
+      "recordPayment": "Registrar pago",
+      "add": "Agrega un estudiante",
+      "other": "Elegir a otra persona",
+      "coverLabel": "Se cubre con",
+      "coverAuto": "Su membresía o pase",
+      "book": "Reservar cupo",
+      "added": {
+        "pass": "Reserva lista para {name}. Se usó una clase de su pase.",
+        "membership": "Reserva lista para {name} con su membresía.",
+        "pay_at_studio": "Reserva lista para {name}. Paga en el estudio."
+      },
+      "isFull": "Esta fecha está llena. Para que quepan más personas, un administrador sube el máximo.",
+      "isCancelled": "Esta fecha está cancelada. Nadie puede reservarla.",
+      "offSchedule": "Esta fecha ya no está en el horario. Quita a estos estudiantes para devolverles su clase.",
+      "lateTitle": "Cancelaron tarde",
+      "cancel": "Cancelar esta fecha",
+      "cancelBody": "{count, plural, =0 {Nadie podrá reservar esta fecha.} one {# estudiante pierde su cupo y recupera su clase.} other {# estudiantes pierden su cupo y recuperan su clase.}} No se les avisa automáticamente.",
+      "cancelConfirm": "Cancelar la fecha",
+      "cancelKeep": "Dejarla",
+      "cancelDone": "Fecha cancelada. {count, plural, =0 {No había reservas.} one {# estudiante recuperó su clase.} other {# estudiantes recuperaron su clase.}}",
+      "restore": "Abrir de nuevo esta fecha",
+      "restored": "Esta fecha se puede reservar de nuevo. Las reservas anteriores no vuelven."
+    },
+    "cancel": {
+      "title": "¿Cancelar la reserva de {name}?",
+      "confirm": "Cancelar reserva",
+      "inTimeReturned": "La clase vuelve a su pase.",
+      "inTime": "El cupo queda libre.",
+      "lateUsed": "{hours, plural, =0 {La clase ya empezó} one {Falta menos de # hora para la clase} other {Faltan menos de # horas para la clase}}, así que la clase queda usada.",
+      "late": "{hours, plural, =0 {La clase ya empezó} one {Falta menos de # hora para la clase} other {Faltan menos de # horas para la clase}}. Se registra como cancelación tardía; no se cobra nada.",
+      "keepUsed": "Cancelar, la clase queda usada",
+      "giveBack": "Cancelar y devolver la clase",
+      "recordLate": "Cancelar como tardía",
+      "dontRecord": "Cancelar sin registrarla",
+      "done": "Reserva cancelada.",
+      "doneReturned": "Reserva cancelada. La clase volvió a su pase.",
+      "doneLate": "Reserva cancelada tarde. Queda en su historial.",
+      "doneLateUsed": "Reserva cancelada tarde. La clase queda usada."
+    },
+    "student": {
+      "title": "Reservas",
+      "past": "Anteriores y canceladas",
+      "loadError": "No se pudieron cargar las reservas. Revisa tu conexión y recarga la página."
+    }
+  },
+  "bookingErrors": {
+    "class_full": "Esta clase está llena. Para que quepan más personas, un administrador sube el máximo.",
+    "class_cancelled": "Esta fecha está cancelada.",
+    "class_over": "Esta fecha ya pasó.",
+    "not_scheduled": "Esta clase no está en el horario a esa hora.",
+    "class_not_limited": "Esta clase no tiene máximo, así que no se reserva.",
+    "already_booked": "Ya tiene un cupo en esta clase.",
+    "no_active_pass": "No tiene un pase ni una membresía disponible. Véndele un pase o elige que pague en el estudio.",
+    "pass_expires_before_class": "Su pase vence antes de esta clase. Extiéndelo o elige que pague en el estudio.",
+    "already_checked_in": "Ya hizo check-in en esta clase.",
+    "booked_today": "Tiene una clase reservada hoy. Elige a qué clase viene para no cobrarle dos veces.",
+    "too_early": "Esta clase aún no empieza.",
+    "not_cancellable": "Esta reserva ya cambió. Recarga la página.",
+    "class_has_attendance": "Alguien ya asistió a esta clase, así que no se puede cancelar.",
+    "student_not_found": "No se encontró a este estudiante.",
+    "invalid_class": "Esa clase no pertenece a este estudio.",
+    "invalid_location": "Esa sede no pertenece a este estudio.",
+    "failed": "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo."
   }
 }

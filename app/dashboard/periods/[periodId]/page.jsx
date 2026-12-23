@@ -2,8 +2,12 @@
 import { useTranslations } from "next-intl";
 import { useRouter, useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { getPeriodById, updatePeriod } from "@/api/period/period";
-import { getScheduleByPeriod, upsertScheduleForPeriod } from "@/api/period/period_location_class";
+import { getPeriodById } from "@/api/period/period";
+import { getScheduleByPeriod, savePeriodSchedule } from "@/api/period/period_location_class";
+import { getAllClasses } from "@/api/class/class";
+import { ConfirmDialog } from "@/app/components/ui/ConfirmDialog";
+import { useFlashAlert } from "@/app/components/utils/useFlashAlert";
+import { useFormat } from "@/app/components/utils/useFormat";
 import PeriodForm from "@/app/components/form/PeriodForm";
 import { Toast } from "@/app/components/ui/Toast";
 import { PageHeader } from "@/app/components/ui/PageHeader";
@@ -16,7 +20,10 @@ function UpdatePeriod() {
   const t = useTranslations("periods");
   const { periodId } = useParams();
 
-  const [alert, setAlert] = useState({ text: "", severity: "" });
+  const { formatDate, formatTime } = useFormat();
+  const [alert, setAlert] = useFlashAlert();
+  // A save that would take away dates people booked, until it's confirmed.
+  const [conflict, setConflict] = useState(null);
   const [period, setPeriod] = useState({});
   const [existingSchedule, setExistingSchedule] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -34,22 +41,21 @@ function UpdatePeriod() {
     load();
   }, []);
 
-  const onSubmit = async ({ schedule, ...periodData }) => {
-    periodData.id = periodId;
-    const [updated, scheduleUpdated] = await Promise.all([
-      updatePeriod(periodData),
-      upsertScheduleForPeriod(periodId, schedule),
-    ]);
-
-    if (updated && scheduleUpdated) {
+  const save = async (data, release = false) => {
+    const { schedule, name, start_date, end_date, prices } = data;
+    const { error, lost } = await savePeriodSchedule(periodId, schedule, {
+      details: { name, start_date, end_date, prices },
+      release,
+    });
+    if (error === "has_bookings") {
+      const labels = new Map(((await getAllClasses()) ?? []).map((c) => [c.id, c.label]));
+      setConflict({ data, lost: lost.map((date) => ({ ...date, label: labels.get(date.class_id) ?? "" })) });
+    } else if (error) {
+      setAlert({ text: t("flash.updateFailed"), severity: "error" });
+    } else {
       router.push(
         `/dashboard/periods?text=${encodeURIComponent(t("flash.updated"))}&severity=success`
       );
-    } else {
-      setAlert({
-        text: t("flash.updateFailed"),
-        severity: "error",
-      });
     }
   };
 
@@ -65,6 +71,31 @@ function UpdatePeriod() {
           onExited={() => setAlert({ text: "", severity: "" })}
         />
       )}
+      <ConfirmDialog
+        open={!!conflict}
+        onOpenChange={(open) => !open && setConflict(null)}
+        title={t("conflict.title")}
+        description={
+          conflict && (
+            <>
+              {t("conflict.body")}
+              {conflict.lost.map((date) => (
+                <span key={date.session_id} className="mt-1 block font-medium text-brand-dark">
+                  {t("conflict.date", {
+                    class: date.label,
+                    date: formatDate(date.day),
+                    time: formatTime(date.class_time),
+                    count: date.booked,
+                  })}
+                </span>
+              ))}
+            </>
+          )
+        }
+        confirmLabel={t("conflict.confirm")}
+        danger
+        onConfirm={() => save(conflict.data, true)}
+      />
       <PageHeader
         title={t("edit")}
         breadcrumbs={[{ label: t("title"), href: "/dashboard/periods" }]}
@@ -73,7 +104,7 @@ function UpdatePeriod() {
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 px-4 pb-8 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <PeriodForm
-            onSubmit={onSubmit}
+            onSubmit={(data) => save(data)}
             period={period}
             existingSchedule={existingSchedule}
           />

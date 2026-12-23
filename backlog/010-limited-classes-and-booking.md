@@ -1,5 +1,5 @@
 ---
-status: next
+status: in-progress
 priority: high
 depends_on: [001-punch-pass]
 ---
@@ -45,32 +45,37 @@ the day of booking.
 **All writes go through database functions**, like `record_punch`. Booking locks the session row
 before counting, so two people can't take the last spot.
 
+## Status
+Steps 1, 2 and 4 are built (2026-12-23) and tested against the local database. Left: run migration
+033 in the cloud project with the deploy, and step 3 with 013.
+
 ## Stories — 1. Limits and staff booking (usable without the app)
-- [ ] Maximum students on the class form; optional override per slot in the period schedule
-- [ ] Migration: capacity columns, `class_session`, `class_booking`, RLS, booking and cancel functions
-- [ ] Split pass selection out of `record_punch`: it only accepts staff, and students will book too
-- [ ] Save a period's schedule in one transaction, keeping the slots that didn't change. Warn when a
+- [x] Maximum students on the class form; optional override per slot in the period schedule
+- [x] Migration: capacity columns, `class_session`, `class_booking`, RLS, booking and cancel functions
+- [x] Split pass selection out of `record_punch`: it only accepts staff, and students will book too
+- [x] Save a period's schedule in one transaction, keeping the slots that didn't change. Warn when a
       removed or moved slot has future bookings
-- [ ] Class page: upcoming dates with "6 / 8"; open one to see, add and remove students
-- [ ] Classes with a limit can't be picked in a period payment (`PaymentForm`)
-- [ ] Settings: hours before class to cancel for free (default 12), and how far ahead students can book
-- [ ] Cancel one date (holiday, sick instructor): every student gets their class back
-- [ ] Two bookings at once for the last spot: test that only one succeeds
+- [x] Class page: upcoming dates with "6 / 8"; open one to see, add and remove students
+- [x] Classes with a limit can't be picked in a period payment (`PaymentForm`)
+- [x] Settings: hours before class to cancel for free (default 12), and how far ahead students can book
+- [x] Cancel one date (holiday, sick instructor): every student gets their class back
+- [x] Two bookings at once for the last spot: test that only one succeeds
 
 ## Stories — 2. Check-in
-- [ ] QR and front-desk check-in mark an existing booking as attended **without a second charge**
-- [ ] No booking: take a free spot and charge the pass, or say the class is full
-- [ ] Mark no-shows; the class stays used
+- [x] QR and front-desk check-in mark an existing booking as attended **without a second charge**
+- [x] No booking: take a free spot and charge the pass, or say the class is full
+- [x] Mark no-shows; the class stays used
 
 ## Stories — 3. Students book on the student website (→ 013)
 - [ ] Studio schedule by date, with spots left (public function returns counts, never names)
 - [ ] Book, cancel and "My classes", with clear errors: full, no usable pass, pass expires before the class
-- [ ] Booked classes shown apart from used ones in the pass history
+- [ ] Booked classes shown apart from used ones in the pass history (done in the dashboard)
+- [ ] Tell students when a date they booked is cancelled: today nobody is notified, and the dashboard says so
 
 ## Stories — 4. Rename "Pase de clases" to "Clase por pase"
-- [ ] The section and way of paying become "Clase por pase"; the thing sold stays a "pase"
+- [x] The section and way of paying become "Clase por pase"; the thing sold stays a "pase"
       ("Vender pase", "Pase de 10 clases"). Web and mobile `es.json`, tests that check the text
-- [ ] Tables, routes and code keep `punch_pass`; English stays "Punch pass"
+- [x] Tables, routes and code keep `punch_pass`; English stays "Punch pass"
 
 ## Later
 - [ ] Waitlist, reminders before class (needs push, 003), buying a pass online (→ 013)
@@ -92,5 +97,16 @@ before counting, so two people can't take the last spot.
 - **Students book for themselves at launch:** step 3, on the student website, is required before
   production. This replaces the earlier decision that staff booking was enough.
 
-## Open questions
-1. `pay_at_studio` bookings have no pass to charge: what happens on a late cancellation or no-show?
+## Decisions (2026-12-23, while building)
+- **Memberships cover limited classes**, with unlimited bookings: no pass is charged, and a late
+  cancellation or no-show is only recorded. Booking uses the membership first, then a pass.
+- **`pay_at_studio` late cancellation or no-show:** only recorded, on the student's page. Nothing is
+  owed and nothing is blocked.
+- **The maximum isn't copied onto `class_session`** (the design above said it would be). It is read
+  from the slot or the class, so raising it also applies to dates already booked.
+- Staff can give the class back on a late cancellation, e.g. for a booking made by mistake.
+- Cancelling a date gives everyone their class back, late cancellers included. It can be opened
+  again, but the bookings don't return.
+- A limited class can still be sold as a single class (drop-in) in the payment form.
+- Bookings don't record whether a `pay_at_studio` spot was paid: staff check the student's payments.
+- "Days ahead students can book" is saved in Settings but does nothing until step 3.

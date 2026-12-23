@@ -7,10 +7,12 @@ import { getCurrentPeriod } from "@/api/dashboard/today";
 import {
   entriesRemaining,
   getPassesByStudent,
+  isUpcomingEntry,
   nextPassToUse,
   passStatus,
 } from "@/api/punch_pass/punch_pass";
 import { getStudentMembership, isMembershipUsable, membershipStatus } from "@/api/membership/membership";
+import { getBookingsByStudent } from "@/api/booking/booking";
 import { getTodayInTimezone } from "@/app/components/utils/utils";
 
 // What the front desk needs: find a person, see whether they're paid up,
@@ -75,23 +77,25 @@ export const searchStudents = async (term, limit = 8) => {
 const isDropIn = (payment) => !!payment.is_dropout;
 
 // Is this student paid up?
-// { period, classes, hasPaid, dropIns, pass, membership, lastEntryToday }
+// { period, classes, hasPaid, dropIns, pass, membership, bookings, lastEntryToday }
 // - period: the one running today, or null
 // - classes: labels of what they paid for in it
 // - dropIns: single classes paid for in it, newest first: { classes, paidAt }
 // - membership: their membership with its `status`, or null once it ended
+// - bookings: today's spots in limited classes, booked or already attended
 // - pass: the punch pass the next entry will use, with `remaining`
 export const getPaidStatus = async (studentId) => {
   try {
     const timeZone = await getTimezone();
     const today = getTodayInTimezone(timeZone);
-    const [current, passes, classes, membership] = await Promise.all([
+    const [current, passes, classes, membership, bookings] = await Promise.all([
       getCurrentPeriod(today),
       getPassesByStudent(studentId),
       getAllClasses(),
       getStudentMembership(studentId),
+      getBookingsByStudent(studentId, timeZone),
     ]);
-    if (!current || !passes || !classes || membership === undefined) return undefined;
+    if (!current || !passes || !classes || !bookings || membership === undefined) return undefined;
     const period = current.isRunning ? current.period : null;
 
     let payments = [];
@@ -116,7 +120,7 @@ export const getPaidStatus = async (studentId) => {
     const next = nextPassToUse(passes, today);
     const entriesToday = passes
       .flatMap((pass) => pass.entries ?? [])
-      .filter((entry) => dayIn(entry.used_at, timeZone) === today)
+      .filter((entry) => dayIn(entry.used_at, timeZone) === today && !isUpcomingEntry(entry))
       .sort((a, b) => b.used_at.localeCompare(a.used_at));
 
     return {
@@ -130,6 +134,9 @@ export const getPaidStatus = async (studentId) => {
       membership: isMembershipUsable(membership, today)
         ? { ...membership, status: membershipStatus(membership, today) }
         : null,
+      bookings: bookings
+        .filter((b) => b.day === today && ["booked", "attended"].includes(b.status))
+        .reverse(),
       lastEntryToday: entriesToday[0]?.used_at ?? null,
     };
   } catch (error) {
@@ -196,6 +203,11 @@ const buildRenewals = ({ students, previousPayments, currentPayments, passes, me
       }
       const remaining = usable.reduce((sum, p) => sum + entriesRemaining(p), 0);
       return remaining <= PASS_LOW_ENTRIES ? { reason: "pass_low", remaining } : null;
+    }
+    // Their last classes are booked but haven't happened yet.
+    const now = new Date().toISOString();
+    if (own.some((pass) => (pass.entries ?? []).some((e) => new Date(e.used_at).toISOString() > now))) {
+      return { reason: "pass_low", remaining: 0 };
     }
     if (paidNow.has(student.id)) return null;
     if (paidBefore.has(student.id)) return { reason: "not_renewed" };

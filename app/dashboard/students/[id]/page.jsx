@@ -11,6 +11,7 @@ import { Toast } from "@/app/components/ui/Toast";
 import { PageHeader } from "@/app/components/ui/PageHeader";
 import { useFlashAlert } from "@/app/components/utils/useFlashAlert";
 import { buttonVariants } from "@/app/components/ui/Button";
+import BookingsByStudent from "@/app/components/lists/BookingsByStudent";
 import ClassesByStudent from "@/app/components/lists/ClassesByStudent";
 import MembershipByStudent from "@/app/components/lists/MembershipByStudent";
 import { useActiveTenant } from "@/app/context/TenantContext";
@@ -23,6 +24,10 @@ function ViewStudent() {
   const [loading, setLoading] = useState(true);
   const [alert, setAlert] = useFlashAlert();
   const [student, setStudent] = useState({});
+  // Cancelling a booking changes the pass, and undoing an entry frees its
+  // spot: each card reloads when the other one changes.
+  const [passVersion, setPassVersion] = useState(0);
+  const [bookingVersion, setBookingVersion] = useState(0);
 
   useEffect(() => {
     getStudent();
@@ -84,9 +89,21 @@ function ViewStudent() {
         <StudentForm onSubmit={onSubmit} data={student} isReadOnly={true} />
         <div className="space-y-4">
           <PunchPassesByStudent
+            key={`pass-${passVersion}`}
             studentId={id}
             studentName={student.first_name}
-            onChange={setAlert}
+            onChange={(next) => {
+              setAlert(next);
+              setBookingVersion((v) => v + 1);
+            }}
+          />
+          <BookingsByStudent
+            key={`bookings-${bookingVersion}`}
+            studentId={id}
+            onChange={(next) => {
+              setAlert(next);
+              setPassVersion((v) => v + 1);
+            }}
           />
           {activeTenant?.market === "sv" && <MembershipByStudent studentId={id} onChange={setAlert} />}
           <ClassesByStudent studentId={id} />

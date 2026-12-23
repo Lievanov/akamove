@@ -7,6 +7,7 @@ import Loading from "../Loading";
 import {
   getPassesByStudent,
   getPassTypes,
+  isUpcomingEntry,
   deletePass,
   deletePunch,
   entriesRemaining,
@@ -310,6 +311,9 @@ function PunchPassesByStudent({ studentId, studentName, onChange }) {
                         <span className="block text-xs text-brand-dark/60">
                           {formatTime(moment(entry.used_at).format("HH:mm"))}
                         </span>
+                        {isUpcomingEntry(entry) && (
+                          <Chip label={t("booked")} tone="neutral" className="mt-1 px-2 py-0.5" />
+                        )}
                       </TableCell>
                       <TableCell>
                         {entry.class ? classLabel(entry.class) : "—"}
@@ -325,12 +329,15 @@ function PunchPassesByStudent({ studentId, studentName, onChange }) {
                       <TableCell>{entry.pass.name}</TableCell>
                       <TableCell>{entry.recorder?.full_name ?? "—"}</TableCell>
                       <TableCell className="whitespace-nowrap text-right">
-                        <IconButton
-                          aria-label={t("correctEntry")}
-                          onClick={() => setEntryForm(entry)}
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </IconButton>
+                        {/* A booking's entry belongs to that class and date. */}
+                        {!entry.booking && (
+                          <IconButton
+                            aria-label={t("correctEntry")}
+                            onClick={() => setEntryForm(entry)}
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </IconButton>
+                        )}
                         <IconButton
                           aria-label={t("undoEntry")}
                           onClick={() => setEntryToUndo(entry)}
@@ -434,7 +441,7 @@ function PunchPassesByStudent({ studentId, studentName, onChange }) {
         title={t("undoDialog.title")}
         description={
           entryToUndo &&
-          t("undoDialog.description", {
+          t(entryToUndo.booking ? "undoDialog.bookedDescription" : "undoDialog.description", {
             date: formatDate(entryToUndo.used_at),
             name: entryToUndo.pass.name,
           })

@@ -19,7 +19,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { SortableItem } from "./SortableItem";
-import ClassItemForm, { findDuplicateLevel } from "./ClassItemForm";
+import ClassItemForm, { findDuplicateLevel, parseCapacity } from "./ClassItemForm";
 import {
   Dialog,
   DialogContent,
@@ -28,11 +28,14 @@ import {
 } from "@/app/components/ui/Dialog";
 import { Input } from "@/app/components/ui/Input";
 import { Button } from "@/app/components/ui/Button";
+import { Chip } from "@/app/components/ui/Chip";
+import { useActiveTenant } from "@/app/context/TenantContext";
 import { IconButton } from "@/app/components/ui/IconButton";
 
 function ClassByType({ classType, getClassListFromDnD }) {
   const t = useTranslations("classes.editor");
   const tc = useTranslations("common");
+  const isAdmin = useActiveTenant()?.activeTenant?.role === "admin";
   const [classes, setClasses] = useState([]);
   // Ids that exist in the database. Removing one of these is only recorded
   // here and handed to the page, which deletes it on Save — nothing is
@@ -44,19 +47,25 @@ function ClassByType({ classType, getClassListFromDnD }) {
   const [editingClass, setEditingClass] = useState(null);
   const [editedName, setEditedName] = useState('');
   const [editedLevel, setEditedLevel] = useState('');
+  const [editedCapacity, setEditedCapacity] = useState('');
   const [editError, setEditError] = useState('');
 
   useEffect(() => {
-    if (classType) fetchClassesByType(classType);
+    if (!classType) return;
+    // A slower answer for an earlier class type (or the same one, asked
+    // twice) must not replace the levels being edited.
+    let current = true;
+    getClassesByType(classType).then((classList) => {
+      if (!current) return;
+      setClasses(classList);
+      setPersistedIds(new Set(classList.map((c) => c.id)));
+      setRemovedIds([]);
+      setLoading(false);
+    });
+    return () => {
+      current = false;
+    };
   }, [classType]);
-
-  const fetchClassesByType = async (classType) => {
-    const classList = await getClassesByType(classType);
-    setClasses(classList);
-    setPersistedIds(new Set(classList.map((c) => c.id)));
-    setRemovedIds([]);
-    setLoading(false);
-  };
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -98,6 +107,7 @@ function ClassByType({ classType, getClassListFromDnD }) {
       order: classes.length + 1,
       created_at: new Date(),
       class_type: classType,
+      capacity: data.capacity ?? null,
     };
     const newClassList = [...classes, newItemClass];
     setClasses(newClassList);
@@ -108,6 +118,7 @@ function ClassByType({ classType, getClassListFromDnD }) {
     setEditingClass(classItem);
     setEditedName(classItem.name);
     setEditedLevel(classItem.level);
+    setEditedCapacity(classItem.capacity ?? '');
     setEditModalOpen(true);
   };
 
@@ -126,6 +137,13 @@ function ClassByType({ classType, getClassListFromDnD }) {
         setEditError(t("nameLevelRequired"));
         return;
       }
+      if (isAdmin) {
+        updateData.capacity = parseCapacity(editedCapacity);
+        if (updateData.capacity === undefined) {
+          setEditError(t("capacityInvalid"));
+          return;
+        }
+      }
       if (findDuplicateLevel(classes, updateData, editingClass.id)) {
         setEditError(t("duplicateLevel", { name: updateData.name, level: updateData.level }));
         return;
@@ -142,7 +160,7 @@ function ClassByType({ classType, getClassListFromDnD }) {
         getClassListFromDnD(updatedClasses, removedIds);
         closeEditModal();
       } else {
-        console.error("Failed to update class");
+        setEditError(t("saveFailed"));
       }
     }
   };
@@ -153,6 +171,7 @@ function ClassByType({ classType, getClassListFromDnD }) {
     <>
       <ClassItemForm
         classes={classes}
+        canLimit={isAdmin}
         onSubmit={(data) => addNewItemClass(data)}
       />
       <DndContext
@@ -172,6 +191,13 @@ function ClassByType({ classType, getClassListFromDnD }) {
                 <div className="mb-4 flex items-center justify-between rounded-lg border border-brand-dark/10 bg-white p-4">
                   <p className="text-sm text-brand-dark">
                     {c.name} {c.level}
+                    {c.capacity != null && (
+                      <Chip
+                        label={t("capacityChip", { count: c.capacity })}
+                        tone="neutral"
+                        className="ml-2 px-2 py-0.5"
+                      />
+                    )}
                   </p>
                   <div className="flex items-center">
                     <IconButton aria-label={t("updateClass")} onClick={() => openEditModal(c)}>
@@ -230,6 +256,24 @@ function ClassByType({ classType, getClassListFromDnD }) {
                 onChange={(e) => setEditedLevel(e.target.value)}
               />
             </div>
+            {isAdmin && (
+              <div>
+                <label
+                  htmlFor="update-class-capacity"
+                  className="mb-1 block text-sm font-medium text-brand-dark"
+                >
+                  {t("capacity")}
+                </label>
+                <Input
+                  id="update-class-capacity"
+                  inputMode="numeric"
+                  value={editedCapacity}
+                  placeholder={t("noLimit")}
+                  onChange={(e) => setEditedCapacity(e.target.value)}
+                />
+                <p className="mt-1 text-xs text-brand-dark/60">{t("capacityHint")}</p>
+              </div>
+            )}
           </div>
           {editError && <p className="mt-3 text-sm text-danger">{editError}</p>}
           <DialogActions>

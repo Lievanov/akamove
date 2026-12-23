@@ -94,19 +94,6 @@ export const createPeriod = async ({ start_date, end_date, prices, name }) => {
   }
 };
 
-export const updatePeriod = async ({ id, start_date, end_date, prices, name }) => {
-  try {
-    let { data, error } = await supabase
-      .from("period")
-      .update({ start_date, end_date, prices, name })
-      .eq("id", id);
-    if (error) throw error;
-    return true;
-  } catch (error) {
-    console.error("Error updating period in database");
-  }
-};
-
 export const studentCountByPeriod = async (periodId) => {
   try {
     let { data, error } = await supabase

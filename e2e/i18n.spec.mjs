@@ -61,7 +61,7 @@ test("students, a student's page and notes are in Spanish", async ({ page }) => 
   await expect(page.getByPlaceholder("Busca por nombre o número de teléfono")).toBeVisible();
 
   await page.getByRole("link", { name: "Ana Lopez" }).first().click();
-  await expect(page.getByRole("heading", { name: "Pase de clases" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Clase por pase" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Clases por período" })).toBeVisible();
   await expect(page.getByLabel("Fecha de nacimiento")).toBeVisible();
 
@@ -150,7 +150,7 @@ test("payments, events and private lessons are in Spanish", async ({ page }) => 
   await page.goto(`${SV}/dashboard/payments`);
   await expect(page.getByRole("heading", { name: "Pagos", exact: true })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Inscripciones" })).toBeVisible();
-  await page.getByRole("link", { name: "Pases de clases" }).click();
+  await page.getByRole("link", { name: "Clase por pase" }).click();
   await expect(page.getByPlaceholder("Busca por nombre del estudiante, teléfono o pase")).toBeVisible();
 
   await page.goto(`${SV}/dashboard/students`);
@@ -194,9 +194,9 @@ test("check-in and settings are in Spanish", async ({ page, request }) => {
   await expect(page.getByRole("heading", { name: "Tu plan" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Planes" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Pases de clases" }).click();
+  await page.getByRole("link", { name: "Clase por pase" }).click();
   await page.getByRole("link", { name: "Tipos de pase" }).click();
-  await expect(page.getByRole("heading", { name: "Tipos de pase de clases" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tipos de pase" })).toBeVisible();
 
   await page.goto(`${SV}/dashboard/settings/team`);
   await expect(page.getByRole("heading", { name: "Invita a alguien de tu equipo" })).toBeVisible();

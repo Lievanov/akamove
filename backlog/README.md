@@ -18,7 +18,7 @@ once because their phases belong at different moments. Proposed 2026-12-22.
 
 **B. Students** (required before launch, decided 2026-12-22)
 
-4. [010](010-limited-classes-and-booking.md) steps 1, 2 and 4 — class limits, staff booking, check-in, rename
+4. ~~[010](010-limited-classes-and-booking.md) steps 1, 2 and 4 — class limits, staff booking, check-in, rename~~ — built 2026-12-23, ahead of 009; migration 033 to run
 5. [013](013-student-web-portal.md) phases 1–3 — student website, view only
 6. [010](010-limited-classes-and-booking.md) step 3 = 013 phase 5 — students book
 7. [013](013-student-web-portal.md) phase 4 — students pay online by themselves on the website. The payment side (007 phase 5 + [012](012-n1co-payments.md) B) is built; it still needs a real test payment with each provider
@@ -38,6 +38,8 @@ once because their phases belong at different moments. Proposed 2026-12-22.
 15. [015](015-native-student-apps.md) — paused, only if the PWA falls short
 
 ## In progress
+- [010 — Limited classes and booking ("Clase por pase")](010-limited-classes-and-booking.md) — steps 1, 2 and 4 built 2026-12-23 (limits, staff booking, check-in, rename); waiting on migration 033. Left: step 3, students book on the student website (013)
+
 - [009 — Remove Supabase and move to Google Cloud](009-leave-supabase.md) — no Supabase software and no Firebase, before the first studio signs up; Better Auth + own API routes + Cloud SQL. Proof of concept passed locally (`poc/009`); schema review done, waiting on migration 032; left in phase 0: real Cloud SQL and Google sign-in. Blocks 005
 
 - [008 — Choose your country and language](008-language-and-country-choice.md) — per-person language, country at onboarding, Settings (admins) and sidebar (staff), signed-out EN/ES switch done; Spanish / El Salvador is the default, US disabled in onboarding; code done and migration 028 applied; left: add the dev redirect URLs in Supabase Auth by hand
@@ -49,7 +51,6 @@ once because their phases belong at different moments. Proposed 2026-12-22.
 - [006 — Security, abuse limits, privacy & legal compliance](006-security-privacy-compliance.md) — Phase 1 code done 2026-10-13; waiting on migrations 018–022 in the cloud project. Blocks 005
 
 ## Next
-- [010 — Limited classes and booking ("Clase por pase")](010-limited-classes-and-booking.md) — maximum students per class, booking by date with a pass; decided 2026-12-22: staff book first, students on the student website (013) later
 - [013 — Student website](013-student-web-portal.md) — join as a studio or as a student; students get `/student` (several studios, schedule, classes left, payments), never the dashboard. Phases 1–3 can start now; paying online waits for 007 phase 5 / 012
 - [003 — Installable app per studio (PWA)](003-studio-pwa.md) — the student website (013) installed with the studio's name and logo, at `/s/[slug]`, with notifications; decided 2026-12-22 instead of the native app. Starts after 013 phases 1–3
 

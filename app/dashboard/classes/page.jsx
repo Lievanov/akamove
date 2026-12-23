@@ -120,6 +120,11 @@ function Classes() {
                       <Link href={rosterHref(cls)} className={rowLinkClass}>
                         {cls.label}
                       </Link>
+                      {cls.capacity != null && (
+                        <span className="mt-0.5 block text-xs text-brand-dark/60">
+                          {t("maxStudents", { count: cls.capacity })}
+                        </span>
+                      )}
                     </TableCell>
                     <TableCell>
                       {cls.slots.length === 0 ? (
@@ -134,7 +139,10 @@ function Classes() {
                         </ul>
                       )}
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">{cls.enrolled}</TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {/* Booked by date: open the class to see its spots. */}
+                      {cls.capacity != null ? "—" : cls.enrolled}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

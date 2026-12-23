@@ -18,30 +18,22 @@ export const getScheduleByPeriod = async (periodId) => {
   }
 };
 
-export const upsertScheduleForPeriod = async (periodId, slots) => {
-  try {
-    const { error: deleteError } = await supabase
-      .from("period_location_class")
-      .delete()
-      .eq("period_id", periodId);
-    if (deleteError) throw deleteError;
-
-    if (!slots.length) return true;
-
-    const { error: insertError } = await supabase
-      .from("period_location_class")
-      .insert(
-        slots.map((s) => ({
-          period_id: periodId,
-          ...s,
-          tenant_id: getActiveTenantId(),
-        }))
-      );
-    if (insertError) throw insertError;
-
-    return true;
-  } catch (error) {
-    console.error("Error upserting schedule for period", JSON.stringify(error));
-    return false;
+// Saves a period's schedule, and its details when given, all or nothing
+// (migration 033). → { error, lost }: error is null, "has_bookings" or
+// "failed". has_bookings: nothing was saved, because `lost` ([{ class_id,
+// day, class_time, booked }]) would no longer exist. `release` saves it
+// anyway: those bookings are cancelled and everyone gets their class back.
+export const savePeriodSchedule = async (periodId, slots, { details = null, release = false } = {}) => {
+  const { error } = await supabase.rpc("save_period_schedule", {
+    p_period_id: periodId,
+    p_slots: slots,
+    p_details: details,
+    p_release: release,
+  });
+  if (!error) return { error: null };
+  if (error.message === "slots_have_bookings") {
+    return { error: "has_bookings", lost: JSON.parse(error.details) };
   }
+  console.error("Error saving the schedule of a period", error);
+  return { error: "failed" };
 };

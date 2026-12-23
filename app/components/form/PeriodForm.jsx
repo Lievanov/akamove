@@ -30,7 +30,7 @@ import {
 
 // Stored in English (day_of_week); only the labels are translated.
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-const emptySlot = () => ({ day_of_week: "Monday", class_time: "18:00", class_id: "" });
+const emptySlot = () => ({ day_of_week: "Monday", class_time: "18:00", class_id: "", capacity: "" });
 
 const SectionHeader = ({ children }) => (
   <div className="mb-2">
@@ -99,6 +99,7 @@ const PeriodForm = ({
           class_id: isCopy
             ? carriedClassId(row.class_id, classesMode, nextClassMap)
             : row.class_id,
+          capacity: row.capacity ?? "",
           ...(isCopy && { source_class_id: row.class_id }),
         });
       });
@@ -155,13 +156,18 @@ const PeriodForm = ({
     });
 
   const preSubmit = async (data) => {
-    data.start_date = start_date ? moment(start_date).format("MM/DD/YYYY") : null;
-    data.end_date = end_date ? moment(end_date).format("MM/DD/YYYY") : null;
+    data.start_date = start_date ? moment(start_date).format("YYYY-MM-DD") : null;
+    data.end_date = end_date ? moment(end_date).format("YYYY-MM-DD") : null;
     data.prices = prices.map(Number);
     data.schedule = Object.entries(schedule).flatMap(([locationId, slots]) =>
       slots
         .filter((s) => s.class_id)
-        .map(({ source_class_id, ...s }, idx) => ({ location_id: locationId, ...s, sort_order: idx }))
+        .map(({ source_class_id, capacity, ...s }, idx) => ({
+          location_id: locationId,
+          ...s,
+          capacity: Number(capacity) || null,
+          sort_order: idx,
+        }))
     );
     await onSubmit(data);
   };
@@ -268,6 +274,9 @@ const PeriodForm = ({
                 <p className="mb-3 text-sm text-brand-dark/60">
                   {t("scheduleHint")}
                 </p>
+                {classes.some((c) => c.capacity != null && !c.archived_at) && (
+                  <p className="mb-3 text-sm text-brand-dark/60">{t("capacityHint")}</p>
+                )}
                 {classes.length === 0 && (
                   <Alert severity="warning" className="mb-3">
                     {t.rich("noClasses", {
@@ -325,7 +334,7 @@ const PeriodForm = ({
                             {(schedule[loc.id] ?? []).map((slot, idx) => (
                               <div
                                 key={idx}
-                                className="grid grid-cols-2 gap-2 rounded-md border border-brand-dark/10 px-2 py-2 hover:border-brand-vermilion/40 sm:flex sm:items-center"
+                                className="grid grid-cols-2 gap-2 rounded-md border border-brand-dark/10 px-2 py-2 hover:border-brand-vermilion/40 sm:flex sm:flex-wrap sm:items-center"
                               >
                                 <div className="sm:w-36 sm:shrink-0">
                                   <Select
@@ -378,6 +387,20 @@ const PeriodForm = ({
                                     <Trash2 className="h-4 w-4" />
                                   </IconButton>
                                 </div>
+                                {classes.find((c) => c.id === slot.class_id)?.capacity != null && (
+                                  <label className="col-span-2 flex items-center gap-2 text-xs text-brand-dark/60 sm:basis-full">
+                                    {t("capacity")}
+                                    <Input
+                                      type="number"
+                                      min="1"
+                                      step="1"
+                                      className="w-20 py-1"
+                                      value={slot.capacity}
+                                      placeholder={String(classes.find((c) => c.id === slot.class_id).capacity)}
+                                      onChange={(e) => updateSlot(loc.id, idx, "capacity", e.target.value)}
+                                    />
+                                  </label>
+                                )}
                               </div>
                             ))}
                           </div>

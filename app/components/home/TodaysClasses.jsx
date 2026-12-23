@@ -37,7 +37,11 @@ function ClassRow({ item, periodId }) {
         <span className="truncate">{item.label}</span>
       </Link>
       <span className="shrink-0 text-sm tabular-nums text-brand-dark/70">
-        {t("enrolled", { count: item.enrolled })}
+        {item.cancelled
+          ? t("cancelled")
+          : item.capacity != null
+            ? t("booked", { taken: item.taken, capacity: item.capacity })
+            : t("enrolled", { count: item.enrolled })}
       </span>
     </li>
   );
@@ -54,9 +58,9 @@ function TodaysClasses({ today, current, locations, isAdmin }) {
   const { status, data, retry } = useCardData(
     () =>
       period && current.isRunning
-        ? getTodaysClasses(period.id, today.weekday)
+        ? getTodaysClasses(period.id, today)
         : Promise.resolve([]),
-    [period?.id, current?.isRunning, today.weekday]
+    [period?.id, current?.isRunning, today.date]
   );
 
   const classes = (data ?? []).filter(

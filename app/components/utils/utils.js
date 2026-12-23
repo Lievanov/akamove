@@ -103,6 +103,12 @@ export const formatTimeOfDay = (date, locale = "en") => {
   return d.toLocaleTimeString(intlLocaleFor(locale), { hour: "numeric", minute: "2-digit" });
 };
 
+// The short weekday of a date-only string: "Mon" / "lun".
+export const formatWeekday = (day, locale = "en") =>
+  new Intl.DateTimeFormat(intlLocaleFor(locale), { weekday: "short", timeZone: "UTC" }).format(
+    new Date(`${day}T00:00:00Z`)
+  );
+
 // The 12 month names, capitalized for use as labels ("January" / "Enero").
 export const monthNames = (locale = "en") => {
   const format = new Intl.DateTimeFormat(intlLocaleFor(locale), { month: "long" });

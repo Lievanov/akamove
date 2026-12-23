@@ -15,7 +15,7 @@ const ALL_RELATIONS = [
   "punch_pass_type", "settings", "payment_event", "student", "tenant", "tenant_billing", "tenant_invite",
   "trial_code", "trial_usage", "user_tenant", "wompi_billing", "wompi_payment",
   "billing_details", "email_log", "payment_account", "membership_type", "student_membership", "membership_payment",
-  "student_order", "student_order_payment",
+  "student_order", "student_order_payment", "class_session", "class_booking",
   "all_students_by_last_payments_view", "class_period_student_count",
   "classes_by_student_view", "filtered_payment_view", "payment_by_student_view", "private_lessons_view",
   "student_count_by_period_id",
@@ -66,7 +66,7 @@ test.describe("signed out (public anon key)", () => {
     expect(error).not.toBeNull();
   });
 
-  for (const fn of ["apply_stripe_subscription", "expire_due_trials", "auto_create_periods", "consume_trial_code", "create_tenant_and_admin", "accept_pending_invites", "set_studio_plan", "apply_student_payment", "extend_membership", "record_membership_payment", "undo_membership_payment", "resolve_order_issue", "online_payments_status"]) {
+  for (const fn of ["apply_stripe_subscription", "expire_due_trials", "auto_create_periods", "consume_trial_code", "create_tenant_and_admin", "accept_pending_invites", "set_studio_plan", "apply_student_payment", "extend_membership", "record_membership_payment", "undo_membership_payment", "resolve_order_issue", "online_payments_status", "class_dates", "book_class", "create_booking", "cancel_booking", "check_in_student", "save_period_schedule"]) {
     test(`can't call ${fn}()`, async () => {
       const { error } = await anon().rpc(fn, {});
       expect(error).not.toBeNull();

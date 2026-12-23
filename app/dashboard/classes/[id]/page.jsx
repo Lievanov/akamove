@@ -8,10 +8,13 @@ import { CalendarClock, Users } from "lucide-react";
 import { getAllClasses, getClassRoster } from "@/api/class/class";
 import { getClassCatalog } from "@/api/class/class_schedule";
 import { getPaymentAmountsForStudentsInPeriod } from "@/api/payment/payment";
+import ClassDates from "@/app/components/booking/ClassDates";
 import Loading from "@/app/components/Loading";
 import { PeriodPicker, useSelectedPeriod } from "@/app/components/PeriodPicker";
 import { PageHeader } from "@/app/components/ui/PageHeader";
 import { Alert } from "@/app/components/ui/Alert";
+import { Toast } from "@/app/components/ui/Toast";
+import { useFlashAlert } from "@/app/components/utils/useFlashAlert";
 import { EmptyState } from "@/app/components/ui/EmptyState";
 import { RowMenu } from "@/app/components/ui/RowMenu";
 import { rowLinkClass } from "@/app/components/ui/ServerTableCard";
@@ -31,6 +34,8 @@ function ClassRoster() {
   const tDays = useTranslations("weekdays");
   const { formatMoney, formatPhone, formatTime } = useFormat();
   const { id } = useParams();
+  // Back from recording a payment for someone booked here.
+  const [alert, setAlert] = useFlashAlert();
   const { periods, period } = useSelectedPeriod();
   const [cls, setCls] = useState(undefined);
   const [roster, setRoster] = useState(null);
@@ -65,6 +70,14 @@ function ClassRoster() {
   return (
     <>
       <PageHeader title={title} breadcrumbs={[{ label: t("title"), href: "/dashboard/classes" }]} />
+      {alert.text && (
+        <Toast
+          text={alert.text}
+          severity={alert.severity}
+          duration={5000}
+          onExited={() => setAlert({ text: "", severity: "" })}
+        />
+      )}
       <div className="mx-auto mb-8 max-w-5xl space-y-4 px-4 pt-6">
         {!cls && <Alert severity="error">{t("roster.gone")}</Alert>}
         {loadError && (
@@ -109,6 +122,11 @@ function ClassRoster() {
           )}
         </section>
 
+        {/* A class with a limit is booked by date; its period list only has
+            people who paid for it some other way. */}
+        {cls?.capacity != null && <ClassDates cls={cls} />}
+
+        {(cls?.capacity == null || roster.length > 0) && (
         <section
           aria-labelledby="students-heading"
           className="rounded-lg border border-brand-dark/10 bg-white p-6"
@@ -179,6 +197,7 @@ function ClassRoster() {
             </div>
           )}
         </section>
+        )}
       </div>
     </>
   );

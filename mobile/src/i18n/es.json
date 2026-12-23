@@ -1,6 +1,6 @@
 {
   "language": "Idioma",
-  "titles": { "passes": "Pases de clases", "checkIn": "Check-in", "studios": "Estudios", "schedule": "Horario" },
+  "titles": { "passes": "Clase por pase", "checkIn": "Check-in", "studios": "Estudios", "schedule": "Horario" },
   "auth": {
     "signin": { "title": "Bienvenido de nuevo", "subtitle": "Inicia sesión para ver tus clases y pases.", "submit": "Iniciar sesión" },
     "signup": { "title": "Crea tu cuenta", "subtitle": "Usa el correo que tiene registrado tu estudio, así encontramos tus clases.", "submit": "Crear cuenta" },
@@ -51,7 +51,7 @@
     "notFoundRefresh": "Luego desliza hacia abajo para actualizar.",
     "yourStudios": { "one": "Tu estudio", "other": "Tus estudios" },
     "seeSchedule": "Ver horario",
-    "passes": { "one": "Pase de clases", "other": "Pases de clases" },
+    "passes": { "one": "Tu pase", "other": "Tus pases" },
     "noneLeft": "A ninguno de tus pases le quedan clases. Pregúntale a tu estudio por uno nuevo.",
     "allPasses": "Ver todos los pases y clases usadas",
     "browse": "Explorar estudios",
@@ -60,7 +60,7 @@
   },
   "passes": {
     "loadError": "No pudimos cargar tus pases. Desliza hacia abajo para intentarlo de nuevo.",
-    "empty": "Aún no tienes un pase de clases. Pregunta por uno en la recepción de tu estudio.",
+    "empty": "Aún no tienes un pase. Pregunta por uno en la recepción de tu estudio.",
     "active": "Activos",
     "past": "Anteriores"
   },

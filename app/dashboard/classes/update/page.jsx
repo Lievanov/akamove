@@ -63,6 +63,7 @@ function UpdateClass() {
     setSaving(true);
     const deleteResults = await Promise.all(removedIds.map(removeClass));
     const failedDeletes = removedIds.filter((_, i) => !deleteResults[i]);
+    const withBookings = deleteResults.filter((result) => result === "has_bookings").length;
     const archived = deleteResults.filter((result) => result === "archived").length;
     const newClassList = classList.map((c, i) => {
       return { ...c, order: i + 1 };
@@ -70,7 +71,7 @@ function UpdateClass() {
     const res =
       newClassList.length === 0 || (await updateAllClassesByClassType(newClassList));
     setSaving(false);
-    if (res && failedDeletes.length === 0) {
+    if (res && failedDeletes.length === 0 && withBookings === 0) {
       setAlert({
         text: archived > 0 ? t("savedArchived", { count: archived }) : t("saved"),
         severity: "success",
@@ -85,7 +86,9 @@ function UpdateClass() {
       setClassList(null);
       setLevelsVersion((v) => v + 1);
       setAlert({
-        text: t("savedDeleteFailed", { count: failedDeletes.length }),
+        text: withBookings
+          ? t("savedHasBookings", { count: withBookings })
+          : t("savedDeleteFailed", { count: failedDeletes.length }),
         severity: "error",
       });
     } else {

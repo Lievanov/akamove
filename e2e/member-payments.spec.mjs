@@ -393,7 +393,7 @@ test("on screen: connect, send a link, see it paid, and record a membership", as
   // A link for a pass, ready to send.
   await page.goto(`${SV}/dashboard/payments/${studio.studentId}?sell=punch-pass`);
   const card = page.getByRole("region", { name: "Enlace de pago" });
-  await card.getByRole("combobox", { name: "Pase de clases" }).click();
+  await card.getByRole("combobox", { name: "Clase por pase" }).click();
   await page.getByRole("option", { name: /Pase de 5/ }).click();
   await card.getByRole("button", { name: "Crear enlace" }).click();
   await expect(card.getByRole("link", { name: "Enviar por WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\//);

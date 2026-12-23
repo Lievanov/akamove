@@ -6,12 +6,14 @@ import { Button, buttonVariants } from "@/app/components/ui/Button";
 import { Chip } from "@/app/components/ui/Chip";
 import { useFormat } from "@/app/components/utils/useFormat";
 import { paymentHref } from "@/lib/returnTo";
+import CheckInActions from "./CheckInActions";
 import { studentName } from "./StudentSearch";
 
 // Check-in by name: who this is, whether they're paid up, and what to do
-// next. `status` comes from getPaidStatus (null while loading). Only punch
-// pass entries are recorded: there's no attendance for period students.
-function PersonCard({ student, status, error, saving, onUseEntry, onClose, onRetry }) {
+// next. `status` comes from getPaidStatus (null while loading); `slot` is the
+// class picked on the page. Attendance is recorded for punch passes and for
+// classes with a limit, not for period students.
+function PersonCard({ student, status, slot, error, saving, onCheckIn, onClose, onRetry }) {
   const t = useTranslations("checkin");
   const { formatDate, formatTimeOfDay } = useFormat();
   const name = studentName(student);
@@ -20,6 +22,9 @@ function PersonCard({ student, status, error, saving, onUseEntry, onClose, onRet
   const membership = status?.membership;
   const paidUp = status?.hasPaid || !!pass || !!membership;
   const dropIn = status?.dropIns[0];
+  const bookings = status?.bookings ?? [];
+  // A spot already covered, e.g. with the last class of their pass.
+  const hasSpot = bookings.some((b) => b.covered_by !== "pay_at_studio");
 
   return (
     <section aria-label={name} className="space-y-4 rounded-xl border border-brand-dark/10 bg-white p-5">
@@ -39,9 +44,11 @@ function PersonCard({ student, status, error, saving, onUseEntry, onClose, onRet
                 ? t("person.paidUp")
                 : pass
                   ? t("person.activePass")
-                  : dropIn ? t("person.singleClass") : t("person.notPaid")
+                  : hasSpot
+                    ? t("person.bookedToday")
+                    : dropIn ? t("person.singleClass") : t("person.notPaid")
             }
-            tone={paidUp ? "success" : dropIn ? "neutral" : "warning"}
+            tone={paidUp || hasSpot ? "success" : dropIn ? "neutral" : "warning"}
           />
         )}
       </div>
@@ -73,7 +80,7 @@ function PersonCard({ student, status, error, saving, onUseEntry, onClose, onRet
               </div>
             )}
             {/* Someone on a pass or a membership isn't expected to pay the period too. */}
-            {(status.hasPaid || (!pass && !membership)) && (
+            {(status.hasPaid || (!pass && !membership && !hasSpot)) && (
               <div>
                 <dt className="text-brand-dark/60">{t("person.period")}</dt>
                 <dd className="text-brand-dark">
@@ -116,19 +123,25 @@ function PersonCard({ student, status, error, saving, onUseEntry, onClose, onRet
               {t("person.alreadyToday", { time: formatTimeOfDay(status.lastEntryToday) })}
             </Alert>
           )}
-          {(status.hasPaid || membership) && !pass && (
+          {(status.hasPaid || membership) && !pass && bookings.length === 0 && slot?.capacity == null && (
             <p className="text-sm text-brand-dark/70">{t("person.nothingToRecord")}</p>
           )}
 
+          <CheckInActions
+            bookings={bookings}
+            slot={slot}
+            hasPass={!!pass}
+            hasMembership={!!membership}
+            saving={saving}
+            entryLabel={t("person.useEntry")}
+            canPayAtStudio
+            onCheckIn={onCheckIn}
+          />
+
           <div className="flex flex-wrap gap-2">
-            {pass && (
-              <Button onClick={onUseEntry} disabled={saving}>
-                {saving ? t("saving") : t("person.useEntry")}
-              </Button>
-            )}
             <Link
               href={paymentHref(student.id, { returnTo })}
-              className={buttonVariants({ variant: paidUp ? "outline" : "primary" })}
+              className={buttonVariants({ variant: paidUp || hasSpot || slot?.capacity != null ? "outline" : "primary" })}
             >
               {t("person.recordPayment")}
             </Link>

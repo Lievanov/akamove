@@ -2,7 +2,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { activeClasses, getAllClasses } from "@/api/class/class";
+import { activeClasses, getAllClasses, unlimitedClasses } from "@/api/class/class";
 import Loading from "../Loading";
 import { BackButton } from "@/app/components/ui/BackButton";
 import { Button } from "@/app/components/ui/Button";
@@ -89,6 +89,12 @@ const PaymentForm = ({
   };
 
   const watchedCredit = watch("credit");
+  // Limited classes are booked by date: only a single class (drop-in) of one
+  // can be paid here, e.g. for a spot booked to pay at the studio.
+  const isDropIn = watch("is_dropout");
+  const savedClassIds = payment?.classes ?? [];
+  const offeredClasses = activeClasses(classes, studentClass.map((c) => c.id));
+  const classOptions = isDropIn ? offeredClasses : unlimitedClasses(offeredClasses, savedClassIds);
   const creditTaken = Math.max(0, originalCredit - toNumber(watchedCredit));
   const hasStudent = !!(student && student.id);
 
@@ -236,6 +242,14 @@ const PaymentForm = ({
     }
   };
 
+  useEffect(() => {
+    if (loading || isDropIn) return;
+    const kept = unlimitedClasses(studentClass, savedClassIds);
+    if (kept.length !== studentClass.length) classOnChange(kept);
+    // Only when "drop-in" is unticked.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isDropIn]);
+
   const handleEventSelect = (eventOption, tzOverride) => {
     if (!eventOption) return;
     const today = getTodayInTimezone(tzOverride || timezone);
@@ -357,11 +371,14 @@ const PaymentForm = ({
               label={t("classes")}
               value={studentClass}
               onChange={classOnChange}
-              options={activeClasses(classes, studentClass.map((c) => c.id))}
+              options={classOptions}
               getOptionLabel={(option) => option?.label ?? option?.name ?? ""}
               multiple
               placeholder={t("classesPlaceholder")}
             />
+            {!isDropIn && classOptions.length < offeredClasses.length && (
+              <p className="text-xs text-brand-dark/60">{t("limitedHint")}</p>
+            )}
 
             {renderPaymentAmountField()}
 

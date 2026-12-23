@@ -9,6 +9,7 @@ import {
   formatPhoneNumber,
   formatTime,
   formatTimeOfDay,
+  formatWeekday,
   monthNames,
 } from "./utils";
 
@@ -26,6 +27,7 @@ export function useFormat() {
       formatMoney: (value) => formatMoney(value, locale),
       formatTime: (time) => formatTime(time, locale),
       formatTimeOfDay: (date) => formatTimeOfDay(date, locale),
+      formatWeekday: (day) => formatWeekday(day, locale),
       monthNames: monthNames(locale),
       formatPhone: (phone) => formatPhoneNumber(phone, locale),
     }),

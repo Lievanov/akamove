@@ -74,10 +74,17 @@ export const adminClient = () =>
 
 // A confirmed throwaway user, a studio and a student record — for specs
 // that shouldn't touch the seeded fixtures.
+// Every id in app/components/onboarding/tours.js.
+const TOURS = ["staff-welcome", "settings", "locations", "classes", "classes-update", "periods", "period-form", "students", "payments", "events"];
+
 export async function makeUser(prefix) {
   const email = uniqueEmail(prefix);
   const { data, error } = await adminClient().auth.admin.createUser({ email, password: PASSWORD, email_confirm: true });
   if (error) throw error;
+  // A first visit opens the page's tour half a second in, over whatever the
+  // test is clicking.
+  const { error: toursError } = await adminClient().from("profiles").update({ tours_seen: TOURS }).eq("id", data.user.id);
+  if (toursError) throw toursError;
   return { id: data.user.id, email };
 }
 

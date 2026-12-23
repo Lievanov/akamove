@@ -18,7 +18,7 @@ export const privacy = {
           "De quienes administran o trabajan en un estudio: nombre, correo, idioma y su papel en el estudio. Si entras con Google, recibimos de Google tu nombre, correo y foto.",
           "Del estudio: nombre, sedes, horarios, precios y su plan de RitmoPass.",
           "Para la factura electrónica del estudio: nombre o razón social, DUI o NIT, NRC, actividad económica, dirección y correo.",
-          "De los estudiantes, lo que el estudio registre: nombre, correo, teléfono, fecha de nacimiento, clases, asistencia, pagos, pases, membresías y notas.",
+          "De los estudiantes, lo que el estudio registre: nombre, correo, teléfono, fecha de nacimiento, clases, reservas, asistencia, pagos, pases, membresías y notas.",
         ],
         "No guardamos números de tarjeta. Los pagos con tarjeta se hacen en las páginas de Stripe, Wompi o N1co, y a nosotros solo nos llega si se pagó, cuánto y un número de referencia.",
       ],
@@ -33,7 +33,7 @@ export const privacy = {
       title: "Para qué los usamos",
       body: [
         [
-          "Para que el estudio funcione: inscripciones, asistencia, pagos y reportes.",
+          "Para que el estudio funcione: inscripciones, reservas, asistencia, pagos y reportes.",
           "Para cobrar el plan del estudio y emitir su factura.",
           "Para enviar correos del servicio: confirmaciones, recibos y recordatorios de renovación.",
           "Para proteger las cuentas y resolver problemas.",
@@ -95,7 +95,7 @@ export const privacy = {
           "About people who run or work at a studio: name, email, language and their role. If you sign in with Google, we receive your name, email and photo from Google.",
           "About the studio: name, locations, schedules, prices and its RitmoPass plan.",
           "For a studio's electronic invoice in El Salvador: name or registered business name, DUI or NIT, NRC, business activity, address and email.",
-          "About students, whatever the studio records: name, email, phone, date of birth, classes, attendance, payments, passes, memberships and notes.",
+          "About students, whatever the studio records: name, email, phone, date of birth, classes, bookings, attendance, payments, passes, memberships and notes.",
         ],
         "We don't store card numbers. Card payments happen on Stripe's, Wompi's or N1co's own pages, and all we receive is whether it was paid, how much, and a reference number.",
       ],
@@ -110,7 +110,7 @@ export const privacy = {
       title: "What we use it for",
       body: [
         [
-          "To run the studio: enrollments, attendance, payments and reports.",
+          "To run the studio: enrollments, bookings, attendance, payments and reports.",
           "To charge for the studio's plan and issue its invoice.",
           "To send service emails: confirmations, receipts and renewal reminders.",
           "To protect accounts and fix problems.",

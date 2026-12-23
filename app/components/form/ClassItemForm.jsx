@@ -17,7 +17,15 @@ export const findDuplicateLevel = (classes = [], { name, level }, ignoreId) =>
       normalize(c.level) === normalize(level)
   );
 
-const ClassItemForm = ({ onSubmit, classes }) => {
+// "" → null (no limit); undefined when it isn't a whole number above 0.
+export const parseCapacity = (value) => {
+  const text = String(value ?? "").trim();
+  if (!text) return null;
+  return /^[1-9]\d{0,3}$/.test(text) ? Number(text) : undefined;
+};
+
+// canLimit: only admins set a class's maximum.
+const ClassItemForm = ({ onSubmit, classes, canLimit = false }) => {
   const t = useTranslations("classes.editor");
   const tc = useTranslations("common");
   const [displayForm, setDisplayForm] = useState(false);
@@ -40,7 +48,12 @@ const ClassItemForm = ({ onSubmit, classes }) => {
 
   const preSubmit = async (data) => {
     cleanForm(false);
-    await onSubmit({ ...data, name: data.name.trim(), level: data.level.trim() });
+    await onSubmit({
+      ...data,
+      name: data.name.trim(),
+      level: data.level.trim(),
+      capacity: canLimit ? parseCapacity(data.capacity) : null,
+    });
   };
 
   if (!displayForm)
@@ -84,6 +97,21 @@ const ClassItemForm = ({ onSubmit, classes }) => {
                 t("duplicateLevel", { name: values.name.trim(), level: level.trim() }),
             }}
           />
+          {canLimit && (
+            <div>
+              <TextInput
+                property="capacity"
+                label={t("capacity")}
+                errors={errors}
+                control={control}
+                placeholder={t("noLimit")}
+                rules={{
+                  validate: (value) => parseCapacity(value) !== undefined || t("capacityInvalid"),
+                }}
+              />
+              <p className="mt-1 text-xs text-brand-dark/60">{t("capacityHint")}</p>
+            </div>
+          )}
         </div>
         <div className="mt-4 flex gap-2">
           <Button type="submit" className="flex-1" disabled={isSubmitting}>
