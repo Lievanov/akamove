@@ -56,3 +56,8 @@ next-env.d.ts
 
 # design-taste-frontend skill output (screenshots, drafts)
 .taste-skill/
+
+# Claude Code skills installed from elsewhere; only the project's own is kept
+/.claude/skills/*
+!/.claude/skills/tailwind-ui-kit/
+/skills-lock.json
